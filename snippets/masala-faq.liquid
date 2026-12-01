@@ -2,7 +2,7 @@
   FAQ accordion from `faq` metaobjects (native <details>, animated where supported),
   optionally filtered by group and with FAQPage JSON-LD.
 
-  @param {object} faqs - `faq` metaobjects (e.g. shop.metaobjects.faq.values), in display order
+  @param {object} faqs - `faq` metaobjects (e.g. shop.metaobjects.faq.values), ordered by their `sort` field
   @param {string} [group] - Only show this group
   @param {boolean} [schema] - Output FAQPage structured data (use once per page)
   @param {boolean} [open_first] - Open the first item
@@ -10,12 +10,16 @@
   @example
   {% render 'masala-faq', faqs: shop.metaobjects.faq.values, schema: true %}
 {% enddoc %}
+{%- capture faq_order -%}{% render 'masala-sort-metaobjects', items: faqs, field: 'sort' %}{%- endcapture -%}
 {%- liquid
-  # Entries keep their admin order; filter by group in the loop (field values are metafield objects)
+  # Ordered by the 'sort' field (Shopify returns metaobjects by handle); group filter in the loop
+  assign faq_handles = faq_order | strip | split: ','
   assign shown = 0
 -%}
 <div class="masala-faq">
-  {%- for faq in faqs -%}
+  {%- for h in faq_handles -%}
+    {%- assign faq = shop.metaobjects.faq[h] -%}
+    {%- if faq == blank -%}{%- continue -%}{%- endif -%}
     {%- if group != blank and faq.group.value != group -%}{%- continue -%}{%- endif -%}
     {%- assign shown = shown | plus: 1 -%}
     <details class="masala-faq__item"{% if open_first and shown == 1 %} open{% endif %}>
@@ -35,7 +39,9 @@
       "@type": "FAQPage",
       "mainEntity": [
         {%- assign emitted = 0 -%}
-        {%- for faq in faqs -%}
+        {%- for h in faq_handles -%}
+    {%- assign faq = shop.metaobjects.faq[h] -%}
+    {%- if faq == blank -%}{%- continue -%}{%- endif -%}
           {%- if group != blank and faq.group.value != group -%}{%- continue -%}{%- endif -%}
           {%- if emitted > 0 %},{% endif -%}
           {%- assign emitted = emitted | plus: 1 -%}

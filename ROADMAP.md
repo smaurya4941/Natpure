@@ -16,8 +16,8 @@ Design references: [docs/design-references.md](docs/design-references.md) · Rul
 | 1 | Setup & dummy data | — | ✅ Done |
 | 2 | Design system | — | ✅ Done (reviewed at 375 / 1440) |
 | A | Unblock: preview, GitHub, review theme | 0.5 day | ✅ Done |
-| 3 | Data model (metafields + metaobjects) | 2 days | ⬜ Next |
-| 4 | Global UI (announcement, header, search, cart drawer, footer) | 1.5 weeks | ⬜ |
+| 3 | Data model (metafields + metaobjects) | 2 days | ✅ Done |
+| 4 | Global UI (announcement, header, search, cart drawer, footer) | 1.5 weeks | ⬜ Next |
 | 5 | Homepage (13 sections) | 2.5 weeks | ⬜ |
 | 6 | Shopping pages (product, collection, cart, search) | 2 weeks | ⬜ |
 | 7 | Content pages (recipes, story, contact, FAQ, 404, password) | 1 week | ⬜ |
@@ -71,7 +71,7 @@ below the fold · no console errors · empty states handled (no image, no produc
 
 ---
 
-## Phase 3 — Data model (2 days)
+## Phase 3 — Data model ✅
 
 Makes "Shop by dish", heat meter, recipes and product tabs data-driven instead of tag hacks.
 
@@ -84,6 +84,10 @@ Makes "Shop by dish", heat meter, recipes and product tabs data-driven instead o
 | 3.5 | Theme reads metafields | Card + later PDP use `spice.*` first, tag fallback second |
 
 **Exit:** metafields visible in Admin product pages; metaobject entries exist; card heat/tagline read from metafields.
+
+**Delivered:** 11 `spice.*` product metafields + 5 metaobject types created by `dummy-data/setup-data-model.mjs` (31 entries, 218 product values);
+UI snippets: product details tabs, heat meter, veg mark, dish tile/chip, recipe card, testimonial card (Sample label), process step, FAQ + JSON-LD,
+metaobject ordering helper; live preview `/pages/contact?view=data-model`; guide `docs/data-model.md`. Reviewed at 375 / 1440.
 
 ---
 

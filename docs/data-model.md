@@ -88,7 +88,7 @@ All definitions: **Storefront access ON** (needed for the theme).
 | `group` | Single line text, choices: Orders & delivery / Products / Payments & returns |
 | `sort` | Integer |
 
-Entries appear in the order they are listed in Admin (drag to reorder).
+Display order: Shopify returns metaobjects sorted by **handle**. Process steps are ordered by `step_number` and FAQs by `sort` (snippet `masala-sort-metaobjects`); other types show alphabetically by handle.
 
 ---
 

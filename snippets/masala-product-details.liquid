@@ -59,6 +59,10 @@
 
   {%- comment -%} Overview {%- endcomment -%}
   <div class="masala-details__panel" role="tabpanel" id="{{ prefix }}-p-overview" aria-labelledby="{{ prefix }}-t-overview" tabindex="0">
+    {%- comment -%} Skip the tagline heading when the description already opens with it {%- endcomment -%}
+    {%- if tagline != blank and product.description contains tagline -%}
+      {%- assign tagline = blank -%}
+    {%- endif -%}
     {%- if tagline != blank -%}
       <p class="masala-details__tagline masala-h3">{{ tagline | escape }}</p>
     {%- endif -%}

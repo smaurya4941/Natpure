@@ -475,3 +475,7 @@
   .masala-report { grid-template-columns: auto 1fr; }
   .masala-report .masala-btn { grid-column: 1 / -1; }
 }
+
+/* Custom elements are inline by default; tabs must not stretch their grid track */
+masala-tabs { display: block; min-width: 0; }
+.masala-details__panel { min-width: 0; overflow-wrap: anywhere; }

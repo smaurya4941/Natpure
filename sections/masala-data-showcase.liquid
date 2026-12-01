@@ -126,8 +126,12 @@
         </div>
       </div>
       {%- if steps.size > 0 -%}
-        <ol class="masala-dm__steps" role="list" data-reveal-stagger>
-          {%- for step in steps -%}
+        <ol class="masala-dm__steps masala-scroller" role="list" data-reveal-stagger>
+          {%- capture step_order -%}{% render 'masala-sort-metaobjects', items: steps, field: 'step_number' %}{%- endcapture -%}
+          {%- assign step_handles = step_order | strip | split: ',' -%}
+          {%- for h in step_handles -%}
+            {%- assign step = shop.metaobjects.process_step[h] -%}
+            {%- if step == blank -%}{%- continue -%}{%- endif -%}
             <li data-reveal>{% render 'masala-process-step', step: step, index: forloop.index %}</li>
           {%- endfor -%}
         </ol>
@@ -211,6 +215,7 @@
 
   /* Product: card + tabs */
   .masala-dm__product { display: grid; gap: var(--masala-space-7); align-items: start; }
+  .masala-dm__product > * { min-width: 0; }
   .masala-dm__product-card { max-width: 36rem; }
   .masala-dm__product-title { margin-bottom: var(--masala-space-4); }
   @media screen and (min-width: 990px) {
@@ -245,18 +250,10 @@
   }
   .masala-dm__chips { display: grid; gap: 1.2rem; margin-top: var(--masala-space-6); }
 
-  /* Process: 4 steps with a dashed connector */
-  .masala-dm__steps {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: var(--masala-space-6) var(--masala-space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+  /* Process: swipeable on mobile, 4 staggered columns on desktop */
+  .masala-dm__steps { --masala-scroller-cols: 4; }
   @media screen and (min-width: 990px) {
-    .masala-dm__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .masala-dm__steps { gap: var(--masala-space-5); }
     .masala-dm__steps > li:nth-child(even) { margin-top: var(--masala-space-8); }
   }
 

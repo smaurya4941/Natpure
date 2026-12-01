@@ -1,0 +1,43 @@
+{% doc %}
+  Outputs metaobject handles as a comma-separated list, ordered by a numeric field
+  (ascending). Entries with an empty value come last, in their original order.
+  Shopify returns `shop.metaobjects.<type>.values` sorted by handle, so use this
+  wherever display order matters.
+
+  @param {object} items - Metaobjects, e.g. shop.metaobjects.process_step.values
+  @param {string} field - Numeric field key, e.g. 'step_number' or 'sort'
+
+  @example
+  {%- capture order -%}{% render 'masala-sort-metaobjects', items: steps, field: 'step_number' %}{%- endcapture -%}
+  {%- assign handles = order | strip | split: ',' -%}
+  {%- for h in handles -%}{%- assign step = shop.metaobjects.process_step[h] -%}…{%- endfor -%}
+  Always `strip` the captured string before splitting — it starts with a newline.
+{% enddoc %}
+{%- liquid
+  assign max = 0
+  for item in items
+    assign n = item[field].value | default: 0 | plus: 0
+    if n > max
+      assign max = n
+    endif
+  endfor
+
+  assign out = ''
+  if max > 0
+    for n in (1..max)
+      for item in items
+        assign v = item[field].value | default: 0 | plus: 0
+        if v == n
+          assign out = out | append: item.system.handle | append: ','
+        endif
+      endfor
+    endfor
+  endif
+  for item in items
+    assign v = item[field].value | default: 0 | plus: 0
+    if v < 1
+      assign out = out | append: item.system.handle | append: ','
+    endif
+  endfor
+-%}
+{{- out | remove_last: ',' -}}
