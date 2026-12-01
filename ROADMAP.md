@@ -1,197 +1,277 @@
-# Masala Store — Project Roadmap
+# Masala Store — Development Roadmap
 
 Fully custom Shopify (Online Store 2.0) theme for a premium Indian masala brand.
 **Priority: an attractive, fully customizable UI wired to real Shopify data.**
-Dummy data is used until real products, photography and brand assets are ready.
+Dummy data until real products, photography and brand assets are ready.
 
-Project path: `d:\Masala-website` · Base: **Shopify Skeleton Theme v1.0.0** · Store: `uemdmz-e8.myshopify.com`
+Project: `d:\Masala-website` · Base: **Shopify Skeleton v1.0.0** · Store: `uemdmz-e8.myshopify.com`
+Design references: [docs/design-references.md](docs/design-references.md) · Rules: [CLAUDE.md](CLAUDE.md)
 
 ---
 
 ## Status
 
-| Phase | Name | Status |
-|---|---|---|
-| 0 | Inputs from the brand | ⏳ Waiting (dummy data in use) |
-| 1 | Setup (Skeleton base) & dummy data | ✅ Done |
-| 2 | Design system | 🟡 Built — awaiting visual review in preview |
-| 3 | Data model (metafields / metaobjects) | ⬜ |
-| 4 | Global UI (announcement, header, cart drawer, search, footer) | ⬜ Next |
-| 5 | Homepage sections | ⬜ |
-| 6 | Collection, product, cart & content pages | ⬜ |
-| 7 | Apps & integrations | ⬜ |
-| 8 | QA, performance, accessibility | ⬜ |
-| 9 | Launch | ⬜ |
+| Phase | Name | Est. | Status |
+|---|---|---|---|
+| 1 | Setup & dummy data | — | ✅ Done |
+| 2 | Design system | — | 🟡 Built, visual review pending |
+| A | **Unblock: preview, GitHub, review theme** | 0.5 day | ⛔ Blocked on CLI login |
+| 3 | Data model (metafields + metaobjects) | 2 days | ⬜ |
+| 4 | Global UI (announcement, header, search, cart drawer, footer) | 1.5 weeks | ⬜ |
+| 5 | Homepage (13 sections) | 2.5 weeks | ⬜ |
+| 6 | Shopping pages (product, collection, cart, search) | 2 weeks | ⬜ |
+| 7 | Content pages (recipes, story, contact, FAQ, 404, password) | 1 week | ⬜ |
+| 8 | Apps & integrations | 3 days | ⬜ |
+| 9 | QA, performance, accessibility | 1 week | ⬜ |
+| 10 | Real content swap & launch | 3–5 days + 2 weeks monitoring | ⬜ |
+
+Total ≈ **10–11 weeks** (1 developer + AI agent). Photography and real product data must arrive by **week 8**.
 
 ---
 
-## Key decisions
+## How every phase is worked
 
-| Decision | Choice | Why |
-|---|---|---|
-| Platform | Shopify OS 2.0, custom theme | Shopify handles payments, inventory, orders, shipping |
-| Base | **Skeleton v1.0.0** (stable; sections + JSON templates) | 100% own code, no unused CSS/JS, no style fights. The v2 release candidate (block-composition syntax) is pre-release, so not used |
-| Commerce JS | Our own (`masala-cart.js` etc.) | Built for this theme; O2 Farms used only as a light reference |
-| Stack | Liquid + HTML + CSS tokens + vanilla JS (custom elements) | No framework or build step; full Theme Editor support |
-| Customizable | Section schema + blocks, color schemes, metafields, metaobjects | Everything editable from the Theme Editor |
-| Version control | Git (`main`) → GitHub → Shopify GitHub integration | Earlier Dawn attempt kept on `archive/dawn-approach` |
+1. Branch `phase-N-name` from `main`.
+2. Build in small groups (one section or component at a time) → `shopify theme check` (0/0) + `node --check`.
+3. Review in `shopify theme dev -e development` at **375px and 1440px**, and in the Theme Editor (every setting works).
+4. Commit per section; merge to `main` at the end of the phase.
+5. Pull Theme Editor JSON → push to the **unpublished review theme** → share preview link for sign-off.
+
+**Definition of done for any section:** editable in Theme Editor (settings, blocks, preset, color scheme) · real Shopify data ·
+mobile + desktop layouts · keyboard + screen-reader usable · reduced motion respected · images responsive and lazy
+below the fold · no console errors · empty states handled (no image, no products, long titles).
 
 ---
 
-## Design references (inspiration only — never copy)
+## Phase 1 — Setup & dummy data ✅
 
-Full component study: [docs/design-references.md](docs/design-references.md).
+- [x] Skeleton v1.0.0 on fresh `main`; Dawn attempt on `archive/dawn-approach`
+- [x] README, CLAUDE.md, ROADMAP, `shopify.theme.toml`, `.shopifyignore`, `.gitattributes`
+- [x] Dummy catalog: 22 products / 39 variants (`dummy-data/products.csv`), collections + menus in store
+- [x] Reference-site component study (`docs/design-references.md`)
 
-| Site | What we borrow (patterns) |
+## Phase 2 — Design system 🟡
+
+- [x] Theme settings: Logo, Colors (6 schemes + brand accents), Typography, Layout & shape, Product cards, Motion
+- [x] Tokens (`masala-tokens`), reset + grid (`critical.css`), components (`masala-base.css`)
+- [x] Buttons, badges, heat meter, size pills, price, rating, ornament, product card, placeholder art
+- [x] `masala-cart.js` (Ajax Cart API + `<masala-product-form>`), `masala-motion.js` (scroll reveal)
+- [x] Style guide (temporary homepage + `?view=styleguide`)
+- [ ] Visual review + fixes after preview works
+
+## Phase A — Unblock (do first) ⛔
+
+- [ ] `shopify auth logout` → `shopify theme dev -e development`, log in with the **store-owner account**
+- [ ] Review style guide at 375 / 1440; list fixes; apply
+- [ ] Create GitHub repo → `git remote add origin …` → push `main` (+ archive branch optional)
+- [ ] `shopify theme push -e development --unpublished` → add theme ID as `review` env in `shopify.theme.toml`
+- [ ] Optional: connect GitHub repo to the store for auto-sync of `main`
+
+**Exit:** live preview works, review theme exists, repo on GitHub.
+
+---
+
+## Phase 3 — Data model (2 days)
+
+Makes "Shop by dish", heat meter, recipes and product tabs data-driven instead of tag hacks.
+
+| # | Task | Output |
+|---|---|---|
+| 3.1 | Product metafield definitions, namespace `spice` | heat_level (integer 1–5), tagline (single line), origin (single line), ingredients (rich text), how_to_use (rich text), shelf_life (single line), storage (single line), veg (boolean), pairs_with (product list), lab_report (file), best_for (list of `dish` metaobjects) |
+| 3.2 | Metaobject definitions | `dish` (name, image, description, collection, recipe) · `recipe` (title, image, cook_time, serves, difficulty, ingredients, steps, masalas → products) · `testimonial` (quote, name, city, rating, product) · `process_step` (number, title, text, image) · `faq` (question, answer, group) |
+| 3.3 | Setup guide | `dummy-data/data-model.md` — click-by-click Admin steps (Settings → Custom data) |
+| 3.4 | Dummy values | Extend `generate-products-csv.mjs` with metafield columns; `dummy-data/metaobjects.md` with 7 dishes, 6 recipes, 6 sample testimonials (marked SAMPLE), 4 process steps, 8 FAQs |
+| 3.5 | Theme reads metafields | Card + later PDP use `spice.*` first, tag fallback second |
+
+**Exit:** metafields visible in Admin product pages; metaobject entries exist; card heat/tagline read from metafields.
+
+---
+
+## Phase 4 — Global UI (1.5 weeks)
+
+### 4.0 Shared building blocks (`assets/masala-ui.js` + CSS)
+- `<masala-drawer>` / `<masala-modal>`: open/close, focus trap, Esc, scroll lock, return focus, overlay click
+- `<masala-disclosure>` (dropdowns / accordions), `MasalaSections.fetch(sectionId, url)` (Section Rendering API helper)
+- Theme settings added: social links, WhatsApp number, free-shipping threshold, FSSAI licence no., cart type (drawer / page)
+
+### 4.1 Announcement bar — `sections/masala-announcement.liquid`
+- Blocks: message (text, link, optional icon) · modes: rotate (fade, auto + pause on hover) or ticker (marquee)
+- Dismissible (remembered per session) · color scheme · schedule-free, editor-friendly
+
+### 4.2 Header — `sections/masala-header.liquid`
+- Logo (normal + inverse), main menu (`link_list`), search, account, cart with live count
+- **Mega menu**: per top-level item, optional promo blocks (image + heading + link) and collection thumbnails
+- Sticky; shrinks on scroll; **transparent over hero** option (homepage only) → solid on scroll
+- Mobile: drawer menu with nested accordions, promo tile, social links
+- Keyboard: arrow/Tab through menus, Esc closes, `aria-expanded`
+
+### 4.3 Predictive search — `sections/masala-predictive-search.liquid` + `masala-search.js`
+- Search drawer/modal → `/search/suggest` with section rendering; products (image, price), collections, pages, queries
+- Debounced, keyboard navigable results, "View all results", empty + error states
+
+### 4.4 Cart drawer — `sections/masala-cart-drawer.liquid` + `masala-cart-drawer.js`
+- Opens on `masala:cart:change` (from add) and on cart icon; re-renders via Section Rendering API
+- Line items: image, title, variant, price/compare, qty stepper, remove, line errors (stock limits)
+- **Free-shipping progress bar** (threshold setting), cart note, "Goes well with" upsell (collection or recommendations)
+- Subtotal, taxes note, checkout button, empty state with featured collection
+- No-JS fallback: cart icon links to `/cart`
+
+### 4.5 Footer — `sections/masala-footer.liquid`
+- Blocks: brand (logo, text, social), menu column (×N), newsletter (customer form), contact (address, phone, email, hours)
+- Bottom bar: copyright, policies, payment icons, **FSSAI no.**, "Made in India" style badge slot
+- Floating WhatsApp button (setting-controlled)
+
+**Exit:** header/footer/announcement replace Skeleton's; add-to-cart from any card opens the drawer; search works.
+
+---
+
+## Phase 5 — Homepage (2.5 weeks)
+
+### 5.0 Shared section components (first)
+- `snippets/masala-section-heading.liquid` (eyebrow, heading with *italic accent*, text, link, alignment)
+- `<masala-carousel>` — scroll-snap track, prev/next, dots/counter "01/05", swipe, autoplay with pause, reduced-motion aware
+- `<masala-tabs>` — accessible tabs (roving tabindex), lazy panel rendering
+- `snippets/masala-media.liquid` — image / video (self-hosted or YouTube) with mobile override, focal point
+- `<masala-countdown>` (deal of the day)
+
+### 5.1–5.13 Sections (build in this order)
+
+| # | Section | Reference | Key features | Days |
+|---|---|---|---|---|
+| 1 | `masala-hero` | Forest Essentials, SuperYou, ZOFF | Single cinematic or slideshow; desktop + mobile media; big serif headline with italic accent; 2 CTAs; parallax + optional spice-particle layer (canvas, paused off-screen); slide counter; LCP-prioritized image | 2.5 |
+| 2 | `masala-usp-strip` | Catch, Juicy | Icon + label blocks; static row or ticker | 0.5 |
+| 3 | `masala-categories` | ZOFF, SoulTree | Collection blocks; layouts grid / scroller / bento; product counts; hover zoom + color wash | 1.5 |
+| 4 | `masala-bestsellers` | ZOFF, Pahadi | Tabs (one per collection block) → carousel of product cards; "View all" | 1.5 |
+| 5 | `masala-shop-by-dish` | ZOFF | Dish chips/tiles (dish metaobjects) → swaps product row without reload (section rendering); recipe link | 2 |
+| 6 | `masala-process` | ZOFF, Catch | 4 numbered steps (blocks or metaobjects), images, optional video; scroll-linked progress line | 1 |
+| 7 | `masala-story` | Pahadi, SoulTree | Editorial split, layered images with parallax, founder quote block, stat blocks (only true numbers), CTA | 1 |
+| 8 | `masala-marquee` | SuperYou | Infinite ingredient/claim ticker, speed + direction settings, pause on hover | 0.5 |
+| 9 | `masala-combos` | SuperYou, Pahadi | Large combo cards: what's inside, % saved, add to cart; deal-of-day block with countdown | 1.5 |
+| 10 | `masala-recipes` | ZOFF, Catch | Recipe cards (metaobjects or blog), cook time, difficulty, "shop the masalas" | 1 |
+| 11 | `masala-reviews` | all | Testimonial cards carousel (metaobjects) or review-app block; star rating | 1 |
+| 12 | `masala-faq` | Pahadi | Accordion (blocks or faq metaobjects) + FAQPage JSON-LD | 0.5 |
+| 13 | `masala-newsletter` | Forest Essentials, ZOFF | Full-width banner, Shopify customer form, success/error states, consent text | 0.5 |
+
+### 5.14 Compose
+- `templates/index.json` with all sections + dummy content and the scheme rhythm (ivory → chilli → ivory → green …)
+- Style guide moves off the homepage (stays at `?view=styleguide`)
+
+**Exit:** complete homepage on review theme; every section reorderable and editable; mobile-first verified.
+
+---
+
+## Phase 6 — Shopping pages (2 weeks)
+
+### 6.1 Product page — `sections/masala-product.liquid` (blocks) + `masala-product.js`
+- Gallery: thumbnails, swipe, zoom/lightbox, video, variant-linked media
+- Blocks (reorderable): title, tagline, rating, price (MRP incl. taxes), heat meter, **size cards** ("best value" label),
+  **quantity bundles** (1 / 2 / 3 with savings via discounts), quantity, add to cart + buy now, free-shipping line,
+  **pincode / COD check** (UI + configurable message; real check via shipping app later), trust chips,
+  tabs/accordions (description, origin, how to use, ingredients & storage, lab report, FAQ), share
+- Variant picker updates URL, price, media, availability, sticky bar (section rendering)
+- **Sticky add-to-cart bar** on mobile
+- `masala-complete-the-dish` (pairs_with metafield, checkbox bundle add-all)
+- `masala-related` (product recommendations API) · recipes using this masala · reviews app block slot
+- JSON-LD Product structured data
+- Alternate template `product.combo.json` → "what's inside" grid + gift message (line item property)
+
+### 6.2 Collection page — `sections/masala-collection.liquid` + `masala-facets.js`
+- Banner (desktop/mobile image, intro with read more)
+- **Storefront filtering** (type, price range, dish, heat, availability) — sidebar on desktop, drawer on mobile
+- Sort, product count, active filter chips, clear all; Ajax updates + URL history; load more / pagination
+- Empty state; FAQ / buying-guide blocks below grid
+
+### 6.3 Cart page — `sections/masala-cart.liquid`
+- Same line-item logic as drawer, free-shipping bar, note, upsell, discount display, checkout
+
+### 6.4 Search page — `sections/masala-search.liquid`
+- Results grid (products + pages + articles), filters and sort reuse collection facets, empty state
+
+**Exit:** full browse → product → cart → checkout path works on mobile and desktop with dummy data.
+
+---
+
+## Phase 7 — Content pages (1 week)
+
+| Page | Build |
 |---|---|
-| zofffoods.com | Shop by dish, process steps, deal of the day, "pairs well with" bundle, pincode/COD, spice-specific product tabs |
-| forestessentialsindia.com | Premium restraint, typography, gifting feel (site blocks automated study) |
-| superyou.in | Bold color blocking, combo grid with % off, oversized type, benefit chips on cards |
-| thepahadistory.com | Origin storytelling, size cards + quantity bundles, free-shipping progress, FAQ, tabbed bestsellers |
-| soultree.in | Earthy heritage, ingredient-first product tabs, certification row |
-| juicychemistry.com | Hover second image, trust strip, structured product accordions, routine-style bundles |
-| catchfoods.com | Spice category architecture, recipe-led grid, USP icon row |
+| Recipes index + detail | Metaobject templates (`metaobject/recipe.json`) or blog/article templates; hero, ingredients, steps, "add all masalas to cart" |
+| Our Story / About | `page.story.json` composed from homepage sections (story, process, stats, CTA) |
+| Contact | Contact form section, address/map image, WhatsApp, hours |
+| FAQ | `page.faq.json` with grouped accordions + JSON-LD |
+| Policies | Styled policy template wrapper |
+| 404 | Branded empty state + search + bestsellers |
+| Password | "Coming soon" with newsletter, brand art |
+| Gift card | Styled gift card template |
+| Account | Header link to Shopify's hosted customer accounts (styled via Admin branding) |
 
-### Visual direction
+---
+
+## Phase 8 — Apps & integrations (3 days)
+
+- Payments: Razorpay / Shopify Payments, **COD**; prepaid incentive via discount if desired
+- Shipping: Shiprocket / Delhivery; pincode serviceability → wire into PDP check
+- Reviews: Judge.me (or chosen app) → app blocks on PDP, review wall data, star ratings on cards (metafield)
+- WhatsApp chat/button, GST invoices, abandoned-cart flows (Shopify Email / app)
+- Analytics: GA4 + Meta pixel via **Customer Events** (not theme code); Google & YouTube channel
+- Every section that can host apps gets `@app` block support
+
+---
+
+## Phase 9 — QA, performance, accessibility (1 week)
+
+- **Automated:** `shopify theme check` 0/0, `node --check`, JSON validity, no console errors
+- **Performance (measured on mobile 4G, real pages):** LCP < 2.5 s, CLS < 0.1, INP < 200 ms; image sizes, font preload, JS per page
+- **Accessibility:** keyboard-only pass, focus order, focus traps, screen reader (NVDA/VoiceOver) spot checks, AA contrast per scheme, alt text, reduced motion
+- **Devices:** Android Chrome, iPhone Safari, iPad, 1440 desktop, 1920 wide
+- **Commerce:** add/update/remove, sold-out variants, quantity limits, discounts, free-shipping threshold edge, COD test order, mobile checkout
+- **Theme Editor stress test:** every setting, empty blocks, no images, 0/1/50 products, long titles, all 6 schemes
+- **SEO:** one H1 per page, titles/meta, Product + FAQ + Organization JSON-LD, sitemap, canonical, 404s
+
+---
+
+## Phase 10 — Real content & launch (3–5 days + monitoring)
+
+- [ ] Delete `demo`-tagged products; import real catalog; fill metafields + metaobjects
+- [ ] Upload photography; turn **off** placeholder art; final hero/category art direction pass
+- [ ] Logo, favicon, brand copy, policies, FSSAI, contact details, social links
+- [ ] Payments + shipping live, taxes (prices incl. GST), domain + SSL, email sender domain
+- [ ] Test orders (prepaid + COD), refund flow
+- [ ] Final review on unpublished theme → **publish only with explicit approval** → remove store password
+- [ ] 2 weeks monitoring: Search Console, analytics, checkout funnel, error reports, quick fixes
+
+---
+
+## Phase 0 — Inputs needed from the brand (deadline: week 8)
+
+| Item | Needed by |
+|---|---|
+| Brand name, logo (SVG), tagline, brand story | Phase 4 (header/footer), Phase 5 (story) |
+| Real product list: names, sizes, MRP, SKUs, categories, descriptions | Phase 6 |
+| Photography: packshots, spice textures, dishes, process | Phase 5 / 10 |
+| Compliance: FSSAI no., manufacturer address, GSTIN, policies | Phase 4 (footer), Phase 10 |
+| Real reviews / testimonials | Phase 5 (reviews) |
+| App choices: payments, shipping, reviews | Phase 8 |
+
+---
+
+## Visual direction
 
 | Token | Value | Use |
 |---|---|---|
 | Chilli red | `#651E24` | Hero, dark sections |
-| Turmeric gold | `#D99B24` | Accents, highlights, badges |
-| Warm ivory | `#F7F0E4` | Light content sections |
+| Turmeric gold | `#D99B24` | Accents, badges |
+| Warm ivory | `#F7F0E4` | Light sections |
 | Heritage green | `#263D2B` | Ingredient / origin sections |
-| Ink | `#211B18` | Body text, dark scheme |
+| Ink | `#211B18` | Text, dark scheme |
 
-Fraunces (headings, italic accents) + DM Sans (body), both from Shopify's font library and switchable in the editor.
-
----
-
-## Phase 0 — Inputs from the brand (blocks final design, not code)
-
-- [ ] Brand name, logo (SVG), tagline
-- [x] Shopify dev store (`uemdmz-e8`), dummy catalog imported
-- [ ] Real product list: names, pack sizes, MRP, SKUs, categories
-- [ ] Photography: packshots, spice textures, finished dishes
-- [ ] Compliance: FSSAI licence no., manufacturer address, net qty, MRP incl. taxes, shelf life, GSTIN, refund policy
-- [ ] App choices: payments (Razorpay / Shopify Payments + COD), shipping (Shiprocket / Delhivery), reviews (Judge.me), WhatsApp
-
-## Phase 1 — Setup & dummy data ✅
-
-- [x] Skeleton v1.0.0 imported on a fresh `main`; Dawn attempt archived on `archive/dawn-approach`
-- [x] `README.md`, `CLAUDE.md`, this roadmap, `shopify.theme.toml` (CLI environments), `.shopifyignore`, `.gitattributes`
-- [x] Dummy catalog `dummy-data/products.csv` (22 products / 39 variants) + store setup guide
-- [x] Dev store created, CSV imported, collections & menus created
-- [x] Reference-site component study → `docs/design-references.md`
-- [x] `shopify theme check`: 0 errors, 0 warnings
-- [ ] CLI login with the store-owner account (`shopify auth logout` → `shopify theme dev -e development`)
-- [ ] GitHub repo + push
-
-## Phase 2 — Design system 🟡
-
-Files: `snippets/masala-tokens.liquid`, `assets/critical.css`, `assets/masala-base.css`, `assets/masala-motion.js`,
-`assets/masala-cart.js`, `assets/masala-product-card.js`, `snippets/masala-product-card.liquid`,
-`snippets/masala-placeholder-art.liquid`, `snippets/masala-icon.liquid`, `sections/masala-styleguide.liquid`,
-`config/settings_schema.json`, `config/settings_data.json`, `locales/en.default.json`
-
-- [x] Own theme settings: Logo, Colors (6 schemes + brand accents), Typography, Layout & shape, Product cards, Motion
-- [x] Color schemes: Ivory, Paper, Chilli, Turmeric, Heritage Green, Ink
-- [x] Tokens: type scale, spacing, radius (card / button / input settings), elevation, motion
-- [x] Components: buttons (6 styles + loading / added states), badges, heat meter, size pills, price, rating, ornament
-- [x] Product card: hover image, badges, heat, size pills → price + variant, quick add via `masala-cart.js`
-- [x] Illustrated placeholder art for products without photos
-- [x] Scroll reveal with reduced-motion + no-JS failsafe
-- [x] Style guide (temporary homepage + `?view=styleguide`)
-- [ ] Visual review in `shopify theme dev`
-
-## Phase 3 — Data model
-
-| Kind | Name | Fields |
-|---|---|---|
-| Product metafields | `spice.*` | heat_level (1–5), origin, tagline, ingredients, how_to_use, shelf_life, pairs_with (products), veg, lab_report (file) |
-| Metaobject | `dish` | name, image, description, products, recipe |
-| Metaobject | `recipe` | title, image, cook_time, serves, difficulty, ingredients, steps, masalas (products) |
-| Metaobject | `testimonial` | quote, name, city (real reviews only) |
-| Metaobject | `process_step` / `origin_story` | title, image, text |
-
-Collections: Whole Spices, Ground Spices, Blended Masalas, Ready to Cook, Combos & Gifts, Bestsellers, dish collections.
-
-## Phase 4 — Global UI
-
-| Section | Reference patterns | Features |
-|---|---|---|
-| Announcement bar | ZOFF, Pahadi | Rotating, dismissible, block-based messages; optional ticker mode |
-| Header | ZOFF, Pahadi, Forest Essentials | Transparent over hero → solid compact on scroll, image mega menu, mobile drawer, search, account, cart count |
-| Cart drawer | SuperYou, Pahadi | Free-shipping progress, "goes well with" upsell, qty / remove, note, loading & error states |
-| Predictive search | Juicy | Products, collections, pages |
-| Footer | SoulTree, Pahadi | 4 columns, newsletter, social, WhatsApp float, payment icons, **FSSAI no.** |
-
-## Phase 5 — Homepage
-
-| # | Section | Reference | Signature detail |
-|---|---|---|---|
-| 1 | `masala-hero` | Forest Essentials + SuperYou + ZOFF | Cinematic single or slides with counter, big serif headline, 2 CTAs, light parallax / particles, mobile image |
-| 2 | `masala-usp-strip` | Catch, Juicy | Icon + label trust row |
-| 3 | `masala-categories` | ZOFF / SoulTree | Image tiles with counts, zoom + color-wash hover; grid / scroller / bento |
-| 4 | `masala-bestsellers` | ZOFF + Pahadi | Tabs by category, real product cards, swipe on mobile |
-| 5 | `masala-shop-by-dish` | ZOFF | Dish chips swap products without reload |
-| 6 | `masala-process` | ZOFF, Catch | 4 numbered steps: source → clean → cool-grind → pack |
-| 7 | `masala-story` | Pahadi + SoulTree | Editorial split, founder quote, optional video |
-| 8 | `masala-marquee` | SuperYou | Slow ingredient ticker |
-| 9 | `masala-combos` | SuperYou + Pahadi | Big combo cards, what's inside, % saved |
-| 10 | `masala-recipes` | ZOFF, Catch | Recipe cards + "shop the masalas" |
-| 11 | `masala-reviews` | all | Real reviews only |
-| 12 | `masala-faq` | Pahadi | Accordion + FAQ structured data |
-| 13 | `masala-newsletter` | Forest Essentials, ZOFF | Full-width banner, Shopify customer form |
-
-Every section: color scheme picker, spacing, text & image settings (desktop + mobile), reorderable blocks, preset.
-
-## Phase 6 — Rest of the store
-
-- **Collection**: banner (desktop / mobile), intro + read more, filters (type, price, dish, heat), sort, count, load more, FAQ / buying guide
-- **Product**: gallery + zoom, size cards with "best value", quantity bundles, free-shipping line, pincode / COD, MRP incl. taxes,
-  sticky mobile add-to-cart, heat meter, trust chips, tabs (description / origin / how to use / ingredients & storage / lab report / FAQ),
-  "complete the dish" bundle, recipes, reviews, cross-sell, FSSAI
-- **Combo / gift product**: what's-inside grid, gift message
-- **Cart page**, **Search**, **Recipes** index + detail, **About**, **Contact / FAQ**, **404**, **Password**, **Policies**
-
-## Phase 7 — Apps & integrations
-
-Payments + COD, Shiprocket, Judge.me (restyled), WhatsApp, GA4 + Meta pixel via Customer Events. Minimal apps.
-
-## Phase 8 — QA
-
-- `shopify theme check` 0 / 0 · `node --check` on JS
-- Mobile 4G targets: LCP < 2.5 s, CLS < 0.1, INP < 200 ms (measured, not promised)
-- Keyboard, focus, AA contrast, alt text, reduced motion
-- Android Chrome, iPhone Safari, tablet, 1440 desktop
-- Cart flows, sold-out variants, discounts, COD test order
-- SEO: one H1, meta, product / FAQ structured data, sitemap
-
-## Phase 9 — Launch
-
-Unpublished theme review → domain → payments / shipping live → remove password → publish (with approval) → monitor.
-
----
-
-## Timeline (1 dev + AI agent)
-
-| Week | Deliverable |
-|---|---|
-| 1 | Setup ✅, design system ✅ (review pending), data model |
-| 2 | Announcement bar, header + mega menu, cart drawer, footer, search |
-| 3 | Hero, USP strip, categories, bestsellers |
-| 4 | Shop by dish, process, story, marquee |
-| 5 | Combos, recipes, reviews, FAQ, newsletter → homepage done |
-| 6–7 | Product page, collection page, cart page |
-| 8 | Recipes, about, contact, search, 404, apps |
-| 9 | QA |
-| 10 | Launch |
+Fraunces (headings, italic accents) + DM Sans (body), switchable in the Theme Editor.
 
 ## Premium UI rules
 
 1. Every section has its own layout — no repeated 4-card grid.
 2. Alternate schemes: ivory → chilli → ivory → green.
-3. Generous whitespace (96–160 px section padding on desktop).
+3. Generous whitespace (96–160 px desktop section padding).
 4. Purposeful motion, one easing curve.
 5. Real packshots + real food; never mix stock with product.
 6. No invented reviews, certifications or claims.
