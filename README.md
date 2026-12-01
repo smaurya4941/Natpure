@@ -24,14 +24,17 @@ Recommended VS Code extension: **Shopify Liquid** (`Shopify.theme-check-vscode`)
 | Item | Value |
 |---|---|
 | Dev store | `uemdmz-e8.myshopify.com` (password protected) |
-| CLI environments | `shopify.theme.toml` → `development` (add `review` after the first unpublished push) |
+| Review theme | **Masala – Review** `#195310289260` (unpublished) — [preview](https://uemdmz-e8.myshopify.com?preview_theme_id=195310289260) · [editor](https://uemdmz-e8.myshopify.com/admin/themes/195310289260/editor) |
+| Live theme | Horizon (Shopify default) — untouched |
+| CLI environments | `shopify.theme.toml` → `development`, `review` |
+| GitHub | https://github.com/smaurya4941/Natpure (`main`) |
 
 ## Commands
 
 ```powershell
 shopify theme dev -e development                 # local preview with hot reload → http://127.0.0.1:9292
 shopify theme check                              # lint (must be 0 errors / 0 warnings)
-shopify theme push -e development --unpublished  # first upload as a new unpublished theme
+shopify theme push -e review                     # update the review theme (pull editor JSON first, below)
 shopify theme list -e development                # find theme IDs
 ```
 
@@ -43,8 +46,9 @@ The Theme Editor saves JSON (`templates/*.json`, `sections/*-group.json`, `confi
 Pull those first so a push doesn't overwrite editor changes:
 
 ```powershell
-shopify theme pull -e review --only "templates/*.json" --only "sections/*-group.json" --only config/settings_data.json
-git diff   # review, commit, then push
+shopify theme pull --store uemdmz-e8.myshopify.com --theme 195310289260 `
+  --only "templates/*.json" --only "sections/*-group.json" --only config/settings_data.json
+git diff   # review, commit, then: shopify theme push -e review
 ```
 
 > Never `shopify theme publish` without explicit approval.

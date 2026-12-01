@@ -134,6 +134,15 @@
 
   /* Color schemes — first scheme is also the page default */
   {% for scheme in settings.color_schemes -%}
+    {%- liquid
+      # Accent for eyebrows/ornaments: turmeric, unless it would vanish on this background
+      assign accent_diff = scheme.settings.background | color_difference: turmeric
+      if accent_diff < 200
+        assign accent = scheme.settings.text
+      else
+        assign accent = turmeric
+      endif
+    -%}
     {%- if forloop.first %}:root, {% endif -%}
     .color-{{ scheme.id }} {
       --color-background: {{ scheme.settings.background.red }}, {{ scheme.settings.background.green }}, {{ scheme.settings.background.blue }};
@@ -142,6 +151,7 @@
       --color-button-text: {{ scheme.settings.button_label.red }}, {{ scheme.settings.button_label.green }}, {{ scheme.settings.button_label.blue }};
       --color-link: {{ scheme.settings.secondary_button_label.red }}, {{ scheme.settings.secondary_button_label.green }}, {{ scheme.settings.secondary_button_label.blue }};
       --color-scheme-brightness: {{ scheme.settings.background | color_brightness | round }};
+      --masala-accent-on-scheme: {{ accent }};
     }
   {% endfor %}
 {% endstyle %}

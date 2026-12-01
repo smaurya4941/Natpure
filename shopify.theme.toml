@@ -5,7 +5,7 @@
 [environments.development]
 store = "uemdmz-e8.myshopify.com"
 
-# Shareable review theme (add the theme ID after the first `shopify theme push --unpublished`)
-# [environments.review]
-# store = "uemdmz-e8.myshopify.com"
-# theme = "<theme-id>"
+# Shareable review theme "Masala – Review" (unpublished):  shopify theme push -e review
+[environments.review]
+store = "uemdmz-e8.myshopify.com"
+theme = "195310289260"

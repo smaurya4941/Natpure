@@ -14,9 +14,9 @@ Design references: [docs/design-references.md](docs/design-references.md) · Rul
 | Phase | Name | Est. | Status |
 |---|---|---|---|
 | 1 | Setup & dummy data | — | ✅ Done |
-| 2 | Design system | — | 🟡 Built, visual review pending |
-| A | **Unblock: preview, GitHub, review theme** | 0.5 day | ⛔ Blocked on CLI login |
-| 3 | Data model (metafields + metaobjects) | 2 days | ⬜ |
+| 2 | Design system | — | ✅ Done (reviewed at 375 / 1440) |
+| A | Unblock: preview, GitHub, review theme | 0.5 day | ✅ Done |
+| 3 | Data model (metafields + metaobjects) | 2 days | ⬜ Next |
 | 4 | Global UI (announcement, header, search, cart drawer, footer) | 1.5 weeks | ⬜ |
 | 5 | Homepage (13 sections) | 2.5 weeks | ⬜ |
 | 6 | Shopping pages (product, collection, cart, search) | 2 weeks | ⬜ |
@@ -50,21 +50,21 @@ below the fold · no console errors · empty states handled (no image, no produc
 - [x] Dummy catalog: 22 products / 39 variants (`dummy-data/products.csv`), collections + menus in store
 - [x] Reference-site component study (`docs/design-references.md`)
 
-## Phase 2 — Design system 🟡
+## Phase 2 — Design system ✅
 
 - [x] Theme settings: Logo, Colors (6 schemes + brand accents), Typography, Layout & shape, Product cards, Motion
 - [x] Tokens (`masala-tokens`), reset + grid (`critical.css`), components (`masala-base.css`)
 - [x] Buttons, badges, heat meter, size pills, price, rating, ornament, product card, placeholder art
 - [x] `masala-cart.js` (Ajax Cart API + `<masala-product-form>`), `masala-motion.js` (scroll reveal)
 - [x] Style guide (temporary homepage + `?view=styleguide`)
-- [ ] Visual review + fixes after preview works
+- [x] Visual review at 375 / 1440 → fixes: clearer chilli icon, per-scheme accent (eyebrow/ornament), mobile card meta layout
 
-## Phase A — Unblock (do first) ⛔
+## Phase A — Unblock ✅
 
-- [ ] `shopify auth logout` → `shopify theme dev -e development`, log in with the **store-owner account**
-- [ ] Review style guide at 375 / 1440; list fixes; apply
-- [ ] Create GitHub repo → `git remote add origin …` → push `main` (+ archive branch optional)
-- [ ] `shopify theme push -e development --unpublished` → add theme ID as `review` env in `shopify.theme.toml`
+- [x] CLI logged in with the store-owner account; `shopify theme dev -e development` running
+- [x] Style guide reviewed at 375 / 1440 (headless Chrome, mobile emulation); fixes applied; no horizontal overflow
+- [x] GitHub: https://github.com/smaurya4941/Natpure (`main`; archive branch kept local)
+- [x] Review theme **Masala – Review** #195310289260 (unpublished) + `review` env
 - [ ] Optional: connect GitHub repo to the store for auto-sync of `main`
 
 **Exit:** live preview works, review theme exists, repo on GitHub.
