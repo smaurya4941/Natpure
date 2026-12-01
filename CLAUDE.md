@@ -47,6 +47,8 @@ Then verify in `shopify theme dev -e development` at 375px and 1440px.
 
 ## Never
 
-- Publish to the live theme without explicit approval.
+- Publish to the live theme without explicit approval. Exception (approved 2026-12-01): on the password-protected
+  dev store `uemdmz-e8`, "Masala – Review" #195310289260 is live and may be updated with `shopify theme push -e review --allow-live`.
+  This approval ends when the store password is removed or for any other store — ask again then.
 - Push without first pulling Theme Editor JSON changes (see README).
 - Commit secrets or `.shopify/`.

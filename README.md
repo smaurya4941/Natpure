@@ -25,8 +25,8 @@ Recommended VS Code extension: **Shopify Liquid** (`Shopify.theme-check-vscode`)
 | Item | Value |
 |---|---|
 | Dev store | `uemdmz-e8.myshopify.com` (password protected) |
-| Review theme | **Masala – Review** `#195310289260` (unpublished) — [preview](https://uemdmz-e8.myshopify.com?preview_theme_id=195310289260) · [editor](https://uemdmz-e8.myshopify.com/admin/themes/195310289260/editor) |
-| Live theme | Horizon (Shopify default) — untouched |
+| Live theme | **Masala – Review** `#195310289260` — published on the dev store (approved 2026-12-01 while the store is password-protected) · [editor](https://uemdmz-e8.myshopify.com/admin/themes/195310289260/editor) |
+| Fallback theme | Horizon (Shopify default), unpublished |
 | CLI environments | `shopify.theme.toml` → `development`, `review` |
 | GitHub | https://github.com/smaurya4941/Natpure (`main`) |
 
@@ -35,7 +35,7 @@ Recommended VS Code extension: **Shopify Liquid** (`Shopify.theme-check-vscode`)
 ```powershell
 shopify theme dev -e development                 # local preview with hot reload → http://127.0.0.1:9292
 shopify theme check                              # lint (must be 0 errors / 0 warnings)
-shopify theme push -e review                     # update the review theme (pull editor JSON first, below)
+shopify theme push -e review --allow-live        # update the (live) Masala theme — pull editor JSON first, below
 shopify theme list -e development                # find theme IDs
 ```
 
