@@ -1,0 +1,35 @@
+{% doc %}
+  A `process_step` metaobject: large serif numeral, image (or illustration), title and text.
+
+  @param {object} step - `process_step` metaobject
+  @param {number} [index] - Fallback number when step_number is empty
+  @param {string} [sizes] - <img sizes>
+
+  @example
+  {% render 'masala-process-step', step: step, index: forloop.index %}
+{% enddoc %}
+{%- liquid
+  assign n = step.step_number.value | default: index | default: 1
+  assign title = step.title.value
+  assign img_sizes = sizes | default: '(min-width: 990px) 25vw, 80vw'
+  assign art_colors = '#E2A22B,#A8261F,#7A5530,#5E7A3A' | split: ','
+  assign art_index = n | minus: 1 | modulo: 4
+-%}
+<article class="masala-step">
+  <div class="masala-step__media">
+    {%- assign image = step.image.value -%}
+    {%- if image -%}
+      {{ image | image_url: width: 800 | image_tag: widths: '300, 500, 800', sizes: img_sizes, loading: 'lazy', alt: title }}
+    {%- else -%}
+      {% render 'masala-placeholder-art', spice: art_colors[art_index], bg: '#EFE2CB', uid: step.system.handle %}
+    {%- endif -%}
+    <span class="masala-step__num" aria-hidden="true">{% if n < 10 %}0{% endif %}{{ n }}</span>
+  </div>
+  <h3 class="masala-step__title">
+    <span class="visually-hidden">{{ 'masala.process.step' | t: number: n }}: </span>
+    {{- title | escape -}}
+  </h3>
+  {%- if step.text != blank -%}
+    <p class="masala-step__text">{{ step.text.value | escape }}</p>
+  {%- endif -%}
+</article>

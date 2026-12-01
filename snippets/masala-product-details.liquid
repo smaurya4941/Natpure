@@ -1,0 +1,170 @@
+{% doc %}
+  Product detail tabs driven by the `spice.*` metafields:
+  Overview (tagline, description, fact cards, "Perfect for" dishes) · Ingredients · How to use ·
+  Storage & shelf life · Lab report. Tabs without data are left out.
+  The section must load `masala-tabs.js` (defer).
+
+  @param {object} product - The product
+  @param {string} [id_prefix] - Unique prefix for tab/panel ids (defaults to product id)
+  @param {boolean} [show_description] - Include the product description in Overview (default true)
+
+  @example
+  {% render 'masala-product-details', product: product, id_prefix: section.id %}
+{% enddoc %}
+{%- liquid
+  assign mf = product.metafields.spice
+  assign prefix = id_prefix | default: product.id | append: '-details'
+  assign tagline = mf.tagline.value
+  assign has_ingredients = false
+  if mf.ingredients != blank
+    assign has_ingredients = true
+  endif
+  assign has_usage = false
+  if mf.how_to_use != blank
+    assign has_usage = true
+  endif
+  assign has_storage = false
+  if mf.storage != blank or mf.shelf_life != blank
+    assign has_storage = true
+  endif
+  assign report = mf.lab_report.value
+  assign dishes = mf.dishes.value
+-%}
+<masala-tabs class="masala-details">
+  <div class="masala-details__tablist" role="tablist" aria-label="{{ 'masala.details.label' | t: title: product.title | escape }}">
+    <button type="button" class="masala-details__tab" role="tab" id="{{ prefix }}-t-overview" aria-controls="{{ prefix }}-p-overview" aria-selected="true">
+      {{- 'masala.details.overview' | t -}}
+    </button>
+    {%- if has_ingredients -%}
+      <button type="button" class="masala-details__tab" role="tab" id="{{ prefix }}-t-ingredients" aria-controls="{{ prefix }}-p-ingredients" aria-selected="false" tabindex="-1">
+        {{- 'masala.details.ingredients' | t -}}
+      </button>
+    {%- endif -%}
+    {%- if has_usage -%}
+      <button type="button" class="masala-details__tab" role="tab" id="{{ prefix }}-t-usage" aria-controls="{{ prefix }}-p-usage" aria-selected="false" tabindex="-1">
+        {{- 'masala.details.how_to_use' | t -}}
+      </button>
+    {%- endif -%}
+    {%- if has_storage -%}
+      <button type="button" class="masala-details__tab" role="tab" id="{{ prefix }}-t-storage" aria-controls="{{ prefix }}-p-storage" aria-selected="false" tabindex="-1">
+        {{- 'masala.details.storage' | t -}}
+      </button>
+    {%- endif -%}
+    {%- if report -%}
+      <button type="button" class="masala-details__tab" role="tab" id="{{ prefix }}-t-lab" aria-controls="{{ prefix }}-p-lab" aria-selected="false" tabindex="-1">
+        {{- 'masala.details.lab_report' | t -}}
+      </button>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Overview {%- endcomment -%}
+  <div class="masala-details__panel" role="tabpanel" id="{{ prefix }}-p-overview" aria-labelledby="{{ prefix }}-t-overview" tabindex="0">
+    {%- if tagline != blank -%}
+      <p class="masala-details__tagline masala-h3">{{ tagline | escape }}</p>
+    {%- endif -%}
+    {%- if show_description != false and product.description != blank -%}
+      <div class="masala-rte masala-details__description">{{ product.description }}</div>
+    {%- endif -%}
+
+    <dl class="masala-facts">
+      {%- if mf.origin != blank -%}
+        <div class="masala-fact">
+          <span class="masala-fact__icon">{% render 'masala-icon', name: 'pin' %}</span>
+          <dt>{{ 'masala.details.origin' | t }}</dt>
+          <dd>{{ mf.origin.value | escape }}</dd>
+        </div>
+      {%- endif -%}
+      {%- capture heat_html -%}{% render 'masala-heat-meter', product: product, show_label: true %}{%- endcapture -%}
+      {%- if heat_html != blank -%}
+        <div class="masala-fact">
+          <span class="masala-fact__icon">{% render 'masala-icon', name: 'chilli' %}</span>
+          <dt>{{ 'masala.details.heat' | t }}</dt>
+          <dd>{{ heat_html }}</dd>
+        </div>
+      {%- endif -%}
+      {%- if mf.shelf_life != blank -%}
+        <div class="masala-fact">
+          <span class="masala-fact__icon">{% render 'masala-icon', name: 'hourglass' %}</span>
+          <dt>{{ 'masala.details.shelf_life' | t }}</dt>
+          <dd>{{ mf.shelf_life.value | escape }}</dd>
+        </div>
+      {%- endif -%}
+      {%- if mf.veg.value == true -%}
+        <div class="masala-fact">
+          <span class="masala-fact__icon masala-fact__icon--veg">{% render 'masala-veg-mark', size: 'md' %}</span>
+          <dt>{{ 'masala.details.diet' | t }}</dt>
+          <dd>{{ 'masala.product.vegetarian' | t }}</dd>
+        </div>
+      {%- endif -%}
+    </dl>
+
+    {%- if dishes != blank -%}
+      <div class="masala-details__dishes">
+        <p class="masala-eyebrow">{{ 'masala.details.perfect_for' | t }}</p>
+        <ul class="masala-chip-list" role="list">
+          {%- for dish in dishes -%}
+            <li>{% render 'masala-dish-card', dish: dish, style: 'chip' %}</li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Ingredients {%- endcomment -%}
+  {%- if has_ingredients -%}
+    <div class="masala-details__panel" role="tabpanel" id="{{ prefix }}-p-ingredients" aria-labelledby="{{ prefix }}-t-ingredients" tabindex="0" hidden>
+      <div class="masala-rte masala-rte--chips">{{ mf.ingredients | metafield_tag }}</div>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} How to use {%- endcomment -%}
+  {%- if has_usage -%}
+    <div class="masala-details__panel" role="tabpanel" id="{{ prefix }}-p-usage" aria-labelledby="{{ prefix }}-t-usage" tabindex="0" hidden>
+      <div class="masala-rte masala-rte--steps">{{ mf.how_to_use | metafield_tag }}</div>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} Storage & shelf life {%- endcomment -%}
+  {%- if has_storage -%}
+    <div class="masala-details__panel" role="tabpanel" id="{{ prefix }}-p-storage" aria-labelledby="{{ prefix }}-t-storage" tabindex="0" hidden>
+      <dl class="masala-facts masala-facts--wide">
+        {%- if mf.storage != blank -%}
+          <div class="masala-fact">
+            <span class="masala-fact__icon">{% render 'masala-icon', name: 'jar' %}</span>
+            <dt>{{ 'masala.details.storage_label' | t }}</dt>
+            <dd>{{ mf.storage.value | escape }}</dd>
+          </div>
+        {%- endif -%}
+        {%- if mf.shelf_life != blank -%}
+          <div class="masala-fact">
+            <span class="masala-fact__icon">{% render 'masala-icon', name: 'hourglass' %}</span>
+            <dt>{{ 'masala.details.shelf_life' | t }}</dt>
+            <dd>{{ mf.shelf_life.value | escape }}</dd>
+          </div>
+        {%- endif -%}
+      </dl>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} Lab report {%- endcomment -%}
+  {%- if report -%}
+    <div class="masala-details__panel" role="tabpanel" id="{{ prefix }}-p-lab" aria-labelledby="{{ prefix }}-t-lab" tabindex="0" hidden>
+      <div class="masala-report">
+        <span class="masala-report__icon">{% render 'masala-icon', name: 'flask' %}</span>
+        <div>
+          <p class="masala-h4">{{ 'masala.details.lab_report_title' | t }}</p>
+          <p class="masala-small masala-muted">{{ 'masala.details.lab_report_text' | t }}</p>
+        </div>
+        <a class="masala-btn masala-btn--sm masala-btn--secondary" href="{{ report.url }}" target="_blank" rel="noopener">
+          {% render 'masala-icon', name: 'download', class: 'masala-btn__arrow' %}
+          <span>{{ 'masala.details.download' | t }}</span>
+        </a>
+      </div>
+    </div>
+  {%- endif -%}
+</masala-tabs>
+<noscript>
+  <style>
+    .masala-details [role='tabpanel'][hidden] { display: block !important; }
+  </style>
+</noscript>

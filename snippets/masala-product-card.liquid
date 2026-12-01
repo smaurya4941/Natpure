@@ -34,32 +34,6 @@
   endif
 
   comment
-    Heat level 1–5
-  endcomment
-  assign heat = product.metafields.spice.heat_level.value | plus: 0
-  if heat == 0
-    for tag in product.tags
-      if tag contains 'heat:'
-        assign heat = tag | remove: 'heat:' | plus: 0
-        break
-      endif
-    endfor
-  endif
-
-  case heat
-    when 1
-      assign heat_label = 'masala.heat.level_1' | t
-    when 2
-      assign heat_label = 'masala.heat.level_2' | t
-    when 3
-      assign heat_label = 'masala.heat.level_3' | t
-    when 4
-      assign heat_label = 'masala.heat.level_4' | t
-    when 5
-      assign heat_label = 'masala.heat.level_5' | t
-  endcase
-
-  comment
     Tagline
   endcomment
   assign tagline = product.metafields.spice.tagline.value
@@ -138,6 +112,10 @@
         {%- endif -%}
       {%- endif -%}
     </div>
+
+    {%- if product.metafields.spice.veg.value == true -%}
+      {% render 'masala-veg-mark', class: 'masala-card__veg' %}
+    {%- endif -%}
   </div>
 
   <div class="masala-card__body">
@@ -145,19 +123,8 @@
       {%- if product.type != blank -%}
         <span class="masala-card__type">{{ product.type | escape }}</span>
       {%- endif -%}
-      {%- if settings.masala_card_show_heat and heat > 0 -%}
-        <span class="masala-heat" title="{{ heat_label }}">
-          <span class="masala-heat__chillies">
-            {%- for i in (1..5) -%}
-              {%- if i <= heat -%}
-                {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli is-on' %}
-              {%- else -%}
-                {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli' %}
-              {%- endif -%}
-            {%- endfor -%}
-          </span>
-          <span class="masala-visually-hidden">{{ 'masala.heat.accessible' | t: label: heat_label, level: heat }}</span>
-        </span>
+      {%- if settings.masala_card_show_heat -%}
+        {% render 'masala-heat-meter', product: product %}
       {%- endif -%}
     </div>
 

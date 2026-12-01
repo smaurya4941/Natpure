@@ -1,0 +1,21 @@
+{% doc %}
+  Indian vegetarian mark (green square with dot). Shown when product.metafields.spice.veg is true.
+
+  @param {string} [size] - 'sm' (default) | 'md'
+  @param {boolean} [with_label] - Show the word "Vegetarian" next to the mark
+  @param {string} [class] - Extra CSS classes
+
+  @example
+  {% render 'masala-veg-mark', with_label: true %}
+{% enddoc %}
+<span class="masala-veg masala-veg--{{ size | default: 'sm' }} {{ class }}" title="{{ 'masala.product.vegetarian' | t }}">
+  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <rect x=".75" y=".75" width="14.5" height="14.5" rx="2" fill="#fff" stroke="#2E7D32" stroke-width="1.5"/>
+    <circle cx="8" cy="8" r="3.75" fill="#2E7D32"/>
+  </svg>
+  {%- if with_label -%}
+    <span class="masala-veg__label">{{ 'masala.product.vegetarian' | t }}</span>
+  {%- else -%}
+    <span class="visually-hidden">{{ 'masala.product.vegetarian' | t }}</span>
+  {%- endif -%}
+</span>

@@ -1,0 +1,44 @@
+{% doc %}
+  A `testimonial` metaobject: rating, quote, initial avatar, name · city, reviewed product.
+  Entries with `is_sample` = true show a visible "Sample review" label (placeholder content).
+
+  @param {object} testimonial - `testimonial` metaobject
+
+  @example
+  {% render 'masala-testimonial-card', testimonial: t %}
+{% enddoc %}
+{%- liquid
+  assign name = testimonial.name.value
+  assign rating = testimonial.rating.value | default: 5
+  assign product = testimonial.product.value
+  assign initial = name | slice: 0 | upcase
+-%}
+<figure class="masala-testimonial">
+  <div class="masala-testimonial__top">
+    {% render 'masala-icon', name: 'quote', class: 'masala-testimonial__mark' %}
+    <span class="masala-rating" style="--rating: {{ rating }};">
+      <span class="masala-rating__stars" aria-hidden="true">★★★★★</span>
+      <span class="visually-hidden">{{ 'masala.reviews.rating' | t: rating: rating }}</span>
+    </span>
+  </div>
+
+  <blockquote class="masala-testimonial__quote">
+    <p>{{ testimonial.quote.value | escape }}</p>
+  </blockquote>
+
+  <figcaption class="masala-testimonial__by">
+    <span class="masala-testimonial__avatar" aria-hidden="true">{{ initial }}</span>
+    <span class="masala-testimonial__who">
+      <span class="masala-testimonial__name">
+        {{- name | escape -}}
+        {%- if testimonial.city != blank %}<span class="masala-muted"> · {{ testimonial.city.value | escape }}</span>{% endif -%}
+      </span>
+      {%- if product -%}
+        <a class="masala-testimonial__product" href="{{ product.url }}">{{ 'masala.reviews.on_product' | t: product: product.title }}</a>
+      {%- endif -%}
+    </span>
+    {%- if testimonial.is_sample.value == true -%}
+      <span class="masala-badge masala-badge--outline masala-testimonial__sample">{{ 'masala.reviews.sample' | t }}</span>
+    {%- endif -%}
+  </figcaption>
+</figure>

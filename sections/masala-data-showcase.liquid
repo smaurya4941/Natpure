@@ -1,0 +1,306 @@
+{%- comment -%}
+  Data-model showcase — every metafield/metaobject-driven component with live store data.
+  Internal review page:  /pages/contact?view=data-model  (templates/page.data-model.json)
+{%- endcomment -%}
+{{ 'masala-content.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'masala-tabs.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign s = section.settings
+  assign product = s.product | default: all_products['garam-masala']
+  if product == blank
+    assign product = collections.all.products.first
+  endif
+  assign dishes = shop.metaobjects.dish.values
+  assign recipes = shop.metaobjects.recipe.values
+  assign testimonials = shop.metaobjects.testimonial.values
+  assign steps = shop.metaobjects.process_step.values
+  assign faqs = shop.metaobjects.faq.values
+-%}
+
+<div class="masala-dm masala-full">
+  {%- comment -%} 1. Intro + live counts {%- endcomment -%}
+  <section class="masala-section color-{{ s.intro_scheme }}">
+    <div class="masala-container masala-dm__intro" data-reveal-stagger>
+      <p class="masala-eyebrow" data-reveal>{{ s.intro_eyebrow | escape }}</p>
+      <h1 class="masala-display" data-reveal>{{ s.intro_heading }}</h1>
+      <p class="masala-lede" data-reveal>{{ s.intro_text | escape }}</p>
+      <dl class="masala-dm__stats" data-reveal>
+        <div><dt>Dishes</dt><dd>{{ dishes.size }}</dd></div>
+        <div><dt>Recipes</dt><dd>{{ recipes.size }}</dd></div>
+        <div><dt>Process steps</dt><dd>{{ steps.size }}</dd></div>
+        <div><dt>Testimonials</dt><dd>{{ testimonials.size }}</dd></div>
+        <div><dt>FAQs</dt><dd>{{ faqs.size }}</dd></div>
+      </dl>
+      {%- if dishes.size == 0 -%}
+        <p class="masala-dm__notice" data-reveal>
+          No metaobjects yet. Run <code>node dummy-data/setup-data-model.mjs</code> or follow <code>docs/data-model.md</code>.
+        </p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} 2. Product details from spice.* metafields {%- endcomment -%}
+  <section class="masala-section color-{{ s.product_scheme }}">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Product metafields · spice.*</p>
+          <h2 class="masala-h2">{{ s.product_heading }}</h2>
+        </div>
+      </div>
+      {%- if product != blank -%}
+        <div class="masala-dm__product">
+          <div class="masala-dm__product-card" data-reveal>
+            {% render 'masala-product-card', product: product, section_id: section.id, loading: 'eager' %}
+          </div>
+          <div class="masala-dm__product-details" data-reveal>
+            <h3 class="masala-h3 masala-dm__product-title">{{ product.title | escape }}</h3>
+            {% render 'masala-product-details', product: product, id_prefix: section.id %}
+          </div>
+        </div>
+      {%- else -%}
+        <p class="masala-dm__notice">No products found. Import dummy-data/products.csv.</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} 3. Dishes {%- endcomment -%}
+  <section class="masala-section color-{{ s.dishes_scheme }}">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Metaobject · dish</p>
+          <h2 class="masala-h2">{{ s.dishes_heading }}</h2>
+        </div>
+      </div>
+      {%- if dishes.size > 0 -%}
+        <ul class="masala-dm__dishes masala-scroller" role="list" data-reveal-stagger>
+          {%- for dish in dishes -%}
+            <li data-reveal>{% render 'masala-dish-card', dish: dish %}</li>
+          {%- endfor -%}
+        </ul>
+        <div class="masala-dm__chips">
+          <p class="masala-eyebrow">Chip style</p>
+          <ul class="masala-chip-list" role="list">
+            {%- for dish in dishes -%}
+              <li>{% render 'masala-dish-card', dish: dish, style: 'chip' %}</li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- else -%}
+        <p class="masala-dm__notice">No dishes yet.</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} 4. Recipes {%- endcomment -%}
+  <section class="masala-section color-{{ s.recipes_scheme }}">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Metaobject · recipe</p>
+          <h2 class="masala-h2">{{ s.recipes_heading }}</h2>
+        </div>
+      </div>
+      {%- if recipes.size > 0 -%}
+        <ul class="masala-dm__recipes masala-scroller" role="list" data-reveal-stagger>
+          {%- for recipe in recipes -%}
+            <li class="color-{{ s.recipe_card_scheme }}" data-reveal>{% render 'masala-recipe-card', recipe: recipe %}</li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <p class="masala-dm__notice">No recipes yet.</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} 5. Process {%- endcomment -%}
+  <section class="masala-section color-{{ s.process_scheme }}">
+    <div class="masala-container">
+      <div class="masala-heading masala-heading--center">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Metaobject · process_step</p>
+          <h2 class="masala-h2">{{ s.process_heading }}</h2>
+        </div>
+      </div>
+      {%- if steps.size > 0 -%}
+        <ol class="masala-dm__steps" role="list" data-reveal-stagger>
+          {%- for step in steps -%}
+            <li data-reveal>{% render 'masala-process-step', step: step, index: forloop.index %}</li>
+          {%- endfor -%}
+        </ol>
+      {%- else -%}
+        <p class="masala-dm__notice">No process steps yet.</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} 6. Testimonials {%- endcomment -%}
+  <section class="masala-section color-{{ s.reviews_scheme }}">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Metaobject · testimonial</p>
+          <h2 class="masala-h2">{{ s.reviews_heading }}</h2>
+        </div>
+      </div>
+      {%- if testimonials.size > 0 -%}
+        <ul class="masala-dm__reviews masala-scroller" role="list" data-reveal-stagger>
+          {%- for t in testimonials -%}
+            <li data-reveal>{% render 'masala-testimonial-card', testimonial: t %}</li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <p class="masala-dm__notice">No testimonials yet.</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} 7. FAQ {%- endcomment -%}
+  <section class="masala-section color-{{ s.faq_scheme }}">
+    <div class="masala-container masala-dm__faq">
+      <div class="masala-heading__text">
+        <p class="masala-eyebrow">Metaobject · faq</p>
+        <h2 class="masala-h2">{{ s.faq_heading }}</h2>
+        <p class="masala-lede">{{ s.faq_text | escape }}</p>
+      </div>
+      {%- if faqs.size > 0 -%}
+        {% render 'masala-faq', faqs: faqs, schema: true, open_first: true %}
+      {%- else -%}
+        <p class="masala-dm__notice">No FAQs yet.</p>
+      {%- endif -%}
+    </div>
+  </section>
+</div>
+
+{% stylesheet %}
+  .masala-dm__intro { display: grid; gap: var(--masala-space-5); justify-items: start; }
+  .masala-dm__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--masala-space-4);
+    width: 100%;
+    margin: var(--masala-space-5) 0 0;
+    padding-top: var(--masala-space-5);
+    border-top: 1px solid rgba(var(--color-foreground), 0.2);
+  }
+  .masala-dm__stats div { display: grid; gap: 0.4rem; }
+  .masala-dm__stats dt {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .masala-dm__stats dd {
+    margin: 0;
+    font-family: var(--font-heading-family);
+    font-size: clamp(4rem, 3rem + 2.4vw, 6.4rem);
+    line-height: 1;
+    color: var(--masala-accent-on-scheme);
+  }
+  .masala-dm__notice {
+    padding: 1.6rem 2rem;
+    border-radius: var(--masala-radius-md);
+    background: rgba(var(--color-foreground), 0.06);
+    font-size: var(--masala-text-small);
+  }
+  .masala-dm__notice code { font-size: 0.95em; font-weight: 600; }
+
+  /* Product: card + tabs */
+  .masala-dm__product { display: grid; gap: var(--masala-space-7); align-items: start; }
+  .masala-dm__product-card { max-width: 36rem; }
+  .masala-dm__product-title { margin-bottom: var(--masala-space-4); }
+  @media screen and (min-width: 990px) {
+    .masala-dm__product { grid-template-columns: 34rem 1fr; }
+    .masala-dm__product-card { position: sticky; top: 3.2rem; }
+  }
+
+  /* Horizontal scroller on mobile, grid on desktop */
+  .masala-scroller {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(26rem, 78%);
+    gap: var(--masala-space-4);
+    margin: 0 calc(var(--masala-gutter) * -1);
+    padding: 0.8rem var(--masala-gutter) 2.4rem;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--masala-gutter);
+    scrollbar-width: thin;
+  }
+  .masala-scroller > li { scroll-snap-align: start; }
+  @media screen and (min-width: 990px) {
+    .masala-scroller {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(var(--masala-scroller-cols, 3), minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .masala-dm__dishes { --masala-scroller-cols: 4; }
+  }
+  .masala-dm__chips { display: grid; gap: 1.2rem; margin-top: var(--masala-space-6); }
+
+  /* Process: 4 steps with a dashed connector */
+  .masala-dm__steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--masala-space-6) var(--masala-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media screen and (min-width: 990px) {
+    .masala-dm__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .masala-dm__steps > li:nth-child(even) { margin-top: var(--masala-space-8); }
+  }
+
+  /* FAQ: heading left, accordion right */
+  .masala-dm__faq { display: grid; gap: var(--masala-space-6); }
+  @media screen and (min-width: 990px) {
+    .masala-dm__faq { grid-template-columns: 1fr 1.4fr; gap: var(--masala-space-9); align-items: start; }
+    .masala-dm__faq > .masala-heading__text { position: sticky; top: 3.2rem; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Masala data showcase",
+  "tag": "div",
+  "class": "masala-data-showcase-section",
+  "settings": [
+    { "type": "header", "content": "Intro" },
+    { "type": "text", "id": "intro_eyebrow", "label": "Eyebrow", "default": "Data model · live from Shopify" },
+    { "type": "inline_richtext", "id": "intro_heading", "label": "Heading", "default": "Every detail, <em>from the data</em>" },
+    { "type": "text", "id": "intro_text", "label": "Text", "default": "Product metafields and metaobjects power the tabs, dishes, recipes, process story, reviews and FAQs below. Edit them in Shopify Admin and this page follows." },
+    { "type": "color_scheme", "id": "intro_scheme", "label": "Intro scheme", "default": "scheme-3" },
+    { "type": "header", "content": "Product details" },
+    { "type": "product", "id": "product", "label": "Product", "info": "Defaults to Royal Garam Masala." },
+    { "type": "inline_richtext", "id": "product_heading", "label": "Heading", "default": "Everything about <em>one spice</em>" },
+    { "type": "color_scheme", "id": "product_scheme", "label": "Scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Dishes" },
+    { "type": "inline_richtext", "id": "dishes_heading", "label": "Heading", "default": "What are you <em>cooking</em> today?" },
+    { "type": "color_scheme", "id": "dishes_scheme", "label": "Scheme", "default": "scheme-2" },
+    { "type": "header", "content": "Recipes" },
+    { "type": "inline_richtext", "id": "recipes_heading", "label": "Heading", "default": "Cook it <em>tonight</em>" },
+    { "type": "color_scheme", "id": "recipes_scheme", "label": "Section scheme", "default": "scheme-5" },
+    { "type": "color_scheme", "id": "recipe_card_scheme", "label": "Card scheme", "default": "scheme-2" },
+    { "type": "header", "content": "Process" },
+    { "type": "inline_richtext", "id": "process_heading", "label": "Heading", "default": "From farm to <em>kitchen</em>" },
+    { "type": "color_scheme", "id": "process_scheme", "label": "Scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Testimonials" },
+    { "type": "inline_richtext", "id": "reviews_heading", "label": "Heading", "default": "Loved in <em>Indian kitchens</em>" },
+    { "type": "color_scheme", "id": "reviews_scheme", "label": "Scheme", "default": "scheme-3" },
+    { "type": "header", "content": "FAQ" },
+    { "type": "inline_richtext", "id": "faq_heading", "label": "Heading", "default": "Questions, <em>answered</em>" },
+    { "type": "text", "id": "faq_text", "label": "Text", "default": "Delivery, storage, shelf life and payments — the things customers ask us most." },
+    { "type": "color_scheme", "id": "faq_scheme", "label": "Scheme", "default": "scheme-2" }
+  ],
+  "presets": [{ "name": "Masala data showcase" }]
+}
+{% endschema %}

@@ -8,6 +8,7 @@ vanilla JavaScript. Shopify handles products, inventory, cart, checkout, payment
 - Project rules: [CLAUDE.md](CLAUDE.md)
 - Reference-site component study: [docs/design-references.md](docs/design-references.md)
 - Dummy catalog & store setup: [dummy-data/README.md](dummy-data/README.md)
+- Data model (metafields + metaobjects): [docs/data-model.md](docs/data-model.md)
 
 ## Requirements
 
@@ -38,7 +39,7 @@ shopify theme push -e review                     # update the review theme (pull
 shopify theme list -e development                # find theme IDs
 ```
 
-Style guide (internal): homepage for now, or `/pages/<any-page>?view=styleguide`.
+Internal previews: style guide (homepage for now, or `/pages/contact?view=styleguide`) · data model `/pages/contact?view=data-model`.
 
 ### Before pushing to a shared theme
 

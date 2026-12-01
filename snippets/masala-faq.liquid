@@ -1,0 +1,51 @@
+{% doc %}
+  FAQ accordion from `faq` metaobjects (native <details>, animated where supported),
+  optionally filtered by group and with FAQPage JSON-LD.
+
+  @param {object} faqs - `faq` metaobjects (e.g. shop.metaobjects.faq.values), in display order
+  @param {string} [group] - Only show this group
+  @param {boolean} [schema] - Output FAQPage structured data (use once per page)
+  @param {boolean} [open_first] - Open the first item
+
+  @example
+  {% render 'masala-faq', faqs: shop.metaobjects.faq.values, schema: true %}
+{% enddoc %}
+{%- liquid
+  # Entries keep their admin order; filter by group in the loop (field values are metafield objects)
+  assign shown = 0
+-%}
+<div class="masala-faq">
+  {%- for faq in faqs -%}
+    {%- if group != blank and faq.group.value != group -%}{%- continue -%}{%- endif -%}
+    {%- assign shown = shown | plus: 1 -%}
+    <details class="masala-faq__item"{% if open_first and shown == 1 %} open{% endif %}>
+      <summary class="masala-faq__q">
+        <span>{{ faq.question.value | escape }}</span>
+        <span class="masala-faq__icon" aria-hidden="true"></span>
+      </summary>
+      <div class="masala-faq__a masala-rte">{{ faq.answer | metafield_tag }}</div>
+    </details>
+  {%- endfor -%}
+</div>
+
+{%- if schema and shown > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- assign emitted = 0 -%}
+        {%- for faq in faqs -%}
+          {%- if group != blank and faq.group.value != group -%}{%- continue -%}{%- endif -%}
+          {%- if emitted > 0 %},{% endif -%}
+          {%- assign emitted = emitted | plus: 1 -%}
+          {
+            "@type": "Question",
+            "name": {{ faq.question.value | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ faq.answer | metafield_tag | strip_html | strip | json }} }
+          }
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}

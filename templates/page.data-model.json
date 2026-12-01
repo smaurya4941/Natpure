@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "showcase": {
+      "type": "masala-data-showcase",
+      "settings": {}
+    }
+  },
+  "order": ["showcase"]
+}

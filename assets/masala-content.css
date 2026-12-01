@@ -1,0 +1,477 @@
+/* ==========================================================================
+   Masala content components — data-model driven UI
+   Product details tabs · fact cards · dish tiles/chips · recipe cards ·
+   testimonials · process steps · FAQ accordion · product chips
+   Load from any section that renders these snippets:
+     {{ 'masala-content.css' | asset_url | stylesheet_tag }}
+   ========================================================================== */
+
+/* ---------- Product chips & dish chips ---------- */
+.masala-product-chip,
+.masala-dish-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.4rem;
+  padding: 0 1.4rem;
+  border-radius: var(--masala-radius-pill);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.18);
+  color: rgb(var(--color-foreground));
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color var(--masala-dur-fast), color var(--masala-dur-fast), box-shadow var(--masala-dur-fast);
+}
+@media (hover: hover) {
+  .masala-product-chip:hover { background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); }
+  .masala-dish-chip:hover { box-shadow: inset 0 0 0 1.5px var(--dish-accent); }
+}
+.masala-dish-chip__dot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--dish-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dish-accent) 22%, transparent);
+}
+
+/* ---------- Dish tile ---------- */
+.masala-dish-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--masala-radius-lg);
+  background: var(--dish-accent-soft);
+  color: var(--dish-ink);
+  text-decoration: none;
+  transition: transform var(--masala-dur) var(--masala-ease), box-shadow var(--masala-dur) var(--masala-ease);
+}
+.masala-dish-tile__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.masala-dish-tile__media > img,
+.masala-dish-tile__media > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--masala-dur-slow) var(--masala-ease);
+}
+.masala-dish-tile__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 2rem 2rem 2.2rem;
+  background: var(--dish-accent);
+}
+.masala-dish-tile__name {
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  font-size: var(--masala-text-h4);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.masala-dish-tile__text { font-size: var(--masala-text-small); line-height: 1.5; opacity: 0.85; }
+.masala-dish-tile__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+@media (hover: hover) {
+  .masala-dish-tile:hover { transform: translateY(-0.6rem); box-shadow: var(--masala-shadow-lift); }
+  .masala-dish-tile:hover .masala-dish-tile__media > svg { transform: scale(1.08) rotate(8deg); }
+  .masala-dish-tile:hover .masala-dish-tile__media > img { transform: scale(1.06); }
+  .masala-dish-tile:hover .masala-btn__arrow { transform: translateX(0.4rem); }
+}
+.masala-dish-tile:focus-visible { outline: 2px solid rgb(var(--color-foreground)); outline-offset: 3px; }
+
+/* ---------- Recipe card ---------- */
+.masala-recipe {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--masala-radius-md);
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.08);
+  transition: transform var(--masala-dur) var(--masala-ease), box-shadow var(--masala-dur) var(--masala-ease);
+}
+.masala-recipe__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.masala-recipe__media > img,
+.masala-recipe__media > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--masala-dur-slow) var(--masala-ease);
+}
+.masala-recipe__time {
+  position: absolute;
+  left: 1.4rem;
+  bottom: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--masala-radius-pill);
+  background: rgba(var(--masala-ivory-rgb), 0.92);
+  color: var(--masala-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.masala-recipe__time svg { width: 1.5rem; height: 1.5rem; }
+.masala-recipe__body { display: grid; flex: 1; align-content: start; gap: 1.2rem; padding: 2.2rem 2.2rem 2.6rem; }
+.masala-recipe__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.65);
+}
+.masala-recipe__meta li { display: inline-flex; align-items: center; gap: 0.6rem; }
+.masala-recipe__meta svg { width: 1.6rem; height: 1.6rem; color: var(--masala-accent-on-scheme, var(--masala-turmeric)); }
+.masala-recipe__title {
+  margin: 0;
+  font-size: var(--masala-text-h4);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.masala-recipe__title a { color: inherit; text-decoration: none; }
+.masala-recipe__summary { margin: 0; font-size: var(--masala-text-small); color: rgba(var(--color-foreground), 0.72); }
+.masala-recipe__masalas { display: grid; gap: 0.8rem; margin-top: 0.4rem; }
+.masala-recipe__label {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.55);
+}
+.masala-recipe .masala-product-chip { min-height: 3rem; padding: 0 1.2rem; font-size: 1.25rem; }
+@media (hover: hover) {
+  .masala-recipe:hover { transform: translateY(-0.6rem); box-shadow: var(--masala-shadow-lift); }
+  .masala-recipe:hover .masala-recipe__media > * { transform: scale(1.05); }
+}
+
+/* ---------- Testimonial ---------- */
+.masala-testimonial {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  height: 100%;
+  margin: 0;
+  padding: 3.2rem 2.8rem 2.8rem;
+  border-radius: var(--masala-radius-lg);
+  background: rgba(var(--color-foreground), 0.05);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.1);
+}
+.masala-testimonial__top { display: flex; align-items: center; justify-content: space-between; gap: 1.6rem; }
+.masala-testimonial__mark { width: 3.6rem; height: auto; color: var(--masala-accent-on-scheme, var(--masala-turmeric)); }
+.masala-testimonial__quote { flex: 1; margin: 0; }
+.masala-testimonial__quote p {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  font-size: clamp(1.8rem, 1.6rem + 0.4vw, 2.1rem);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+}
+.masala-testimonial__by { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.masala-testimonial__avatar {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--masala-accent-on-scheme, var(--masala-turmeric));
+  color: var(--masala-ink);
+  font-family: var(--font-heading-family);
+  font-size: 1.8rem;
+}
+.masala-testimonial__who { display: grid; gap: 0.2rem; }
+.masala-testimonial__name { font-weight: 700; font-size: 1.5rem; }
+.masala-testimonial__product { font-size: 1.3rem; color: rgba(var(--color-foreground), 0.7); }
+.masala-testimonial__sample { margin-left: auto; font-size: 1rem; }
+
+/* ---------- Process step ---------- */
+.masala-step { display: grid; align-content: start; gap: 1.4rem; }
+.masala-step__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--masala-radius-lg);
+}
+.masala-step__media > img,
+.masala-step__media > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.masala-step__num {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.8rem;
+  font-family: var(--font-heading-family);
+  font-size: clamp(5.6rem, 4rem + 3vw, 8.8rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25);
+}
+.masala-step__title { margin: 0; font-size: var(--masala-text-h4); line-height: 1.2; }
+.masala-step__text { margin: 0; font-size: var(--masala-text-small); color: rgba(var(--color-foreground), 0.72); }
+
+/* ---------- FAQ accordion ---------- */
+.masala-faq { border-top: 1px solid rgba(var(--color-foreground), 0.15); }
+.masala-faq__item { border-bottom: 1px solid rgba(var(--color-foreground), 0.15); }
+.masala-faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.4rem;
+  padding: 2.2rem 0;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  font-size: clamp(1.8rem, 1.6rem + 0.4vw, 2.2rem);
+  line-height: 1.3;
+}
+.masala-faq__q::-webkit-details-marker { display: none; }
+.masala-faq__icon {
+  position: relative;
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.25);
+  transition: background-color var(--masala-dur-fast), transform var(--masala-dur) var(--masala-ease);
+}
+.masala-faq__icon::before,
+.masala-faq__icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.2rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.masala-faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.masala-faq__item[open] .masala-faq__icon {
+  transform: rotate(45deg);
+  background: var(--masala-accent-on-scheme, var(--masala-turmeric));
+  box-shadow: none;
+  color: var(--masala-ink);
+}
+@media (hover: hover) {
+  .masala-faq__q:hover .masala-faq__icon { box-shadow: inset 0 0 0 1.5px rgb(var(--color-foreground)); }
+}
+.masala-faq__a { max-width: 70ch; padding: 0 0 2.4rem; color: rgba(var(--color-foreground), 0.78); }
+
+/* Smooth open/close where supported (Chromium 131+) */
+@supports (interpolate-size: allow-keywords) {
+  .masala-faq { interpolate-size: allow-keywords; }
+  .masala-faq__item::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height var(--masala-dur) var(--masala-ease), content-visibility var(--masala-dur) allow-discrete;
+  }
+  .masala-faq__item[open]::details-content { height: auto; }
+}
+
+/* ---------- Product details (tabs) ---------- */
+.masala-details__tablist {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 3.2rem;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.masala-details__tablist::-webkit-scrollbar { display: none; }
+.masala-details__tab {
+  position: relative;
+  flex: none;
+  padding: 1.4rem 1.6rem 1.6rem;
+  border: 0;
+  background: none;
+  color: rgba(var(--color-foreground), 0.6);
+  font-size: 1.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--masala-dur-fast);
+}
+.masala-details__tab::after {
+  content: '';
+  position: absolute;
+  left: 1.6rem;
+  right: 1.6rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(var(--color-button));
+  transform: scaleX(0);
+  transition: transform var(--masala-dur) var(--masala-ease);
+}
+.masala-details__tab[aria-selected='true'] { color: rgb(var(--color-foreground)); }
+.masala-details__tab[aria-selected='true']::after { transform: scaleX(1); }
+@media (hover: hover) {
+  .masala-details__tab:hover { color: rgb(var(--color-foreground)); }
+}
+.masala-details__tab:focus-visible { outline-offset: -2px; border-radius: 0.6rem; }
+.masala-details__panel:focus { outline: none; }
+.masala-details__panel:focus-visible { outline: 2px solid rgb(var(--color-foreground)); outline-offset: 6px; border-radius: 0.4rem; }
+.masala-details__panel:not([hidden]) { animation: masala-panel-in var(--masala-dur) var(--masala-ease); }
+@keyframes masala-panel-in { from { opacity: 0; transform: translateY(0.8rem); } }
+@media (prefers-reduced-motion: reduce) { .masala-details__panel:not([hidden]) { animation: none; } }
+
+.masala-details__tagline { margin: 0 0 1.6rem; }
+.masala-details__description { max-width: 65ch; margin-bottom: 2.8rem; color: rgba(var(--color-foreground), 0.8); }
+.masala-details__dishes { display: grid; gap: 1.2rem; margin-top: 2.8rem; }
+
+/* Mobile: tabs become scrollable chips */
+@media screen and (max-width: 749px) {
+  .masala-details__tablist { gap: 0.8rem; border-bottom: 0; margin-bottom: 2.4rem; }
+  .masala-details__tab {
+    padding: 0 1.6rem;
+    min-height: 4rem;
+    border-radius: var(--masala-radius-pill);
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.2);
+    font-size: 1.4rem;
+  }
+  .masala-details__tab::after { display: none; }
+  .masala-details__tab[aria-selected='true'] { background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); box-shadow: none; }
+}
+
+/* Fact cards */
+.masala-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.2rem;
+  margin: 0;
+}
+.masala-facts--wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); }
+.masala-fact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 1.4rem;
+  row-gap: 0.2rem;
+  padding: 1.6rem 1.8rem;
+  border-radius: var(--masala-radius-md);
+  background: rgba(var(--color-foreground), 0.04);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.08);
+}
+.masala-fact__icon {
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 50%;
+  background: rgba(var(--masala-turmeric-rgb), 0.2);
+  color: rgb(var(--color-button));
+}
+.masala-fact__icon svg { width: 2.2rem; height: 2.2rem; }
+.masala-fact__icon--veg { background: rgba(46, 125, 50, 0.12); }
+.masala-fact dt {
+  align-self: end;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.55);
+}
+.masala-fact dd { align-self: start; margin: 0; font-weight: 600; font-size: 1.5rem; }
+.masala-fact dd .masala-heat { --masala-heat-on: var(--masala-chilli); }
+
+/* Ingredients as chips */
+.masala-rte--chips ul { display: flex; flex-wrap: wrap; gap: 0.8rem; padding: 0; list-style: none; }
+.masala-rte--chips li { margin: 0 !important; }
+.masala-rte--chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: var(--masala-radius-pill);
+  background: rgba(var(--color-foreground), 0.05);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.1);
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+.masala-rte--chips li::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--masala-accent-on-scheme, var(--masala-turmeric));
+  transform: rotate(45deg);
+}
+.masala-rte--chips p { max-width: 65ch; font-size: 1.6rem; }
+
+/* How-to-use as numbered steps */
+.masala-rte--steps ol { display: grid; gap: 1.8rem; padding: 0; list-style: none; counter-reset: masala-step; }
+.masala-rte--steps li {
+  display: grid;
+  grid-template-columns: 5.2rem 1fr;
+  gap: 1.6rem;
+  align-items: start;
+  margin: 0 !important;
+  counter-increment: masala-step;
+}
+.masala-rte--steps li::before {
+  content: counter(masala-step, decimal-leading-zero);
+  font-family: var(--font-heading-family);
+  font-size: 3.2rem;
+  line-height: 1;
+  color: var(--masala-accent-on-scheme, var(--masala-turmeric));
+}
+
+/* Lab report */
+.masala-report {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.6rem 2rem;
+  padding: 2.4rem;
+  border-radius: var(--masala-radius-md);
+  background: rgba(var(--color-foreground), 0.04);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.08);
+}
+.masala-report__icon {
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: 50%;
+  background: rgba(var(--masala-green-rgb), 0.12);
+  color: var(--masala-green);
+}
+.masala-report__icon svg { width: 2.6rem; height: 2.6rem; }
+@media screen and (max-width: 749px) {
+  .masala-report { grid-template-columns: auto 1fr; }
+  .masala-report .masala-btn { grid-column: 1 / -1; }
+}

@@ -59,7 +59,8 @@
       "save_percent": "Save {{ percent }}%",
       "bestseller": "Bestseller",
       "new": "New",
-      "mrp_note": "MRP inclusive of all taxes"
+      "mrp_note": "MRP inclusive of all taxes",
+      "vegetarian": "Vegetarian"
     },
     "heat": {
       "level_1": "Mild",
@@ -71,6 +72,49 @@
     },
     "cart": {
       "error": "Something went wrong. Please try again."
+    },
+    "details": {
+      "label": "{{ title }} details",
+      "overview": "Overview",
+      "ingredients": "Ingredients",
+      "how_to_use": "How to use",
+      "storage": "Storage",
+      "lab_report": "Lab report",
+      "origin": "Origin",
+      "heat": "Heat",
+      "shelf_life": "Shelf life",
+      "diet": "Diet",
+      "storage_label": "How to store",
+      "perfect_for": "Perfect for",
+      "lab_report_title": "Independent lab test report",
+      "lab_report_text": "Tested for purity, moisture and contaminants. Download the full report.",
+      "download": "Download report"
+    },
+    "dish": {
+      "shop": "Shop the masalas",
+      "shop_count": {
+        "one": "Shop {{ count }} masala",
+        "other": "Shop {{ count }} masalas"
+      }
+    },
+    "recipe": {
+      "minutes": {
+        "one": "{{ count }} min",
+        "other": "{{ count }} min"
+      },
+      "serves": {
+        "one": "Serves {{ count }}",
+        "other": "Serves {{ count }}"
+      },
+      "masalas_used": "Masalas used"
+    },
+    "reviews": {
+      "rating": "Rated {{ rating }} out of 5",
+      "on_product": "on {{ product }}",
+      "sample": "Sample review"
+    },
+    "process": {
+      "step": "Step {{ number }}"
     }
   }
 }

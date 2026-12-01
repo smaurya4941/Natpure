@@ -1,0 +1,72 @@
+{% doc %}
+  A `recipe` metaobject as an editorial card: image (or illustration tinted by the first masala),
+  cook-time badge, difficulty + serves, title, summary and "Masalas used" product links.
+  The title links to the recipe page once recipe pages are enabled (Phase 7).
+
+  @param {object} recipe - `recipe` metaobject
+  @param {string} [sizes] - <img sizes>
+  @param {string} [loading] - 'lazy' (default) | 'eager'
+  @param {number} [heading_level] - 2–4, default 3
+
+  @example
+  {% render 'masala-recipe-card', recipe: recipe %}
+{% enddoc %}
+{%- liquid
+  assign title = recipe.title.value | default: recipe.system.handle
+  assign masalas = recipe.masalas.value
+  assign first_masala = masalas | first
+  assign img_loading = loading | default: 'lazy'
+  assign img_sizes = sizes | default: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 90vw'
+  assign h = heading_level | default: 3
+  assign recipe_url = recipe.system.url
+-%}
+<article class="masala-recipe">
+  <div class="masala-recipe__media">
+    {%- assign image = recipe.image.value -%}
+    {%- if image -%}
+      {{ image | image_url: width: 1000 | image_tag: widths: '360, 540, 720, 1000', sizes: img_sizes, loading: img_loading, alt: title }}
+    {%- else -%}
+      {% render 'masala-placeholder-art', product: first_masala, bg: '#EFE2CB', uid: recipe.system.handle %}
+    {%- endif -%}
+    {%- if recipe.cook_time != blank -%}
+      <span class="masala-recipe__time">
+        {% render 'masala-icon', name: 'clock' %}
+        {{ 'masala.recipe.minutes' | t: count: recipe.cook_time.value }}
+      </span>
+    {%- endif -%}
+  </div>
+
+  <div class="masala-recipe__body">
+    <ul class="masala-recipe__meta" role="list">
+      {%- if recipe.difficulty != blank -%}
+        <li>{% render 'masala-icon', name: 'chef' %}{{ recipe.difficulty.value | escape }}</li>
+      {%- endif -%}
+      {%- if recipe.serves != blank -%}
+        <li>{% render 'masala-icon', name: 'users' %}{{ 'masala.recipe.serves' | t: count: recipe.serves.value }}</li>
+      {%- endif -%}
+    </ul>
+
+    <h{{ h }} class="masala-recipe__title">
+      {%- if recipe_url != blank -%}
+        <a href="{{ recipe_url }}">{{ title | escape }}</a>
+      {%- else -%}
+        {{ title | escape }}
+      {%- endif -%}
+    </h{{ h }}>
+
+    {%- if recipe.summary != blank -%}
+      <p class="masala-recipe__summary">{{ recipe.summary.value | escape }}</p>
+    {%- endif -%}
+
+    {%- if masalas != blank -%}
+      <div class="masala-recipe__masalas">
+        <p class="masala-recipe__label">{{ 'masala.recipe.masalas_used' | t }}</p>
+        <ul class="masala-chip-list" role="list">
+          {%- for p in masalas limit: 4 -%}
+            <li><a class="masala-product-chip" href="{{ p.url }}">{{ p.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+</article>

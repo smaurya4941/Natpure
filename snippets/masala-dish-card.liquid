@@ -1,0 +1,59 @@
+{% doc %}
+  A `dish` metaobject as a tile (image or accent-coloured illustration, name, description,
+  product count) or as a compact chip. Links to the dish's collection.
+
+  @param {object} dish - `dish` metaobject
+  @param {string} [style] - 'tile' (default) | 'chip'
+  @param {string} [sizes] - <img sizes> for tiles
+  @param {string} [loading] - 'lazy' (default) | 'eager'
+
+  @example
+  {% render 'masala-dish-card', dish: dish %}
+  {% render 'masala-dish-card', dish: dish, style: 'chip' %}
+{% enddoc %}
+{%- liquid
+  assign collection = dish.collection.value
+  assign url = collection.url | default: routes.all_products_collection_url
+  assign accent = dish.accent.value | default: settings.masala_color_chilli
+  assign accent_soft = accent | color_lighten: 38
+  assign accent_brightness = accent | color_brightness
+  if accent_brightness > 140
+    assign accent_ink = settings.masala_color_ink
+  else
+    assign accent_ink = settings.masala_color_ivory
+  endif
+  assign name = dish.name.value | default: dish.system.handle
+  assign img_loading = loading | default: 'lazy'
+  assign img_sizes = sizes | default: '(min-width: 990px) 25vw, 50vw'
+-%}
+{%- if style == 'chip' -%}
+  <a class="masala-dish-chip" href="{{ url }}" style="--dish-accent: {{ accent }};">
+    <span class="masala-dish-chip__dot" aria-hidden="true"></span>
+    {{- name | escape -}}
+  </a>
+{%- else -%}
+  <a class="masala-dish-tile" href="{{ url }}" style="--dish-accent: {{ accent }}; --dish-accent-soft: {{ accent_soft }}; --dish-ink: {{ accent_ink }};">
+    <span class="masala-dish-tile__media">
+      {%- assign image = dish.image.value -%}
+      {%- if image -%}
+        {{ image | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: img_sizes, loading: img_loading, alt: name }}
+      {%- else -%}
+        {% render 'masala-placeholder-art', spice: accent, bg: accent_soft, uid: dish.system.handle %}
+      {%- endif -%}
+    </span>
+    <span class="masala-dish-tile__body">
+      <span class="masala-dish-tile__name">{{ name | escape }}</span>
+      {%- if dish.description != blank -%}
+        <span class="masala-dish-tile__text">{{ dish.description.value | escape }}</span>
+      {%- endif -%}
+      <span class="masala-dish-tile__cta">
+        {%- if collection and collection.products_count > 0 -%}
+          {{ 'masala.dish.shop_count' | t: count: collection.products_count }}
+        {%- else -%}
+          {{ 'masala.dish.shop' | t }}
+        {%- endif -%}
+        {% render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' %}
+      </span>
+    </span>
+  </a>
+{%- endif -%}

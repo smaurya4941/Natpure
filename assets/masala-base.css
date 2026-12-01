@@ -523,3 +523,34 @@ html.masala-motion:not(.masala-motion-ready) [data-reveal] { animation: masala-r
 .masala-skip-link:focus-visible { transform: none; }
 
 #MainContent:focus { outline: none; }
+
+/* ---------- Vegetarian mark ---------- */
+.masala-veg { display: inline-flex; align-items: center; gap: 0.6rem; line-height: 1; }
+.masala-veg svg { width: 1.4rem; height: 1.4rem; flex: none; }
+.masala-veg--md svg { width: 2rem; height: 2rem; }
+.masala-veg__label { font-size: var(--masala-text-small); font-weight: 600; }
+.masala-card__veg {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  z-index: 2;
+  padding: 0.5rem;
+  border-radius: 0.8rem;
+  background: #fff;
+  box-shadow: var(--masala-shadow-soft);
+}
+
+/* ---------- Heat label ---------- */
+.masala-heat__label { font-size: var(--masala-text-small); }
+
+/* ---------- Rich text (metafields, descriptions) ---------- */
+.masala-rte { line-height: var(--masala-leading-body); }
+.masala-rte > * + * { margin-top: 1.2rem; }
+.masala-rte ul,
+.masala-rte ol { padding-left: 2rem; }
+.masala-rte li + li { margin-top: 0.6rem; }
+.masala-rte a { color: rgb(var(--color-link)); }
+.masala-rte strong { font-weight: 600; }
+
+/* ---------- Chip list (shared) ---------- */
+.masala-chip-list { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
