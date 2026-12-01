@@ -1,0 +1,358 @@
+{%- comment -%}
+  Masala design-system style guide. Internal review page — not linked in navigation.
+  Preview: /pages/<any-page>?view=styleguide   (uses templates/page.styleguide.json)
+{%- endcomment -%}
+<script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign featured = section.settings.collection
+  if featured == blank or featured.products_count == 0
+    assign featured = collections['bestsellers']
+  endif
+  if featured == blank or featured.products_count == 0
+    assign featured = collections.all
+  endif
+-%}
+
+<div class="masala-sg masala-full">
+  {%- comment -%} 1. Intro {%- endcomment -%}
+  <section class="masala-section color-{{ section.settings.intro_scheme }}">
+    <div class="masala-container masala-sg__intro" data-reveal-stagger>
+      <p class="masala-eyebrow" data-reveal>Design system · v0.1</p>
+      <h1 class="masala-display" data-reveal>{{ section.settings.heading }}</h1>
+      <p class="masala-lede" data-reveal>
+        Every component on this page reads from Theme settings → Colors and Masala brand. Change a color or font
+        there and the whole store follows.
+      </p>
+      <div class="masala-sg__row" data-reveal>
+        <a class="masala-btn masala-btn--lg" href="{{ routes.all_products_collection_url }}">
+          <span>Shop masalas</span>
+          {% render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' %}
+        </a>
+        <a class="masala-btn masala-btn--lg masala-btn--secondary" href="#masala-sg-schemes"><span>See schemes</span></a>
+        <a class="masala-btn masala-btn--link" href="#masala-sg-cards"><span>Product cards</span></a>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 2. Color schemes {%- endcomment -%}
+  <section class="masala-section masala-section--tight color-{{ section.settings.intro_scheme }}" id="masala-sg-schemes">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Color schemes</p>
+          <h2 class="masala-h2">Six moods, <em>one</em> brand</h2>
+        </div>
+      </div>
+      <div class="masala-sg__schemes" data-reveal-stagger>
+        {%- for scheme in settings.color_schemes -%}
+          <div class="masala-sg__scheme color-{{ scheme.id }}" data-reveal>
+            <p class="masala-eyebrow">{{ scheme.id }}</p>
+            <p class="masala-h3">Garam <em>masala</em></p>
+            <p class="masala-small masala-muted">Fourteen spices, slow-roasted and stone-ground in small batches.</p>
+            <div class="masala-sg__row">
+              <button class="masala-btn masala-btn--sm" type="button"><span>Primary</span></button>
+              <button class="masala-btn masala-btn--sm masala-btn--secondary" type="button"><span>Secondary</span></button>
+            </div>
+            <div class="masala-sg__row">
+              <span class="masala-heat">
+                <span class="masala-heat__chillies">
+                  {%- for i in (1..5) -%}
+                    {%- if i <= 3 -%}
+                      {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli is-on' %}
+                    {%- else -%}
+                      {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli' %}
+                    {%- endif -%}
+                  {%- endfor -%}
+                </span>
+                Medium
+              </span>
+              <span class="masala-badge masala-badge--outline">Outline</span>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 3. Typography {%- endcomment -%}
+  <section class="masala-section color-{{ section.settings.paper_scheme }}">
+    <div class="masala-container masala-sg__type">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Typography</p>
+          <h2 class="masala-h2">Heading &amp; body type</h2>
+        </div>
+      </div>
+      <dl class="masala-sg__specimens">
+        <dt>Display</dt>
+        <dd class="masala-display">Bring every <em>flavour</em> to life</dd>
+        <dt>H1</dt>
+        <dd class="masala-h1">Stone-ground in small batches</dd>
+        <dt>H2</dt>
+        <dd class="masala-h2">What are you <em>cooking</em> today?</dd>
+        <dt>H3</dt>
+        <dd class="masala-h3">From the hills of Kerala</dd>
+        <dt>H4</dt>
+        <dd class="masala-h4">Signature combos &amp; gift boxes</dd>
+        <dt>Lede</dt>
+        <dd class="masala-lede">
+          Whole spices sourced from the regions that grow them best, roasted the way our grandmothers did.
+        </dd>
+        <dt>Body</dt>
+        <dd>
+          Body copy is set in the body font at 16px with a comfortable line-height for long product descriptions,
+          ingredient lists and recipe steps.
+        </dd>
+        <dt>Small</dt>
+        <dd class="masala-small masala-muted">Net qty 100g · MRP inclusive of all taxes · Best before 12 months</dd>
+        <dt>Eyebrow</dt>
+        <dd><span class="masala-eyebrow">Bestselling masalas</span></dd>
+      </dl>
+    </div>
+  </section>
+
+  {%- comment -%} 4. Components {%- endcomment -%}
+  <section class="masala-section color-{{ section.settings.intro_scheme }}">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Components</p>
+          <h2 class="masala-h2">Building blocks</h2>
+        </div>
+      </div>
+      <div class="masala-sg__components">
+        <div class="masala-sg__panel">
+          <h3 class="masala-h4">Badges</h3>
+          <div class="masala-sg__row">
+            <span class="masala-badge masala-badge--sale">Save 12%</span>
+            <span class="masala-badge masala-badge--bestseller">Bestseller</span>
+            <span class="masala-badge masala-badge--new">New</span>
+            <span class="masala-badge masala-badge--soldout">Sold out</span>
+            <span class="masala-badge">Gift</span>
+          </div>
+        </div>
+        <div class="masala-sg__panel">
+          <h3 class="masala-h4">Heat meter</h3>
+          <div class="masala-stack" style="--masala-stack-gap: 0.8rem; --masala-heat-on: var(--masala-chilli);">
+            {%- assign heat_labels = 'Mild,Gentle,Medium,Hot,Fiery' | split: ',' -%}
+            {%- for level in (1..5) -%}
+              <span class="masala-heat">
+                <span class="masala-heat__chillies">
+                  {%- for i in (1..5) -%}
+                    {%- if i <= level -%}
+                      {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli is-on' %}
+                    {%- else -%}
+                      {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli' %}
+                    {%- endif -%}
+                  {%- endfor -%}
+                </span>
+                {{ heat_labels[forloop.index0] }}
+              </span>
+            {%- endfor -%}
+          </div>
+        </div>
+        <div class="masala-sg__panel">
+          <h3 class="masala-h4">Pack sizes &amp; price</h3>
+          <fieldset class="masala-pills">
+            <legend class="masala-visually-hidden">Pack size</legend>
+            <label class="masala-pill"><input type="radio" name="sg-size" checked><span>100g</span></label>
+            <label class="masala-pill"><input type="radio" name="sg-size"><span>200g</span></label>
+            <label class="masala-pill"><input type="radio" name="sg-size" class="is-unavailable"><span>500g</span></label>
+          </fieldset>
+          <p class="masala-price">
+            <span>{{ 28000 | money }}</span>
+            <s class="masala-price__compare">{{ 32000 | money }}</s>
+            <span class="masala-price__save">Save 12%</span>
+            <span class="masala-price__note">MRP inclusive of all taxes</span>
+          </p>
+        </div>
+        <div class="masala-sg__panel">
+          <h3 class="masala-h4">Rating &amp; ornament</h3>
+          <span class="masala-rating" style="--rating: 4.6;">
+            <span class="masala-rating__stars" aria-hidden="true">★★★★★</span>
+            <span>4.6 · sample</span>
+          </span>
+          <div class="masala-ornament">{% render 'masala-icon', name: 'ornament' %}</div>
+          <div class="masala-sg__row">
+            <button class="masala-btn masala-btn--accent masala-btn--sm" type="button"><span>Accent</span></button>
+            <button class="masala-btn masala-btn--sm" type="button" disabled><span>Disabled</span></button>
+            <button class="masala-btn masala-btn--icon masala-btn--secondary" type="button" aria-label="Add">
+              {% render 'masala-icon', name: 'plus', class: 'masala-btn__arrow' %}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 5. Product cards — live store data {%- endcomment -%}
+  <section class="masala-section color-{{ section.settings.cards_scheme }}" id="masala-sg-cards">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Product card · live data</p>
+          <h2 class="masala-h2">{{ featured.title | default: 'Products' | escape }}</h2>
+        </div>
+        <a class="masala-btn masala-btn--link" href="{{ featured.url | default: routes.all_products_collection_url }}">
+          <span>View all</span>
+        </a>
+      </div>
+      <ul class="masala-grid" data-reveal-stagger>
+        {%- for product in featured.products limit: section.settings.products_to_show -%}
+          <li data-reveal>
+            {%- liquid
+              assign card_loading = 'lazy'
+              if forloop.index <= 4
+                assign card_loading = 'eager'
+              endif
+            -%}
+            {% render 'masala-product-card', product: product, section_id: section.id, loading: card_loading %}
+          </li>
+        {%- else -%}
+          <li class="masala-muted">
+            No products yet — import dummy-data/products.csv (see dummy-data/README.md).
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+
+  {%- comment -%} 6. Placeholder art {%- endcomment -%}
+  <section class="masala-section color-{{ section.settings.paper_scheme }}">
+    <div class="masala-container">
+      <div class="masala-heading">
+        <div class="masala-heading__text">
+          <p class="masala-eyebrow">Placeholder art</p>
+          <h2 class="masala-h2">Until the photoshoot</h2>
+          <p class="masala-lede">Shown automatically for products without images. Turn off in Masala brand settings.</p>
+        </div>
+      </div>
+      <div class="masala-sg__art" data-reveal-stagger>
+        <div data-reveal>{% render 'masala-placeholder-art', spice: '#E2A22B', uid: 'a' %}</div>
+        <div data-reveal>{% render 'masala-placeholder-art', spice: '#A8261F', bg: '#F3E2C6', uid: 'b' %}</div>
+        <div data-reveal>{% render 'masala-placeholder-art', spice: '#7E8F4E', bg: '#E9DECA', variant: 'whole', uid: 'c' %}</div>
+        <div data-reveal>{% render 'masala-placeholder-art', bg: '#651E24', variant: 'trio', uid: 'd' %}</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% stylesheet %}
+  .masala-sg__intro { display: grid; gap: var(--masala-space-5); justify-items: start; }
+  .masala-sg__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--masala-space-3); }
+
+  .masala-sg__schemes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+    gap: var(--masala-space-4);
+  }
+  .masala-sg__scheme {
+    display: grid;
+    gap: var(--masala-space-3);
+    padding: var(--masala-space-6);
+    border-radius: var(--masala-radius-lg);
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.08);
+  }
+
+  .masala-sg__specimens {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--masala-space-2) var(--masala-space-7);
+    margin: 0;
+  }
+  .masala-sg__specimens dt {
+    padding-top: var(--masala-space-5);
+    border-top: 1px solid rgba(var(--color-foreground), 0.1);
+    font-size: var(--masala-text-micro);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(var(--color-foreground), 0.55);
+  }
+  .masala-sg__specimens dd { margin: 0; }
+  @media screen and (min-width: 990px) {
+    .masala-sg__specimens { grid-template-columns: 12rem 1fr; }
+    .masala-sg__specimens dd { padding-top: var(--masala-space-5); border-top: 1px solid rgba(var(--color-foreground), 0.1); }
+  }
+
+  .masala-sg__components {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: var(--masala-space-4);
+  }
+  .masala-sg__panel {
+    display: grid;
+    align-content: start;
+    gap: var(--masala-space-4);
+    padding: var(--masala-space-5);
+    border-radius: var(--masala-radius-md);
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.12);
+  }
+
+  .masala-sg__art {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--masala-space-4);
+  }
+  @media screen and (min-width: 990px) {
+    .masala-sg__art { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .masala-sg__art > div { overflow: hidden; border-radius: var(--masala-radius-md); aspect-ratio: 4 / 5; }
+  .masala-sg__art svg { display: block; width: 100%; height: 100%; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Masala style guide",
+  "tag": "div",
+  "class": "masala-styleguide-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Masala design system"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection for product cards",
+      "info": "Falls back to Bestsellers, then all products."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "color_scheme",
+      "id": "intro_scheme",
+      "label": "Main scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "paper_scheme",
+      "label": "Alternate scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "color_scheme",
+      "id": "cards_scheme",
+      "label": "Product grid scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Masala style guide"
+    }
+  ]
+}
+{% endschema %}

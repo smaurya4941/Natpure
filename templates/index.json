@@ -1,20 +1,16 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
-      "settings": {}
+    "styleguide": {
+      "type": "masala-styleguide",
+      "settings": {
+        "heading": "Masala design system",
+        "collection": "bestsellers",
+        "products_to_show": 8,
+        "intro_scheme": "scheme-1",
+        "paper_scheme": "scheme-2",
+        "cards_scheme": "scheme-1"
+      }
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["styleguide"]
 }

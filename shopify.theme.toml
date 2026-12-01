@@ -1,0 +1,11 @@
+# Shopify CLI environments. Use with: shopify theme <command> -e <name>
+# Store domain and theme IDs only — never put passwords or tokens here.
+
+# Local development preview:  shopify theme dev -e development
+[environments.development]
+store = "uemdmz-e8.myshopify.com"
+
+# Shareable review theme (add the theme ID after the first `shopify theme push --unpublished`)
+# [environments.review]
+# store = "uemdmz-e8.myshopify.com"
+# theme = "<theme-id>"

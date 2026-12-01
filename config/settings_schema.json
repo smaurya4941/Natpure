@@ -1,82 +1,317 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "Skeleton",
+    "theme_name": "Masala Store",
     "theme_version": "0.1.0",
-    "theme_author": "Shopify",
+    "theme_author": "Masala Store",
     "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
     "theme_support_url": "https://support.shopify.com/"
   },
   {
-    "name": "t:general.typography",
+    "name": "Logo & favicon",
     "settings": [
       {
-        "type": "header",
-        "content": "t:general.fonts"
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo"
       },
       {
-        "type": "font_picker",
-        "id": "type_primary_font",
-        "default": "work_sans_n4",
-        "label": "t:general.primary"
-      },
-    ]
-  },
-  {
-    "name": "t:general.layout",
-    "settings": [
-      {
-        "type": "select",
-        "id": "max_page_width",
-        "label": "t:labels.page_width",
-        "options": [
-          {
-            "value": "90rem",
-            "label": "t:options.page_width.narrow"
-          },
-          {
-            "value": "110rem",
-            "label": "t:options.page_width.wide"
-          }
-        ],
-        "default": "90rem"
+        "type": "image_picker",
+        "id": "logo_inverse",
+        "label": "Logo on dark backgrounds",
+        "info": "Used over the hero and dark color schemes."
       },
       {
         "type": "range",
-        "id": "min_page_margin",
-        "min": 10,
-        "max": 100,
-        "step": 1,
+        "id": "logo_width",
+        "label": "Logo width (desktop)",
+        "min": 60,
+        "max": 260,
+        "step": 4,
         "unit": "px",
-        "label": "t:labels.page_margin",
-        "default": 20
+        "default": 140
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "Square, 32 × 32 px or larger."
       }
     ]
   },
   {
-    "name": "t:general.colors",
+    "name": "Colors",
     "settings": [
       {
-        "type": "color",
-        "id": "background_color",
-        "default": "#FFFFFF",
-        "label": "t:labels.background"
+        "type": "header",
+        "content": "Color schemes"
+      },
+      {
+        "type": "paragraph",
+        "content": "Every Masala section has a color-scheme picker. Edit a scheme here to restyle all sections that use it."
+      },
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "Background",
+            "default": "#F7F0E4"
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "Text",
+            "default": "#211B18"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "Primary button",
+            "default": "#651E24"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "Primary button label",
+            "default": "#F7F0E4"
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_label",
+            "label": "Secondary button & links",
+            "default": "#651E24"
+          }
+        ],
+        "role": {
+          "text": "text",
+          "background": "background",
+          "links": "secondary_button_label",
+          "icons": "text",
+          "primary_button": "button",
+          "on_primary_button": "button_label",
+          "primary_button_border": "button",
+          "secondary_button": "background",
+          "on_secondary_button": "secondary_button_label",
+          "secondary_button_border": "secondary_button_label"
+        }
+      },
+      {
+        "type": "header",
+        "content": "Brand accents"
+      },
+      {
+        "type": "paragraph",
+        "content": "Used by badges, heat meter, ornaments and placeholder art across all schemes."
       },
       {
         "type": "color",
-        "id": "foreground_color",
-        "default": "#333333",
-        "label": "t:labels.foreground"
+        "id": "masala_color_chilli",
+        "label": "Chilli red",
+        "default": "#651E24"
+      },
+      {
+        "type": "color",
+        "id": "masala_color_turmeric",
+        "label": "Turmeric gold",
+        "default": "#D99B24"
+      },
+      {
+        "type": "color",
+        "id": "masala_color_ivory",
+        "label": "Warm ivory",
+        "default": "#F7F0E4"
+      },
+      {
+        "type": "color",
+        "id": "masala_color_green",
+        "label": "Heritage green",
+        "default": "#263D2B"
+      },
+      {
+        "type": "color",
+        "id": "masala_color_ink",
+        "label": "Ink",
+        "default": "#211B18"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "label": "Heading font",
+        "default": "fraunces_n5"
       },
       {
         "type": "range",
-        "id": "input_corner_radius",
-        "min": 0,
-        "max": 10,
-        "step": 1,
+        "id": "heading_scale",
+        "label": "Heading size",
+        "min": 80,
+        "max": 130,
+        "step": 5,
+        "unit": "%",
+        "default": 100
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "label": "Body font",
+        "default": "dm_sans_n4"
+      },
+      {
+        "type": "range",
+        "id": "body_scale",
+        "label": "Body size",
+        "min": 90,
+        "max": 120,
+        "step": 5,
+        "unit": "%",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "Layout & shape",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Max page width",
+        "min": 1100,
+        "max": 1600,
+        "step": 20,
         "unit": "px",
-        "label": "t:labels.input_corner_radius",
-        "default": 4
+        "default": 1400
+      },
+      {
+        "type": "range",
+        "id": "masala_section_spacing",
+        "label": "Section padding (desktop)",
+        "min": 48,
+        "max": 160,
+        "step": 8,
+        "unit": "px",
+        "default": 112,
+        "info": "Mobile uses about 60% of this value."
+      },
+      {
+        "type": "select",
+        "id": "button_shape",
+        "label": "Button shape",
+        "default": "pill",
+        "options": [
+          {
+            "value": "pill",
+            "label": "Pill"
+          },
+          {
+            "value": "rounded",
+            "label": "Rounded"
+          },
+          {
+            "value": "square",
+            "label": "Square"
+          }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "card_radius",
+        "label": "Card & image corner radius",
+        "min": 0,
+        "max": 32,
+        "step": 2,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "id": "input_radius",
+        "label": "Input corner radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "default": 12
+      }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "masala_card_scheme",
+        "label": "Card color scheme",
+        "default": "scheme-2"
+      },
+      {
+        "type": "select",
+        "id": "masala_card_image_ratio",
+        "label": "Image shape",
+        "default": "portrait",
+        "options": [
+          {
+            "value": "portrait",
+            "label": "Portrait (4:5)"
+          },
+          {
+            "value": "square",
+            "label": "Square"
+          },
+          {
+            "value": "tall",
+            "label": "Tall (3:4)"
+          }
+        ]
+      },
+      {
+        "type": "checkbox",
+        "id": "masala_card_hover_image",
+        "label": "Show second image on hover",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "masala_card_show_heat",
+        "label": "Show heat level",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "masala_card_show_sizes",
+        "label": "Show pack-size selector",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "masala_card_quick_add",
+        "label": "Enable quick add to cart",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "masala_placeholder_art",
+        "label": "Illustrated art for products without photos",
+        "default": true,
+        "info": "Turn off once real product photography is uploaded."
+      }
+    ]
+  },
+  {
+    "name": "Motion",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "masala_motion",
+        "label": "Reveal content on scroll",
+        "default": true,
+        "info": "Automatically disabled for visitors who prefer reduced motion."
       }
     ]
   }

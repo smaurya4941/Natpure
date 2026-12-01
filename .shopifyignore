@@ -11,3 +11,12 @@
 #
 # Ignore templates and sections with a regular expression:
 #   /(templates|sections)/.*\.json/
+
+# Project files that are not part of the theme
+ROADMAP.md
+CLAUDE.md
+README.md
+LICENSE.md
+shopify.theme.toml
+dummy-data/**
+docs/**

@@ -1,0 +1,158 @@
+{% doc %}
+  Illustrated placeholder for products without photos: a top-down brass katori
+  filled with the spice, on a tinted background. Spice color is inferred from the
+  product handle, background from the `cat:*` tag. Pure inline SVG, no requests.
+  Disable via Theme settings → Masala brand → Placeholder art.
+
+  @param {object} [product] - Product to illustrate
+  @param {string} [uid] - Unique suffix when the same product renders twice in one section
+  @param {string} [spice] - Override heap color (hex)
+  @param {string} [bg] - Override background color (hex)
+  @param {string} [variant] - Force a layout: bowl | whole | trio
+  @param {string} [class] - Extra CSS classes
+
+  @example
+  {% render 'masala-placeholder-art', product: product, class: 'masala-card__img--primary' %}
+{% enddoc %}
+{%- liquid
+  assign key = product.handle | default: 'masala'
+  assign seed = product.id | default: 7 | modulo: 97
+
+  assign heap = '#8C4A1E'
+  if key contains 'turmeric'
+    assign heap = '#E2A22B'
+  elsif key contains 'kashmiri' or key contains 'chilli' or key contains 'kolhapuri'
+    assign heap = '#A8261F'
+  elsif key contains 'coriander'
+    assign heap = '#A98C4C'
+  elsif key contains 'cumin'
+    assign heap = '#7A5530'
+  elsif key contains 'cardamom'
+    assign heap = '#7E8F4E'
+  elsif key contains 'pepper'
+    assign heap = '#3A322C'
+  elsif key contains 'cinnamon'
+    assign heap = '#8E4E2A'
+  elsif key contains 'garam' or key contains 'biryani'
+    assign heap = '#6E3A1F'
+  elsif key contains 'chole' or key contains 'rajma'
+    assign heap = '#4F2C20'
+  elsif key contains 'sambar' or key contains 'pav-bhaji' or key contains 'butter'
+    assign heap = '#B5532A'
+  elsif key contains 'chaat'
+    assign heap = '#8B5E3C'
+  elsif key contains 'paneer' or key contains 'kitchen'
+    assign heap = '#A0471F'
+  endif
+
+  assign tint = '#F1E6D2'
+  assign layout = 'bowl'
+  if product.tags contains 'cat:whole'
+    assign tint = '#E9DECA'
+    assign layout = 'whole'
+  elsif product.tags contains 'cat:blend'
+    assign tint = '#F3E2C6'
+  elsif product.tags contains 'cat:ready'
+    assign tint = '#EEDACB'
+  elsif product.tags contains 'cat:combo'
+    assign tint = '#651E24'
+    assign layout = 'trio'
+  endif
+
+  if spice != blank
+    assign heap = spice
+  endif
+  if bg != blank
+    assign tint = bg
+  endif
+  if variant != blank
+    assign layout = variant
+  endif
+
+  assign heap_light = heap | color_lighten: 14
+  assign heap_dark = heap | color_darken: 14
+  assign tint_brightness = tint | color_brightness
+  assign id = 'mpa-' | append: seed | append: uid
+-%}
+<svg
+  class="masala-placeholder-art {{ class }}"
+  viewBox="0 0 400 500"
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-label="{{ product.title | default: 'Masala' | escape }}"
+  focusable="false"
+>
+  <defs>
+    <radialGradient id="{{ id }}-glow" cx="50%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#fff" stop-opacity="{% if tint_brightness < 90 %}0.18{% else %}0.55{% endif %}"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="{{ id }}-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9C46A"/>
+      <stop offset=".45" stop-color="#C08A2E"/>
+      <stop offset="1" stop-color="#7C5418"/>
+    </linearGradient>
+    <radialGradient id="{{ id }}-heap" cx="42%" cy="38%" r="70%">
+      <stop offset="0" stop-color="{{ heap_light }}"/>
+      <stop offset=".6" stop-color="{{ heap }}"/>
+      <stop offset="1" stop-color="{{ heap_dark }}"/>
+    </radialGradient>
+    <filter id="{{ id }}-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+
+  <rect width="400" height="500" fill="{{ tint }}"/>
+  <rect width="400" height="500" fill="url(#{{ id }}-glow)"/>
+
+  {%- comment -%} Rangoli-style rings behind the bowl {%- endcomment -%}
+  <g fill="none" stroke="{% if tint_brightness < 90 %}#F7F0E4{% else %}#211B18{% endif %}" stroke-opacity=".08">
+    <circle cx="200" cy="235" r="178"/>
+    <circle cx="200" cy="235" r="196" stroke-dasharray="2 10" stroke-linecap="round" stroke-width="3"/>
+  </g>
+
+  {%- case layout -%}
+    {%- when 'trio' -%}
+      {%- assign trio = '#E2A22B,#A8261F,#6E3A1F' | split: ',' -%}
+      {%- assign xs = '128,272,200' | split: ',' -%}
+      {%- assign ys = '200,200,318' | split: ',' -%}
+      {%- for c in trio -%}
+        {%- assign x = xs[forloop.index0] | plus: 0 -%}
+        {%- assign y = ys[forloop.index0] | plus: 0 -%}
+        <ellipse cx="{{ x | plus: 6 }}" cy="{{ y | plus: 14 }}" rx="74" ry="70" fill="#000" opacity=".28" filter="url(#{{ id }}-blur)"/>
+        <circle cx="{{ x }}" cy="{{ y }}" r="72" fill="url(#{{ id }}-brass)"/>
+        <circle cx="{{ x }}" cy="{{ y }}" r="58" fill="{{ c }}"/>
+        <circle cx="{{ x | minus: 14 }}" cy="{{ y | minus: 16 }}" r="26" fill="#fff" opacity=".14"/>
+      {%- endfor -%}
+    {%- else -%}
+      <ellipse cx="210" cy="258" rx="138" ry="128" fill="#000" opacity=".22" filter="url(#{{ id }}-blur)"/>
+      <circle cx="200" cy="235" r="136" fill="url(#{{ id }}-brass)"/>
+      <circle cx="200" cy="235" r="122" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+      <circle cx="200" cy="235" r="112" fill="url(#{{ id }}-heap)"/>
+      {%- comment -%} Deterministic speckles for texture {%- endcomment -%}
+      <g>
+        {%- for i in (1..42) -%}
+          {%- liquid
+            assign dx = i | times: 73 | plus: seed | modulo: 150 | minus: 75
+            assign dy = i | times: 151 | plus: seed | times: 7 | modulo: 150 | minus: 75
+            assign r = i | modulo: 3 | plus: 1.2
+            assign odd = i | modulo: 2
+          -%}
+          <circle cx="{{ dx | plus: 200 }}" cy="{{ dy | plus: 235 }}" r="{{ r }}" fill="{% if odd == 1 %}{{ heap_dark }}{% else %}{{ heap_light }}{% endif %}" opacity=".7"/>
+        {%- endfor -%}
+      </g>
+      {%- if layout == 'whole' -%}
+        <g fill="{{ heap }}">
+          <ellipse cx="62" cy="410" rx="13" ry="6" transform="rotate(-25 62 410)"/>
+          <ellipse cx="92" cy="436" rx="12" ry="5.5" transform="rotate(18 92 436)"/>
+          <ellipse cx="338" cy="96" rx="13" ry="6" transform="rotate(35 338 96)"/>
+          <ellipse cx="312" cy="70" rx="11" ry="5" transform="rotate(-12 312 70)"/>
+          <ellipse cx="352" cy="420" rx="12" ry="5.5" transform="rotate(60 352 420)"/>
+        </g>
+      {%- endif -%}
+  {%- endcase -%}
+
+  {%- comment -%} Curry leaves {%- endcomment -%}
+  <g fill="#3F6B3A">
+    <path d="M318 402c18-26 46-34 60-32-6 22-30 40-60 32z" opacity=".9"/>
+    <path d="M300 424c6-24 26-40 40-44 0 20-18 40-40 44z" opacity=".75"/>
+  </g>
+</svg>

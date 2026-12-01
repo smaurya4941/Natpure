@@ -1,0 +1,147 @@
+{% doc %}
+  Global design tokens, rendered once in layout/theme.liquid <head>.
+  Source of truth for: fonts (@font-face), color schemes (.color-scheme-N),
+  brand accents, type scale, spacing, shape, elevation and motion.
+
+  Color-scheme variables are RGB triplets so they work with alpha:
+    rgb(var(--color-foreground))   rgba(var(--color-foreground), 0.6)
+
+  Root font-size is 62.5% → 1rem = 10px (see assets/masala-base.css).
+{% enddoc %}
+{%- liquid
+  assign heading_font = settings.type_heading_font
+  assign body_font = settings.type_body_font
+  assign heading_italic = heading_font | font_modify: 'style', 'italic'
+  assign body_bold = body_font | font_modify: 'weight', 'bold'
+  assign body_medium = body_font | font_modify: 'weight', '500'
+  assign body_semibold = body_font | font_modify: 'weight', '600'
+  assign body_italic = body_font | font_modify: 'style', 'italic'
+
+  assign chilli = settings.masala_color_chilli
+  assign turmeric = settings.masala_color_turmeric
+  assign ivory = settings.masala_color_ivory
+  assign green = settings.masala_color_green
+  assign ink = settings.masala_color_ink
+
+  assign section_space = settings.masala_section_spacing
+  assign section_space_mobile = section_space | times: 0.6 | round
+
+  case settings.masala_card_image_ratio
+    when 'square'
+      assign card_ratio = '1 / 1'
+    when 'tall'
+      assign card_ratio = '3 / 4'
+    else
+      assign card_ratio = '4 / 5'
+  endcase
+
+  case settings.button_shape
+    when 'rounded'
+      assign btn_radius = '1rem'
+    when 'square'
+      assign btn_radius = '0'
+    else
+      assign btn_radius = '999px'
+  endcase
+-%}
+{% style %}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {%- if heading_italic %}{{ heading_italic | font_face: font_display: 'swap' }}{% endif %}
+  {{ body_font | font_face: font_display: 'swap' }}
+  {%- if body_medium %}{{ body_medium | font_face: font_display: 'swap' }}{% endif %}
+  {%- if body_semibold %}{{ body_semibold | font_face: font_display: 'swap' }}{% endif %}
+  {%- if body_bold %}{{ body_bold | font_face: font_display: 'swap' }}{% endif %}
+  {%- if body_italic %}{{ body_italic | font_face: font_display: 'swap' }}{% endif %}
+
+  :root {
+    /* Fonts */
+    --font-heading-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --font-heading-style: {{ heading_font.style }};
+    --font-heading-weight: {{ heading_font.weight }};
+    --font-body-family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --font-body-style: {{ body_font.style }};
+    --font-body-weight: {{ body_font.weight }};
+    --font-heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+    --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+
+    /* Brand accents */
+    --masala-chilli: {{ chilli }};
+    --masala-chilli-rgb: {{ chilli.red }}, {{ chilli.green }}, {{ chilli.blue }};
+    --masala-turmeric: {{ turmeric }};
+    --masala-turmeric-rgb: {{ turmeric.red }}, {{ turmeric.green }}, {{ turmeric.blue }};
+    --masala-ivory: {{ ivory }};
+    --masala-ivory-rgb: {{ ivory.red }}, {{ ivory.green }}, {{ ivory.blue }};
+    --masala-green: {{ green }};
+    --masala-green-rgb: {{ green.red }}, {{ green.green }}, {{ green.blue }};
+    --masala-ink: {{ ink }};
+    --masala-ink-rgb: {{ ink.red }}, {{ ink.green }}, {{ ink.blue }};
+
+    /* Spacing (4px base; 1rem = 10px) */
+    --masala-space-1: 0.4rem;
+    --masala-space-2: 0.8rem;
+    --masala-space-3: 1.2rem;
+    --masala-space-4: 1.6rem;
+    --masala-space-5: 2.4rem;
+    --masala-space-6: 3.2rem;
+    --masala-space-7: 4.8rem;
+    --masala-space-8: 6.4rem;
+    --masala-space-9: 9.6rem;
+    --masala-gutter: clamp(1.6rem, 4vw, 4.8rem);
+    --masala-container: {{ settings.page_width }}px;
+    --masala-section-space: {{ section_space_mobile }}px;
+
+    /* Type scale (fluid; headings honour the heading-size setting) */
+    --masala-text-display: calc(var(--font-heading-scale) * clamp(4.4rem, 2.6rem + 6.4vw, 11.2rem));
+    --masala-text-h1: calc(var(--font-heading-scale) * clamp(3.6rem, 2.4rem + 3.8vw, 7.2rem));
+    --masala-text-h2: calc(var(--font-heading-scale) * clamp(3rem, 2.2rem + 2.4vw, 5.6rem));
+    --masala-text-h3: calc(var(--font-heading-scale) * clamp(2.2rem, 1.8rem + 1vw, 3.2rem));
+    --masala-text-h4: calc(var(--font-heading-scale) * clamp(1.8rem, 1.6rem + 0.4vw, 2.2rem));
+    --masala-text-lede: clamp(1.7rem, 1.5rem + 0.45vw, 2.1rem);
+    --masala-text-body: 1.6rem;
+    --masala-text-small: 1.4rem;
+    --masala-text-micro: 1.2rem;
+    --masala-leading-tight: 1.04;
+    --masala-leading-snug: 1.2;
+    --masala-leading-body: 1.6;
+    --masala-tracking-eyebrow: 0.18em;
+
+    /* Shape */
+    --masala-radius-sm: calc({{ settings.card_radius }}px / 2);
+    --masala-radius-md: {{ settings.card_radius }}px;
+    --masala-radius-lg: calc({{ settings.card_radius }}px * 1.75);
+    --masala-radius-pill: 999px;
+    --masala-radius-btn: {{ btn_radius }};
+    --masala-radius-input: {{ settings.input_radius }}px;
+    --masala-card-ratio: {{ card_ratio }};
+
+    /* Elevation */
+    --masala-shadow-soft: 0 1px 2px rgba(var(--masala-ink-rgb), 0.06), 0 12px 32px -14px rgba(var(--masala-ink-rgb), 0.22);
+    --masala-shadow-lift: 0 2px 4px rgba(var(--masala-ink-rgb), 0.06), 0 28px 56px -24px rgba(var(--masala-ink-rgb), 0.4);
+
+    /* Motion */
+    --masala-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --masala-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --masala-dur-fast: 200ms;
+    --masala-dur: 450ms;
+    --masala-dur-slow: 900ms;
+  }
+
+  @media screen and (min-width: 990px) {
+    :root {
+      --masala-section-space: {{ section_space }}px;
+    }
+  }
+
+  /* Color schemes — first scheme is also the page default */
+  {% for scheme in settings.color_schemes -%}
+    {%- if forloop.first %}:root, {% endif -%}
+    .color-{{ scheme.id }} {
+      --color-background: {{ scheme.settings.background.red }}, {{ scheme.settings.background.green }}, {{ scheme.settings.background.blue }};
+      --color-foreground: {{ scheme.settings.text.red }}, {{ scheme.settings.text.green }}, {{ scheme.settings.text.blue }};
+      --color-button: {{ scheme.settings.button.red }}, {{ scheme.settings.button.green }}, {{ scheme.settings.button.blue }};
+      --color-button-text: {{ scheme.settings.button_label.red }}, {{ scheme.settings.button_label.green }}, {{ scheme.settings.button_label.blue }};
+      --color-link: {{ scheme.settings.secondary_button_label.red }}, {{ scheme.settings.secondary_button_label.green }}, {{ scheme.settings.secondary_button_label.blue }};
+      --color-scheme-brightness: {{ scheme.settings.background | color_brightness | round }};
+    }
+  {% endfor %}
+{% endstyle %}

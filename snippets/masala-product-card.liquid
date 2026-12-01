@@ -1,0 +1,270 @@
+{% doc %}
+  Masala product card: image (or illustrated placeholder), hover image, badges,
+  heat meter, pack-size pills that update price + cart variant, quick add via
+  <masala-product-form> (assets/masala-cart.js → Shopify Ajax Cart API).
+
+  The section rendering this card must load:
+    masala-cart.js  and  masala-product-card.js  (both `defer`)
+  (theme.liquid loads masala-cart.js globally)
+
+  Data sources (in priority order):
+    heat    → product.metafields.spice.heat_level, else tag `heat:N`
+    tagline → product.metafields.spice.tagline, else <strong> lead of description (dummy data)
+
+  @param {object} product - The product
+  @param {string} [section_id] - Section id, namespaces form ids
+  @param {string} [uid] - Extra unique suffix if the product appears twice in a section
+  @param {string} [loading] - 'lazy' (default) or 'eager' for above-the-fold cards
+  @param {string} [sizes] - <img sizes> attribute
+  @param {boolean} [show_quick_add] - Override Theme setting
+
+  @example
+  {% render 'masala-product-card', product: product, section_id: section.id %}
+{% enddoc %}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'masala-qa-' | append: section_id | append: '-' | append: product.id | append: uid
+  assign title_id = 'masala-title-' | append: section_id | append: '-' | append: product.id | append: uid
+  assign img_loading = loading | default: 'lazy'
+  assign img_sizes = sizes | default: '(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw'
+
+  assign quick_add = settings.masala_card_quick_add
+  if show_quick_add != nil
+    assign quick_add = show_quick_add
+  endif
+
+  comment
+    Heat level 1–5
+  endcomment
+  assign heat = product.metafields.spice.heat_level.value | plus: 0
+  if heat == 0
+    for tag in product.tags
+      if tag contains 'heat:'
+        assign heat = tag | remove: 'heat:' | plus: 0
+        break
+      endif
+    endfor
+  endif
+
+  case heat
+    when 1
+      assign heat_label = 'masala.heat.level_1' | t
+    when 2
+      assign heat_label = 'masala.heat.level_2' | t
+    when 3
+      assign heat_label = 'masala.heat.level_3' | t
+    when 4
+      assign heat_label = 'masala.heat.level_4' | t
+    when 5
+      assign heat_label = 'masala.heat.level_5' | t
+  endcase
+
+  comment
+    Tagline
+  endcomment
+  assign tagline = product.metafields.spice.tagline.value
+  if tagline == blank and product.description contains '<strong>'
+    assign tagline = product.description | split: '</strong>' | first | strip_html | strip | remove_last: '.'
+  endif
+
+  comment
+    Single-option products get size pills + quick add; multi-option products link to the PDP
+  endcomment
+  assign single_option = false
+  if product.options.size == 1
+    assign single_option = true
+  endif
+  assign show_pills = false
+  if settings.masala_card_show_sizes and single_option and product.has_only_default_variant == false and product.variants.size > 1
+    assign show_pills = true
+  endif
+
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+    assign save_pct = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price
+  endif
+
+  assign primary = product.featured_media
+  assign primary_alt = primary.alt | default: product.title
+  assign secondary = nil
+  if settings.masala_card_hover_image and product.media.size > 1
+    assign secondary = product.media[1]
+  endif
+-%}
+
+<article class="masala-card color-{{ settings.masala_card_scheme }}" aria-labelledby="{{ title_id }}">
+  <div class="masala-card__media">
+    {%- if primary -%}
+      {{
+        primary
+        | image_url: width: 1000
+        | image_tag:
+          widths: '240, 360, 480, 640, 800, 1000',
+          sizes: img_sizes,
+          loading: img_loading,
+          class: 'masala-card__img--primary',
+          alt: primary_alt
+      }}
+      {%- if secondary -%}
+        {{
+          secondary
+          | image_url: width: 1000
+          | image_tag:
+            widths: '240, 360, 480, 640, 800, 1000',
+            sizes: img_sizes,
+            loading: 'lazy',
+            class: 'masala-card__img--secondary',
+            alt: ''
+        }}
+      {%- endif -%}
+    {%- elsif settings.masala_placeholder_art -%}
+      {% render 'masala-placeholder-art', product: product, uid: uid, class: 'masala-card__img--primary' %}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'masala-card__img--primary' }}
+    {%- endif -%}
+
+    <div class="masala-card__badges">
+      {%- if product.available == false -%}
+        <span class="masala-badge masala-badge--soldout">{{ 'masala.product.sold_out' | t }}</span>
+      {%- else -%}
+        {%- if on_sale -%}
+          <span class="masala-badge masala-badge--sale">{{ 'masala.product.save_percent' | t: percent: save_pct }}</span>
+        {%- endif -%}
+        {%- if product.tags contains 'bestseller' -%}
+          <span class="masala-badge masala-badge--bestseller">{{ 'masala.product.bestseller' | t }}</span>
+        {%- elsif product.tags contains 'new' -%}
+          <span class="masala-badge masala-badge--new">{{ 'masala.product.new' | t }}</span>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="masala-card__body">
+    <div class="masala-card__meta">
+      {%- if product.type != blank -%}
+        <span class="masala-card__type">{{ product.type | escape }}</span>
+      {%- endif -%}
+      {%- if settings.masala_card_show_heat and heat > 0 -%}
+        <span class="masala-heat" title="{{ heat_label }}">
+          <span class="masala-heat__chillies">
+            {%- for i in (1..5) -%}
+              {%- if i <= heat -%}
+                {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli is-on' %}
+              {%- else -%}
+                {% render 'masala-icon', name: 'chilli', class: 'masala-heat__chilli' %}
+              {%- endif -%}
+            {%- endfor -%}
+          </span>
+          <span class="masala-visually-hidden">{{ 'masala.heat.accessible' | t: label: heat_label, level: heat }}</span>
+        </span>
+      {%- endif -%}
+    </div>
+
+    <h3 class="masala-card__title" id="{{ title_id }}">
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+
+    {%- if tagline != blank -%}
+      <p class="masala-card__tagline">{{ tagline | escape }}</p>
+    {%- endif -%}
+
+    <masala-card-variants
+      class="masala-card__footer"
+      data-form-id="{{ form_id }}"
+      data-add-label="{{ 'masala.product.add' | t | escape }}"
+      data-sold-out-label="{{ 'masala.product.sold_out' | t | escape }}"
+    >
+      {%- if show_pills -%}
+        <fieldset class="masala-pills masala-card__pills">
+          <legend class="masala-visually-hidden">{{ product.options.first | escape }} — {{ product.title | escape }}</legend>
+          {%- for v in product.variants -%}
+            <label class="masala-pill">
+              <input
+                type="radio"
+                name="{{ form_id }}-size"
+                value="{{ v.id }}"
+                {% if v.id == variant.id %}
+                  checked
+                {% endif %}
+                {% unless v.available %}
+                  class="is-unavailable"
+                {% endunless %}
+              >
+              <span>{{ v.title | escape }}</span>
+            </label>
+          {%- endfor -%}
+        </fieldset>
+        <script type="application/json" data-variants>
+          [
+            {%- for v in product.variants -%}
+              {
+                "id": {{ v.id }},
+                "available": {{ v.available | json }},
+                "price": {{ v.price | money | json }},
+                "compare": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | money | json }}{% else %}null{% endif %},
+                "save": {% if v.compare_at_price > v.price %}{{ v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price }}{% else %}0{% endif %}
+              }{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ]
+        </script>
+      {%- endif -%}
+
+      <div class="masala-card__actions">
+        <p class="masala-price" data-price>
+          <span class="masala-visually-hidden">{{ 'masala.product.price' | t }}</span>
+          <span data-price-current>{{ variant.price | money }}</span>
+          {%- if on_sale -%}
+            <s class="masala-price__compare" data-price-compare>{{ variant.compare_at_price | money }}</s>
+          {%- else -%}
+            <s class="masala-price__compare" data-price-compare hidden></s>
+          {%- endif -%}
+        </p>
+
+        {%- if quick_add and single_option -%}
+          <masala-product-form class="masala-card__form" data-source="product-card">
+            {%- form 'product', product, id: form_id, novalidate: 'novalidate' -%}
+              <input
+                type="hidden"
+                name="id"
+                value="{{ variant.id }}"
+                {% unless variant.available %}
+                  disabled
+                {% endunless %}
+              >
+              <button
+                id="{{ form_id }}-submit"
+                type="submit"
+                name="add"
+                class="masala-btn masala-btn--sm"
+                aria-labelledby="{{ form_id }}-submit {{ title_id }}"
+                {% unless variant.available %}
+                  disabled
+                {% endunless %}
+              >
+                <span class="masala-btn__label" data-label>
+                  {%- if variant.available -%}
+                    {{ 'masala.product.add' | t }}
+                  {%- else -%}
+                    {{ 'masala.product.sold_out' | t }}
+                  {%- endif -%}
+                </span>
+                <span class="masala-btn__added" aria-hidden="true">
+                  {%- render 'masala-icon', name: 'check', class: 'masala-btn__arrow' -%}
+                  {{- 'masala.product.added' | t -}}
+                </span>
+                <span class="masala-btn__spinner" aria-hidden="true"></span>
+              </button>
+            {%- endform -%}
+            <p class="masala-card__error" role="alert" data-form-error hidden></p>
+            <span class="masala-visually-hidden" role="status" data-form-status></span>
+          </masala-product-form>
+        {%- else -%}
+          <a class="masala-btn masala-btn--sm masala-btn--secondary" href="{{ product.url }}">
+            <span>{{ 'masala.product.view' | t }}</span>
+          </a>
+        {%- endif -%}
+      </div>
+    </masala-card-variants>
+  </div>
+</article>

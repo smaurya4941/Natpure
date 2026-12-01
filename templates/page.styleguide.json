@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "styleguide": {
+      "type": "masala-styleguide",
+      "settings": {
+        "heading": "Masala design system",
+        "collection": "bestsellers",
+        "products_to_show": 8,
+        "intro_scheme": "scheme-1",
+        "paper_scheme": "scheme-2",
+        "cards_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": ["styleguide"]
+}

@@ -48,5 +48,29 @@
     "submit": "Search",
     "no_results_html": "No results found for {{ terms }}",
     "results_for_html": "{{ count }} results found for {{ terms }}"
+  },
+  "masala": {
+    "product": {
+      "add": "Add",
+      "added": "Added",
+      "sold_out": "Sold out",
+      "view": "View",
+      "price": "Price",
+      "save_percent": "Save {{ percent }}%",
+      "bestseller": "Bestseller",
+      "new": "New",
+      "mrp_note": "MRP inclusive of all taxes"
+    },
+    "heat": {
+      "level_1": "Mild",
+      "level_2": "Gentle",
+      "level_3": "Medium",
+      "level_4": "Hot",
+      "level_5": "Fiery",
+      "accessible": "Heat level: {{ label }} ({{ level }} of 5)"
+    },
+    "cart": {
+      "error": "Something went wrong. Please try again."
+    }
   }
 }

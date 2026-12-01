@@ -1,12 +1,83 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
-  "current": {}
+  "current": {
+    "color_schemes": {
+      "scheme-1": {
+        "settings": {
+          "background": "#F7F0E4",
+          "text": "#211B18",
+          "button": "#651E24",
+          "button_label": "#F7F0E4",
+          "secondary_button_label": "#651E24"
+        }
+      },
+      "scheme-2": {
+        "settings": {
+          "background": "#FFFBF4",
+          "text": "#211B18",
+          "button": "#211B18",
+          "button_label": "#FFFBF4",
+          "secondary_button_label": "#211B18"
+        }
+      },
+      "scheme-3": {
+        "settings": {
+          "background": "#651E24",
+          "text": "#F7F0E4",
+          "button": "#D99B24",
+          "button_label": "#211B18",
+          "secondary_button_label": "#F7F0E4"
+        }
+      },
+      "scheme-4": {
+        "settings": {
+          "background": "#D99B24",
+          "text": "#211B18",
+          "button": "#211B18",
+          "button_label": "#F7F0E4",
+          "secondary_button_label": "#211B18"
+        }
+      },
+      "scheme-5": {
+        "settings": {
+          "background": "#263D2B",
+          "text": "#F7F0E4",
+          "button": "#D99B24",
+          "button_label": "#211B18",
+          "secondary_button_label": "#F7F0E4"
+        }
+      },
+      "scheme-6": {
+        "settings": {
+          "background": "#211B18",
+          "text": "#F7F0E4",
+          "button": "#D99B24",
+          "button_label": "#211B18",
+          "secondary_button_label": "#F7F0E4"
+        }
+      }
+    },
+    "masala_color_chilli": "#651E24",
+    "masala_color_turmeric": "#D99B24",
+    "masala_color_ivory": "#F7F0E4",
+    "masala_color_green": "#263D2B",
+    "masala_color_ink": "#211B18",
+    "type_heading_font": "fraunces_n5",
+    "heading_scale": 100,
+    "type_body_font": "dm_sans_n4",
+    "body_scale": 100,
+    "page_width": 1400,
+    "masala_section_spacing": 112,
+    "button_shape": "pill",
+    "card_radius": 16,
+    "input_radius": 12,
+    "logo_width": 140,
+    "masala_card_scheme": "scheme-2",
+    "masala_card_image_ratio": "portrait",
+    "masala_card_hover_image": true,
+    "masala_card_show_heat": true,
+    "masala_card_show_sizes": true,
+    "masala_card_quick_add": true,
+    "masala_placeholder_art": true,
+    "masala_motion": true
+  }
 }
