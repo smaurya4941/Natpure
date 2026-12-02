@@ -4,7 +4,7 @@
   assign s = section.settings
 -%}
 <section class="masala-news-band masala-full color-{{ s.color_scheme }}{% if s.image != blank %} has-image{% endif %}" aria-labelledby="{{ heading_id }}">
-  <div class="masala-news-band__bg" aria-hidden="true" data-parallax="0.08">
+  <div class="masala-news-band__bg" aria-hidden="true" data-parallax="0.08" data-parallax-max="40">
     {%- if s.image != blank -%}
       <div class="masala-media-fill">{% render 'masala-media', image: s.image, mobile_image: s.image_mobile, alt: '', sizes: '100vw' %}</div>
     {%- else -%}

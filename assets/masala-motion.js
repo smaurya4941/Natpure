@@ -3,8 +3,9 @@
  *
  * Reveal:   [data-reveal] (optional value: fade | zoom | mask)
  * Stagger:  [data-reveal-stagger] → each [data-reveal] child gets --reveal-index
- * Parallax: [data-parallax="0.12"] → translateY by (distance from viewport centre × speed);
- *           applied through the --parallax custom property so components decide what moves.
+ * Parallax: [data-parallax="0.12"] → translateY by (distance from viewport centre × speed),
+ *           clamped to ±[data-parallax-max] px (default 32) so nothing drifts out of its
+ *           section; applied through --parallax so components decide what moves.
  *
  * Active only when <html> has .masala-motion (added in <head> when the theme's
  * "Reveal content on scroll" setting is on and reduced motion is not requested).
@@ -58,7 +59,8 @@
     inView.forEach((el) => {
       const rect = el.getBoundingClientRect();
       const speed = Number(el.dataset.parallax) || 0.1;
-      const offset = (rect.top + rect.height / 2 - vh / 2) * speed * -1;
+      const max = Number(el.dataset.parallaxMax) || 32;
+      const offset = Math.max(-max, Math.min(max, (rect.top + rect.height / 2 - vh / 2) * speed * -1));
       el.style.setProperty('--parallax', `${offset.toFixed(1)}px`);
     });
   };

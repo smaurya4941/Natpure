@@ -83,3 +83,18 @@ Settings → Policies → use Shopify's templates as placeholders.
 | `dish:<handle>` | Used in that dish |
 | `heat:1`–`heat:5` | Heat level (moves to `spice.heat_level` metafield in Phase 3) |
 | `bestseller`, `new` | Merchandising badges |
+
+## Demo photography
+
+`node dummy-data/setup-images.mjs` (idempotent; `--dry-run` to preview) adds free
+[Unsplash-licence](https://unsplash.com/license) stock photos via staged uploads
+(trial stores cannot import from external URLs):
+
+- every `demo` product: main spice photo + dish photo (hover image)
+- collection images (categories, menus, dish collections)
+- `image` on dish, recipe and process_step metaobjects
+- files `masala-demo-hero-1..3`, `story-main`, `story-accent`, `newsletter` used by `templates/index.json`
+
+All alt texts say "Demo photo (Unsplash) — replace with product photography".
+Before launch: replace with real packshots (Products), delete files named `masala-demo-*`
+(Content → Files) and pick real images for the homepage sections in the Theme Editor.

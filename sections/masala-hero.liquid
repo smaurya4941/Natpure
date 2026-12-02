@@ -46,7 +46,7 @@
           style="--overlay: {{ s.overlay | divided_by: 100.0 }};"
           {{ block.shopify_attributes }}
         >
-          <div class="masala-hero__media" data-parallax="0.18" aria-hidden="true">
+          <div class="masala-hero__media" data-parallax="0.18" data-parallax-max="56" aria-hidden="true">
             {%- if has_media -%}
               <div class="masala-media-fill masala-hero__zoom">
                 {%- liquid
@@ -233,7 +233,7 @@
   /* Media + Ken Burns */
   .masala-hero__media {
     position: absolute;
-    inset: -6% 0;
+    inset: -64px 0;
     z-index: -2;
     transform: translate3d(0, var(--parallax, 0px), 0);
     will-change: transform;

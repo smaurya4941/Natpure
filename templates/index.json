@@ -6,7 +6,7 @@
         "slide-1": {
           "type": "slide",
           "settings": {
-            "overlay": 45,
+            "overlay": 55,
             "color_scheme": "scheme-3",
             "eyebrow": "Small-batch · Cool-ground · Sealed fresh",
             "heading": "Bring every dish <em>alive</em>",
@@ -16,13 +16,14 @@
             "button2_label": "Our process",
             "button2_link": "shopify://collections/all",
             "spotlight": "garam-masala",
-            "spotlight_label": "Bestseller"
+            "spotlight_label": "Bestseller",
+            "image": "shopify://shop_images/masala-demo-hero-1.jpg"
           }
         },
         "slide-2": {
           "type": "slide",
           "settings": {
-            "overlay": 45,
+            "overlay": 55,
             "color_scheme": "scheme-5",
             "eyebrow": "Cooking tonight?",
             "heading": "Biryani worth <em>waiting</em> for",
@@ -32,13 +33,14 @@
             "button2_label": "All dishes",
             "button2_link": "shopify://collections/all",
             "spotlight": "biryani-masala",
-            "spotlight_label": "For biryani"
+            "spotlight_label": "For biryani",
+            "image": "shopify://shop_images/masala-demo-hero-2.jpg"
           }
         },
         "slide-3": {
           "type": "slide",
           "settings": {
-            "overlay": 45,
+            "overlay": 55,
             "color_scheme": "scheme-6",
             "eyebrow": "Gift-ready",
             "heading": "A spice rack, <em>beautifully</em> boxed",
@@ -48,7 +50,8 @@
             "button2_label": "",
             "button2_link": "",
             "spotlight": "starter-spice-kit",
-            "spotlight_label": "Gift pick"
+            "spotlight_label": "Gift pick",
+            "image": "shopify://shop_images/masala-demo-hero-3.jpg"
           }
         }
       },
@@ -397,7 +400,9 @@
         "heading": "Spices the way our <em>grandmothers</em> chose them",
         "text": "<p>We started with a simple frustration: store-bought masalas that smelled of nothing. So we went back to how it was done at home — whole spices, roasted where it matters, ground in small batches and used fresh.</p>",
         "button_label": "Read our story",
-        "button_link": "shopify://pages/contact"
+        "button_link": "shopify://pages/contact",
+        "image": "shopify://shop_images/masala-demo-story-main.jpg",
+        "image_2": "shopify://shop_images/masala-demo-story-accent.jpg"
       }
     },
     "recipes": {
@@ -455,7 +460,8 @@
         "heading": "Recipes, rituals & <em>first</em> dibs",
         "text": "<p>One letter a fortnight: seasonal recipes, new blends before anyone else, and members-only offers.</p>",
         "button_label": "Subscribe",
-        "consent": "<p>By subscribing you agree to receive marketing emails. Unsubscribe anytime.</p>"
+        "consent": "<p>By subscribing you agree to receive marketing emails. Unsubscribe anytime.</p>",
+        "image": "shopify://shop_images/masala-demo-newsletter.jpg"
       }
     }
   },
