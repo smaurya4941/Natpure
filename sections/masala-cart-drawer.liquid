@@ -1,0 +1,629 @@
+{%- comment -%}
+  Cart drawer. Rendered statically in layout/theme.liquid when Theme settings →
+  Cart → Cart type is "Drawer"; settings live in Theme settings → Cart.
+  Re-rendered by assets/masala-cart-drawer.js via bundled section rendering
+  (MasalaCart sends sections=masala-cart-drawer with every add/change).
+{%- endcomment -%}
+{%- liquid
+  assign threshold = settings.free_shipping_threshold | default: 0 | times: 100
+  assign show_progress = false
+  if threshold > 0 and cart.currency.iso_code == shop.currency
+    assign show_progress = true
+    assign remaining = threshold | minus: cart.total_price
+    assign progress = cart.total_price | times: 100 | divided_by: threshold
+    if progress > 100
+      assign progress = 100
+    endif
+  endif
+
+  assign in_cart_ids = cart.items | map: 'product_id'
+-%}
+<masala-cart-drawer
+  data-section-id="{{ section.id }}"
+  data-cart-section="{{ section.id }}"
+  data-updated-text="{{ 'masala.cart.updated' | t | escape }}"
+>
+  <masala-drawer id="CartDrawer" data-side="right" class="masala-cart-drawer">
+    <div class="masala-drawer__overlay" data-masala-close></div>
+    <div
+      class="masala-drawer__panel color-{{ settings.cart_scheme }}"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="CartDrawerTitle"
+      tabindex="-1"
+    >
+      <div class="masala-cart" data-cart-drawer-inner>
+        <div class="masala-drawer__header">
+          <h2 class="masala-drawer__title" id="CartDrawerTitle">
+            {{- 'masala.cart.title' | t -}}
+            {%- if cart.item_count > 0 -%}
+              <span class="masala-cart__count">{{ 'masala.header.cart_count' | t: count: cart.item_count }}</span>
+            {%- endif -%}
+          </h2>
+          <button type="button" class="masala-icon-btn masala-icon-btn--outline masala-close" data-masala-close data-autofocus>
+            {%- render 'masala-icon', name: 'close' -%}
+            <span class="masala-visually-hidden">{{ 'masala.cart.close' | t }}</span>
+          </button>
+        </div>
+
+        {%- if show_progress -%}
+          <div class="masala-ship{% if remaining <= 0 %} is-unlocked{% endif %}">
+            <p class="masala-ship__text">
+              {%- if remaining > 0 -%}
+                {%- assign remaining_money = remaining | money -%}
+                {{ 'masala.cart.free_shipping_remaining_html' | t: amount: remaining_money }}
+              {%- else -%}
+                {{ 'masala.cart.free_shipping_unlocked_html' | t }}
+              {%- endif -%}
+              {%- if settings.free_shipping_note != blank -%}
+                <span class="masala-ship__note">{{ settings.free_shipping_note | escape }}</span>
+              {%- endif -%}
+            </p>
+            <div
+              class="masala-ship__track"
+              role="progressbar"
+              aria-label="{{ 'masala.cart.free_shipping_progress' | t }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="{{ progress }}"
+              style="--progress: {{ progress }}%;"
+            >
+              <span class="masala-ship__fill"></span>
+              <span class="masala-ship__truck">{% render 'masala-icon', name: 'truck' %}</span>
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if cart.item_count > 0 -%}
+          <div class="masala-drawer__body masala-cart__body" data-cart-scroll>
+            <form action="{{ routes.cart_url }}" method="post" id="CartDrawerForm" novalidate>
+              <ul class="masala-cart__lines" role="list">
+                {%- for item in cart.items -%}
+                  {%- liquid
+                    assign max_qty = ''
+                    if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
+                      assign max_qty = item.variant.inventory_quantity
+                    endif
+                    assign title = item.product.title | escape
+                    assign max_text = 'masala.cart.max_reached' | t: quantity: '[quantity]'
+                  -%}
+                  <li class="masala-line" data-line-key="{{ item.key }}" data-max-text="{{ max_text | escape }}">
+                    <a class="masala-line__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                      {%- if item.image -%}
+                        {{
+                          item.image
+                          | image_url: width: 240
+                          | image_tag: widths: '120, 180, 240', sizes: '96px', loading: 'lazy', alt: ''
+                        }}
+                      {%- elsif settings.masala_placeholder_art -%}
+                        {%- render 'masala-placeholder-art', product: item.product, uid: 'cart' -%}
+                      {%- endif -%}
+                    </a>
+
+                    <div class="masala-line__info">
+                      <div class="masala-line__top">
+                        <div class="masala-line__name">
+                          {%- if item.product.type != blank -%}
+                            <span class="masala-line__type">{{ item.product.type | escape }}</span>
+                          {%- endif -%}
+                          <a class="masala-line__title" href="{{ item.url }}">{{ title }}</a>
+                        </div>
+                        <p class="masala-line__price">
+                          {%- if item.original_line_price > item.final_line_price -%}
+                            <s>{{ item.original_line_price | money }}</s>
+                          {%- endif -%}
+                          <span>{{ item.final_line_price | money }}</span>
+                        </p>
+                      </div>
+
+                      {%- unless item.product.has_only_default_variant -%}
+                        <p class="masala-line__variant">
+                          {%- for option in item.options_with_values -%}
+                            {{ option.value | escape }}{% unless forloop.last %} · {% endunless %}
+                          {%- endfor -%}
+                          {%- if item.quantity > 1 -%}
+                            {%- assign each_price = item.final_price | money -%}
+                            <span class="masala-line__each">· {{ 'masala.cart.each' | t: price: each_price }}</span>
+                          {%- endif -%}
+                        </p>
+                      {%- endunless -%}
+
+                      {%- if item.selling_plan_allocation -%}
+                        <p class="masala-line__variant">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+                      {%- endif -%}
+
+                      {%- for property in item.properties -%}
+                        {%- assign first_char = property.first | slice: 0 -%}
+                        {%- if property.last != blank and first_char != '_' -%}
+                          <p class="masala-line__variant">{{ property.first | escape }}: {{ property.last | escape }}</p>
+                        {%- endif -%}
+                      {%- endfor -%}
+
+                      {%- for discount in item.line_level_discount_allocations -%}
+                        <p class="masala-line__discount">
+                          {%- render 'masala-icon', name: 'tag' -%}
+                          {{ discount.discount_application.title | escape }} (−{{ discount.amount | money }})
+                        </p>
+                      {%- endfor -%}
+
+                      <div class="masala-line__actions">
+                        <div class="masala-qty">
+                          <button
+                            type="button"
+                            class="masala-qty__btn"
+                            data-qty-step="-1"
+                            data-focus-id="{{ item.key }}-minus"
+                            aria-label="{{ 'masala.cart.decrease' | t: title: title }}"
+                          >
+                            {%- render 'masala-icon', name: 'minus' -%}
+                          </button>
+                          <input
+                            class="masala-qty__input"
+                            type="number"
+                            name="updates[]"
+                            value="{{ item.quantity }}"
+                            min="0"
+                            {% if max_qty != '' %}
+                              max="{{ max_qty }}"
+                            {% endif %}
+                            inputmode="numeric"
+                            data-focus-id="{{ item.key }}-input"
+                            aria-label="{{ 'masala.cart.quantity' | t }}, {{ title }}"
+                          >
+                          <button
+                            type="button"
+                            class="masala-qty__btn"
+                            data-qty-step="1"
+                            data-focus-id="{{ item.key }}-plus"
+                            aria-label="{{ 'masala.cart.increase' | t: title: title }}"
+                            {% if max_qty != '' and item.quantity >= max_qty %}
+                              disabled
+                            {% endif %}
+                          >
+                            {%- render 'masala-icon', name: 'plus' -%}
+                          </button>
+                        </div>
+                        <a
+                          href="{{ item.url_to_remove }}"
+                          class="masala-line__remove"
+                          data-line-remove
+                          data-focus-id="{{ item.key }}-remove"
+                          aria-label="{{ 'masala.cart.remove' | t: title: title }}"
+                        >
+                          {%- render 'masala-icon', name: 'trash' -%}
+                        </a>
+                      </div>
+                      <p class="masala-line__error" role="alert" data-line-error hidden></p>
+                    </div>
+                    <span class="masala-line__loader" aria-hidden="true"></span>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </form>
+
+            {%- liquid
+              assign upsell = settings.cart_upsell_collection
+              assign upsell_shown = 0
+            -%}
+            {%- if upsell != blank and upsell.products_count > 0 -%}
+              {%- capture upsell_items -%}
+                {%- for product in upsell.products limit: 12 -%}
+                  {%- if in_cart_ids contains product.id or product.available == false -%}
+                    {%- continue -%}
+                  {%- endif -%}
+                  <li>{% render 'masala-product-mini', product: product, context: 'upsell', source: 'cart-drawer-upsell' %}</li>
+                  {%- assign upsell_shown = upsell_shown | plus: 1 -%}
+                  {%- if upsell_shown >= 3 -%}
+                    {%- break -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endcapture -%}
+              {%- if upsell_shown > 0 -%}
+                <div class="masala-cart__upsell">
+                  <p class="masala-eyebrow">{{ settings.cart_upsell_heading | escape }}</p>
+                  <ul class="masala-cart__minis" role="list">
+                    {{ upsell_items }}
+                  </ul>
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+
+          <div class="masala-drawer__footer masala-cart__footer">
+            {%- if settings.cart_show_note -%}
+              <masala-disclosure class="masala-cart__note">
+                <details {% if cart.note != blank %}open{% endif %}>
+                  <summary>
+                    {%- render 'masala-icon', name: 'gift' -%}
+                    <span>{{ 'masala.cart.note' | t }}</span>
+                    {%- render 'masala-icon', name: 'chevron-down', class: 'masala-cart__note-chev' -%}
+                  </summary>
+                  <div class="masala-cart__note-body">
+                    <label for="CartDrawerNote" class="masala-visually-hidden">{{ 'masala.cart.note' | t }}</label>
+                    <textarea
+                      id="CartDrawerNote"
+                      class="masala-field"
+                      name="note"
+                      form="CartDrawerForm"
+                      rows="2"
+                      maxlength="500"
+                      placeholder="{{ 'masala.cart.note_placeholder' | t }}"
+                      data-cart-note
+                    >{{ cart.note }}</textarea>
+                  </div>
+                </details>
+              </masala-disclosure>
+            {%- endif -%}
+
+            <dl class="masala-cart__totals">
+              {%- for application in cart.cart_level_discount_applications -%}
+                <div class="masala-cart__row masala-cart__row--discount">
+                  <dt>{% render 'masala-icon', name: 'tag' %}{{ application.title | escape }}</dt>
+                  <dd>−{{ application.total_allocated_amount | money }}</dd>
+                </div>
+              {%- endfor -%}
+              {%- if cart.total_discount > 0 -%}
+                <div class="masala-cart__row masala-cart__row--savings">
+                  <dt>{{ 'masala.cart.savings' | t }}</dt>
+                  <dd>{{ cart.total_discount | money }}</dd>
+                </div>
+              {%- endif -%}
+              <div class="masala-cart__row masala-cart__row--total">
+                <dt>{{ 'masala.cart.subtotal' | t }}</dt>
+                <dd>{{ cart.total_price | money_with_currency }}</dd>
+              </div>
+            </dl>
+            <p class="masala-cart__taxes">
+              {%- if cart.taxes_included -%}
+                {{ 'masala.cart.taxes_included' | t }}
+              {%- else -%}
+                {{ 'masala.cart.taxes_excluded' | t }}
+              {%- endif -%}
+            </p>
+
+            <button type="submit" name="checkout" form="CartDrawerForm" class="masala-btn masala-btn--lg masala-btn--block masala-cart__checkout">
+              {%- render 'masala-icon', name: 'shield' -%}
+              <span>{{ 'masala.cart.checkout' | t }}</span>
+              <span class="masala-cart__checkout-sep" aria-hidden="true">·</span>
+              <span>{{ cart.total_price | money }}</span>
+            </button>
+
+            {%- if settings.cart_trust_text != blank -%}
+              <p class="masala-cart__trust">{{ settings.cart_trust_text | escape }}</p>
+            {%- endif -%}
+            {%- if settings.cart_show_login and shop.customer_accounts_enabled and customer == nil -%}
+              <p class="masala-cart__login">{{ 'masala.cart.login_html' | t: url: routes.account_login_url }}</p>
+            {%- endif -%}
+          </div>
+        {%- else -%}
+          <div class="masala-drawer__body masala-cart__empty">
+            <div class="masala-cart__empty-hero">
+              <span class="masala-cart__empty-art" aria-hidden="true">
+                {%- render 'masala-icon', name: 'jar' -%}
+              </span>
+              <p class="masala-cart__empty-title">{{ 'masala.cart.empty_title' | t }}</p>
+              <p class="masala-muted">{{ 'masala.cart.empty_text' | t }}</p>
+              <a class="masala-btn" href="{{ settings.cart_empty_collection.url | default: routes.all_products_collection_url }}">
+                {{- 'masala.cart.start_shopping' | t -}}
+                {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+              </a>
+            </div>
+
+            {%- assign empty_collection = settings.cart_empty_collection -%}
+            {%- if empty_collection != blank and empty_collection.products_count > 0 -%}
+              <div class="masala-cart__upsell">
+                <p class="masala-eyebrow">{{ 'masala.cart.you_might_like' | t }}</p>
+                <ul class="masala-cart__minis" role="list">
+                  {%- for product in empty_collection.products limit: 4 -%}
+                    <li>{% render 'masala-product-mini', product: product, context: 'empty', source: 'cart-drawer-upsell' %}</li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <p class="masala-visually-hidden" role="status" aria-live="polite" data-cart-status></p>
+      </div>
+    </div>
+  </masala-drawer>
+</masala-cart-drawer>
+
+<script src="{{ 'masala-cart-drawer.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* ==========================================================================
+     Cart drawer  (sections/masala-cart-drawer.liquid · assets/masala-cart-drawer.js)
+     ========================================================================== */
+  .masala-cart-drawer .masala-drawer__panel { width: min(52rem, 100vw); }
+  .masala-cart { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .masala-cart__count {
+    font-family: var(--font-body-family);
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  /* Free-shipping progress */
+  .masala-ship {
+    display: grid;
+    gap: 1.2rem;
+    padding: 1.6rem var(--drawer-pad) 2rem;
+    background: rgba(var(--masala-turmeric-rgb), 0.14);
+  }
+  .masala-ship__text { margin: 0; font-size: 1.4rem; line-height: 1.45; }
+  .masala-ship__text strong { font-weight: 700; }
+  .masala-ship__note { display: block; font-size: 1.2rem; opacity: 0.7; }
+  .masala-ship__track {
+    position: relative;
+    height: 0.6rem;
+    margin-right: 1.4rem;
+    border-radius: var(--masala-radius-pill);
+    background: rgba(var(--color-foreground), 0.12);
+  }
+  .masala-ship__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--progress, 0%);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--masala-turmeric), var(--masala-chilli));
+    transition: width 700ms var(--masala-ease);
+  }
+  .masala-ship__truck {
+    position: absolute;
+    top: 50%;
+    left: var(--progress, 0%);
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: rgb(var(--color-background));
+    color: var(--masala-chilli);
+    box-shadow: 0 0 0 2px var(--masala-turmeric), var(--masala-shadow-soft);
+    transform: translate(-50%, -50%);
+    transition: left 700ms var(--masala-ease);
+  }
+  .masala-ship__truck svg { width: 1.8rem; height: 1.8rem; }
+  .masala-ship.is-unlocked { background: rgba(var(--masala-green-rgb), 0.12); }
+  .masala-ship.is-unlocked .masala-ship__fill { background: var(--masala-green); }
+  .masala-ship.is-unlocked .masala-ship__truck { color: var(--masala-green); box-shadow: 0 0 0 2px var(--masala-green), var(--masala-shadow-soft); }
+
+  /* Line items */
+  .masala-cart__body { padding-top: 0.8rem; }
+  .masala-cart__lines { margin: 0; padding: 0; list-style: none; }
+  .masala-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9.6rem minmax(0, 1fr);
+    gap: 1.6rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+  }
+  .masala-line__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--masala-radius-sm);
+    background: rgba(var(--color-foreground), 0.05);
+  }
+  .masala-line__media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .masala-line__info { display: grid; align-content: start; gap: 0.6rem; min-width: 0; }
+  .masala-line__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.2rem; }
+  .masala-line__name { display: grid; gap: 0.2rem; min-width: 0; }
+  .masala-line__type { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(var(--color-foreground), 0.55); }
+  .masala-line__title {
+    color: inherit;
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: 1.8rem;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .masala-line__title:hover { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  }
+  .masala-line__price { display: grid; justify-items: end; margin: 0; font-size: 1.5rem; font-weight: 700; white-space: nowrap; }
+  .masala-line__price s { font-size: 1.25rem; font-weight: 400; opacity: 0.55; }
+  .masala-line__variant { margin: 0; font-size: 1.3rem; color: rgba(var(--color-foreground), 0.68); }
+  .masala-line__discount { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--masala-green); }
+  .masala-line__discount svg { width: 1.4rem; height: 1.4rem; }
+  .masala-line__actions { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; margin-top: 0.6rem; }
+  .masala-line__remove {
+    display: inline-grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    color: rgba(var(--color-foreground), 0.6);
+    transition: color var(--masala-dur-fast), background-color var(--masala-dur-fast);
+  }
+  .masala-line__remove svg { width: 1.8rem; height: 1.8rem; }
+  @media (hover: hover) {
+    .masala-line__remove:hover { color: var(--masala-chilli); background: rgba(var(--masala-chilli-rgb), 0.08); }
+  }
+  .masala-line__error { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--masala-chilli); }
+  .masala-line__error[hidden] { display: none; }
+
+  /* Updating state */
+  .masala-line__loader {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    background: rgba(var(--color-background), 0.6);
+  }
+  .masala-line__loader::after {
+    content: '';
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 2px solid rgb(var(--color-foreground));
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: masala-spin 700ms linear infinite;
+  }
+  .masala-line.is-updating .masala-line__loader { display: grid; }
+  .masala-line.is-removing { opacity: 0; transform: translateX(2rem); transition: opacity 250ms, transform 250ms; }
+
+  /* Quantity stepper */
+  .masala-qty {
+    display: inline-flex;
+    align-items: center;
+    height: 4rem;
+    border-radius: var(--masala-radius-pill);
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.22);
+  }
+  .masala-qty__btn {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .masala-qty__btn svg { width: 1.4rem; height: 1.4rem; }
+  .masala-qty__btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  @media (hover: hover) {
+    .masala-qty__btn:not(:disabled):hover { background: rgba(var(--color-foreground), 0.08); }
+  }
+  .masala-qty__input {
+    width: 3.2rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .masala-qty__input::-webkit-outer-spin-button,
+  .masala-qty__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .masala-qty__input:focus-visible { outline: 2px solid rgb(var(--color-foreground)); outline-offset: -2px; border-radius: 0.4rem; }
+
+  /* Upsell / mini cards */
+  .masala-cart__upsell {
+    display: grid;
+    gap: 1.4rem;
+    margin-top: 2.8rem;
+    padding: 2rem;
+    border-radius: var(--masala-radius-md);
+    background: rgba(var(--color-foreground), 0.04);
+  }
+  .masala-cart__minis { display: grid; gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+  .masala-mini { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; align-items: center; gap: 1.2rem; }
+  .masala-mini__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: var(--masala-radius-sm);
+    background: rgba(var(--color-foreground), 0.06);
+  }
+  .masala-mini__media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .masala-mini__info { display: grid; gap: 0.2rem; min-width: 0; }
+  .masala-mini__title { color: inherit; font-size: 1.45rem; font-weight: 600; line-height: 1.3; text-decoration: none; }
+  .masala-mini__meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; font-size: 1.3rem; }
+  .masala-mini__meta s { opacity: 0.55; }
+  .masala-mini__variant { color: rgba(var(--color-foreground), 0.6); }
+  .masala-mini__add {
+    background: rgb(var(--color-button));
+    color: rgb(var(--color-button-text));
+    overflow: hidden;
+  }
+  .masala-mini__add svg { width: 1.8rem; height: 1.8rem; }
+  @media (hover: hover) {
+    .masala-mini__add:hover { background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); }
+  }
+  .masala-mini__add .masala-btn__added,
+  .masala-mini__add .masala-btn__spinner { position: absolute; inset: 0; display: none; place-items: center; }
+  .masala-mini__add .masala-btn__spinner::after {
+    content: '';
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: masala-spin 700ms linear infinite;
+  }
+  .masala-mini__add.is-loading .masala-btn__label,
+  .masala-mini__add.is-added .masala-btn__label { visibility: hidden; }
+  .masala-mini__add.is-loading .masala-btn__spinner { display: grid; }
+  .masala-mini__add.is-added:not(.is-loading) .masala-btn__added { display: grid; }
+  .masala-mini__form .masala-card__error { grid-column: 1 / -1; }
+
+  /* Footer */
+  .masala-cart__footer { display: grid; gap: 1.2rem; box-shadow: 0 -16px 32px -24px rgba(var(--masala-ink-rgb), 0.25); }
+  .masala-cart__note summary {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .masala-cart__note summary::-webkit-details-marker { display: none; }
+  .masala-cart__note summary svg { width: 1.8rem; height: 1.8rem; }
+  .masala-cart__note-chev { margin-left: auto; transition: transform var(--masala-dur) var(--masala-ease); }
+  .masala-cart__note details[open] .masala-cart__note-chev { transform: rotate(180deg); }
+  .masala-cart__note-body { overflow: hidden; padding-top: 1rem; }
+  .masala-cart__note textarea { min-height: 6.4rem; font-size: 1.4rem; }
+
+  .masala-cart__totals { display: grid; gap: 0.6rem; margin: 0; }
+  .masala-cart__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1.2rem; }
+  .masala-cart__row dt,
+  .masala-cart__row dd { margin: 0; }
+  .masala-cart__row--discount,
+  .masala-cart__row--savings { font-size: 1.4rem; color: var(--masala-green); font-weight: 600; }
+  .masala-cart__row--discount dt { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .masala-cart__row--discount svg { width: 1.4rem; height: 1.4rem; }
+  .masala-cart__row--total dt { font-size: 1.5rem; font-weight: 600; }
+  .masala-cart__row--total dd { font-family: var(--font-heading-family); font-size: 2.4rem; letter-spacing: -0.01em; }
+  .masala-cart__taxes { margin: -0.4rem 0 0; font-size: 1.25rem; color: rgba(var(--color-foreground), 0.6); }
+  .masala-cart__checkout svg { width: 1.8rem; height: 1.8rem; }
+  .masala-cart__checkout-sep { opacity: 0.6; }
+  .masala-cart__trust,
+  .masala-cart__login { margin: 0; font-size: 1.25rem; text-align: center; color: rgba(var(--color-foreground), 0.65); }
+  .masala-cart__login a { color: inherit; font-weight: 600; }
+
+  /* Empty */
+  .masala-cart__empty { display: grid; align-content: start; gap: 1rem; }
+  .masala-cart__empty-hero { display: grid; justify-items: center; gap: 1.2rem; padding: 3.2rem 0 1rem; text-align: center; }
+  .masala-cart__empty-art {
+    display: grid;
+    place-items: center;
+    width: 9.6rem;
+    height: 9.6rem;
+    margin-bottom: 0.8rem;
+    border-radius: 50%;
+    background: rgba(var(--masala-turmeric-rgb), 0.18);
+    color: var(--masala-chilli);
+  }
+  .masala-cart__empty-art svg { width: 4.4rem; height: 4.4rem; }
+  .masala-cart__empty-title { margin: 0; font-family: var(--font-heading-family); font-size: 2.6rem; line-height: 1.15; letter-spacing: -0.02em; }
+  .masala-cart__empty-hero .masala-btn { margin-top: 1rem; }
+
+  @media screen and (max-width: 749px) {
+    .masala-line { grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; }
+    .masala-line__title { font-size: 1.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-ship__fill,
+    .masala-ship__truck { transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": []
+}
+{% endschema %}

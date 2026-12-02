@@ -1,0 +1,18 @@
+{%- comment -%}
+  Not added to templates. Rendered on demand through the Section Rendering API:
+    /collections/<handle>?section_id=masala-product-rail
+  Returns the product rail for that collection. Used by Bestsellers tabs
+  (assets/masala-tabs.js) and Shop by dish (assets/masala-dish.js).
+{%- endcomment -%}
+{%- if collection -%}
+  {%- comment -%} Namespace ids by collection: several fetched rails can share a page {%- endcomment -%}
+  {%- assign rail_ns = 'rail-' | append: collection.handle -%}
+  {% render 'masala-product-rail', collection: collection, section_id: rail_ns, limit: 8, per_view: 4 %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product rail",
+  "settings": []
+}
+{% endschema %}

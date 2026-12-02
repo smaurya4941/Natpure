@@ -1,0 +1,18 @@
+{% doc %}
+  Prev / counter / next controls for <masala-carousel> (assets/masala-carousel.js).
+  Place anywhere inside the <masala-carousel> element — typically in the section
+  heading aside. Wrap in .masala-carousel__nav (hidden when nothing scrolls).
+
+  @param {boolean} [counter] - Show the "01 / 05" counter between the arrows (default true)
+{% enddoc %}
+<button type="button" class="masala-carousel__arrow" data-carousel-prev aria-label="{{ 'masala.carousel.previous' | t }}">
+  {%- render 'masala-icon', name: 'arrow-right', class: 'masala-carousel__flip' -%}
+</button>
+{%- unless counter == false -%}
+  <p class="masala-carousel__counter" aria-hidden="true">
+    <span data-carousel-current>01</span><span class="masala-carousel__counter-sep">/</span><span data-carousel-total>01</span>
+  </p>
+{%- endunless -%}
+<button type="button" class="masala-carousel__arrow" data-carousel-next aria-label="{{ 'masala.carousel.next' | t }}">
+  {%- render 'masala-icon', name: 'arrow-right' -%}
+</button>

@@ -1,0 +1,50 @@
+{% doc %}
+  Ajax add-to-cart button for a product's selected/first available variant
+  (<masala-product-form> in assets/masala-cart.js). Shows "Sold out" when nothing
+  is available. Without JS the form posts to /cart/add.
+
+  @param {object} product - The product
+  @param {string} form_id - Unique form id
+  @param {string} [label] - Button label (default "Add to cart")
+  @param {string} [class] - Button classes (default 'masala-btn')
+  @param {string} [source] - data-source for analytics / drawer behaviour
+  @param {string} [labelled_by] - Extra id for aria-labelledby (product title)
+{% enddoc %}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign btn_class = class | default: 'masala-btn'
+  assign btn_label = label | default: 'Add to cart'
+-%}
+<masala-product-form class="masala-quick-add" data-source="{{ source | default: 'section' }}">
+  {%- form 'product', product, id: form_id, novalidate: 'novalidate' -%}
+    <input type="hidden" name="id" value="{{ variant.id }}"{% unless variant.available %} disabled{% endunless %}>
+    <button
+      type="submit"
+      name="add"
+      id="{{ form_id }}-submit"
+      class="{{ btn_class }}"
+      {% if labelled_by != blank %}
+        aria-labelledby="{{ form_id }}-submit {{ labelled_by }}"
+      {% endif %}
+      {% unless variant.available %}
+        disabled
+      {% endunless %}
+    >
+      <span class="masala-btn__label">
+        {%- if variant.available -%}
+          {%- render 'masala-icon', name: 'bag', class: 'masala-btn__arrow' -%}
+          {{ btn_label | escape }}
+        {%- else -%}
+          {{ 'masala.product.sold_out' | t }}
+        {%- endif -%}
+      </span>
+      <span class="masala-btn__added" aria-hidden="true">
+        {%- render 'masala-icon', name: 'check', class: 'masala-btn__arrow' -%}
+        {{- 'masala.product.added' | t -}}
+      </span>
+      <span class="masala-btn__spinner" aria-hidden="true"></span>
+    </button>
+  {%- endform -%}
+  <p class="masala-card__error" role="alert" data-form-error hidden></p>
+  <span class="masala-visually-hidden" role="status" data-form-status></span>
+</masala-product-form>

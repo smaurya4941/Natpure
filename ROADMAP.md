@@ -17,9 +17,9 @@ Design references: [docs/design-references.md](docs/design-references.md) · Rul
 | 2 | Design system | — | ✅ Done (reviewed at 375 / 1440) |
 | A | Unblock: preview, GitHub, review theme | 0.5 day | ✅ Done |
 | 3 | Data model (metafields + metaobjects) | 2 days | ✅ Done |
-| 4 | Global UI (announcement, header, search, cart drawer, footer) | 1.5 weeks | ⬜ Next |
-| 5 | Homepage (13 sections) | 2.5 weeks | ⬜ |
-| 6 | Shopping pages (product, collection, cart, search) | 2 weeks | ⬜ |
+| 4 | Global UI (announcement, header, search, cart drawer, footer) | 1.5 weeks | ✅ Done |
+| 5 | Homepage (13 sections) | 2.5 weeks | ✅ Done |
+| 6 | Shopping pages (product, collection, cart, search) | 2 weeks | ⬜ Next |
 | 7 | Content pages (recipes, story, contact, FAQ, 404, password) | 1 week | ⬜ |
 | 8 | Apps & integrations | 3 days | ⬜ |
 | 9 | QA, performance, accessibility | 1 week | ⬜ |
@@ -91,7 +91,7 @@ metaobject ordering helper; live preview `/pages/contact?view=data-model`; guide
 
 ---
 
-## Phase 4 — Global UI (1.5 weeks)
+## Phase 4 — Global UI ✅
 
 ### 4.0 Shared building blocks (`assets/masala-ui.js` + CSS)
 - `<masala-drawer>` / `<masala-modal>`: open/close, focus trap, Esc, scroll lock, return focus, overlay click
@@ -127,9 +127,21 @@ metaobject ordering helper; live preview `/pages/contact?view=data-model`; guide
 
 **Exit:** header/footer/announcement replace Skeleton's; add-to-cart from any card opens the drawer; search works.
 
+**Delivered:**
+- `masala-ui.js` — `<masala-drawer>` (focus trap, Esc, overlay, scroll lock, return focus, one open at a time, `data-masala-open` openers with no-JS href fallback), `<masala-disclosure>` (animated `<details>`, accordion groups, open-above-breakpoint), `MasalaSections.fetch/html`.
+- `masala-cart.js` — bundled section rendering (`[data-cart-section]` → `sections=` on add/change), `masala:cart:error`, count bump, `updateNote()`.
+- Theme settings: Cart (drawer/page, free-shipping threshold + note, upsell/empty collections, note, login line, trust line, scheme), Search (suggestions, popular searches, trending collection), Social media, WhatsApp & support, Compliance (FSSAI no. + logo).
+- `masala-announcement` — rotate (pause on hover/focus/hidden tab, arrows) or seamless ticker; dismissible per session (re-appears when messages change); icon + link label blocks.
+- `masala-header` — logo left/centre, sticky (off / always / hide-on-scroll-down), shrink on scroll, transparent-over-homepage option, simple dropdowns, **mega menu blocks** (collection tiles with product counts, 2 promo tiles, nested link columns), hover intent + full keyboard support, page scrim; mobile drawer with animated accordions, swipeable collection tiles, promo, account, WhatsApp help, social.
+- Predictive search — top overlay, popular-search chips + trending products before typing; `/search/suggest` section rendering (suggestions, collections, articles, pages, products with price), debounced + cached + aborts stale requests, ARIA combobox with ↑/↓/Enter/Esc.
+- `masala-cart-drawer` — free-shipping progress (hidden for non-store currencies), line items (variant, each-price, discounts, properties), debounced qty stepper, remove, stock-limit notice, upsell excluding cart items, order note (background save), savings, taxes note, checkout with total, login line; empty state with products; focus/scroll preserved across re-renders.
+- `masala-footer` — newsletter band (customer form, success/error), brand, menu columns (accordions on mobile), contact (+WhatsApp), text, app blocks; oversized wordmark; FSSAI + badge slot + payment icons; policies; back to top. Floating WhatsApp button (theme setting).
+- `dummy-data/setup-navigation.mjs` — builds the demo main menu (needs navigation scopes).
+- Verified at 375 / 1440: mega menu, mobile drawer, search (typed + default), cart drawer (add, +/−, remove, upsell add, note), empty cart, footer. Theme check 0/0.
+
 ---
 
-## Phase 5 — Homepage (2.5 weeks)
+## Phase 5 — Homepage ✅
 
 ### 5.0 Shared section components (first)
 - `snippets/masala-section-heading.liquid` (eyebrow, heading with *italic accent*, text, link, alignment)
@@ -161,6 +173,12 @@ metaobject ordering helper; live preview `/pages/contact?view=data-model`; guide
 - Style guide moves off the homepage (stays at `?view=styleguide`)
 
 **Exit:** complete homepage on review theme; every section reorderable and editable; mobile-first verified.
+
+**Delivered:**
+- Shared: `masala-section-heading` (eyebrow, italic-accent heading, text, link, aside slot), `masala-media` (picture with mobile override + focal point, or background video), `<masala-carousel>` (scroll-snap, arrows, 01/05 counter, progress bar, dots, autoplay with pause rules, editor block select), `<masala-countdown>` (real end dates only), `masala-product-rail` snippet + section (Section Rendering helper for on-demand rails), parallax in `masala-motion.js`, `<masala-tabs>` lazy/fetched panels, global `[hidden]` rule.
+- Sections: hero (slideshow, Ken Burns, progress bars + pause, swipe, product spotlight, spice-dust canvas, branded art fallback) · USP strip (row / ticker) · categories (bento / grid / carousel, counts, hover wash) · marquee (two-row solid/outline) · bestsellers (tabs, first rail inline, others fetched on demand) · shop by dish (dish metaobjects → feature card + recipe, rails fetched + cached + prefetched) · process (scroll-linked timeline, metaobjects or blocks, click-to-load video) · combos (deal card + countdown, combo cards with "what's inside" from `spice.ingredients`, real % saved, Ajax add) · story (layered parallax art, rotating badge, founder quote, stats) · recipes (recipe metaobjects carousel) · reviews (testimonials carousel, average only from non-sample reviews, @app block) · FAQ (metaobjects or blocks, JSON-LD, sticky help card) · newsletter band (customer form). Footer newsletter can hide on the homepage.
+- `templates/index.json` composed in the scheme rhythm; style guide stays at `?view=styleguide`.
+- Verified at 375 / 1440: tab + dish fetches, zero duplicate ids after fetches, add-to-cart from rails/combos opens the drawer; theme check 0/0. Homepage HTML 527 KB with placeholder art (≈280 KB of it disappears once real photos are uploaded); icon sprite + further weight work planned for Phase 9.
 
 ---
 

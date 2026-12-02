@@ -304,6 +304,220 @@
     ]
   },
   {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Cart type",
+        "default": "drawer",
+        "options": [
+          {
+            "value": "drawer",
+            "label": "Drawer"
+          },
+          {
+            "value": "page",
+            "label": "Page"
+          }
+        ],
+        "info": "Drawer opens after add to cart. Page sends the cart icon to /cart."
+      },
+      {
+        "type": "color_scheme",
+        "id": "cart_scheme",
+        "label": "Cart drawer color scheme",
+        "default": "scheme-2"
+      },
+      {
+        "type": "header",
+        "content": "Free-shipping progress"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free-shipping threshold",
+        "default": 499,
+        "info": "In your store currency (e.g. 499 = ₹499). Set 0 to hide the progress bar. Must match your shipping rates in Settings → Shipping."
+      },
+      {
+        "type": "text",
+        "id": "free_shipping_note",
+        "label": "Condition note",
+        "info": "Optional, e.g. \"On prepaid orders\"."
+      },
+      {
+        "type": "header",
+        "content": "Drawer content"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_note",
+        "label": "Show order note",
+        "default": true
+      },
+      {
+        "type": "collection",
+        "id": "cart_upsell_collection",
+        "label": "\"Goes well with\" collection",
+        "info": "Products already in the cart are skipped."
+      },
+      {
+        "type": "text",
+        "id": "cart_upsell_heading",
+        "label": "Upsell heading",
+        "default": "Goes well with"
+      },
+      {
+        "type": "collection",
+        "id": "cart_empty_collection",
+        "label": "Empty-cart collection"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_login",
+        "label": "Show \"Log in to check out faster\"",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_trust_text",
+        "label": "Trust line under checkout",
+        "default": "Secure checkout · UPI, cards & COD"
+      }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "predictive_search",
+        "label": "Show suggestions while typing",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "search_popular",
+        "label": "Popular searches",
+        "default": "Garam masala, Turmeric, Biryani, Chaat masala, Whole spices",
+        "info": "Comma-separated. Shown before the customer types."
+      },
+      {
+        "type": "collection",
+        "id": "search_collection",
+        "label": "Trending products collection",
+        "info": "Shown in the search panel before typing."
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Full profile URLs. Empty fields are hidden in the header drawer and footer."
+      },
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram",
+        "placeholder": "https://instagram.com/…"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook",
+        "label": "Facebook",
+        "placeholder": "https://facebook.com/…"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube",
+        "placeholder": "https://youtube.com/@…"
+      },
+      {
+        "type": "text",
+        "id": "social_x",
+        "label": "X (Twitter)",
+        "placeholder": "https://x.com/…"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest",
+        "label": "Pinterest",
+        "placeholder": "https://pinterest.com/…"
+      },
+      {
+        "type": "text",
+        "id": "social_linkedin",
+        "label": "LinkedIn",
+        "placeholder": "https://linkedin.com/company/…"
+      }
+    ]
+  },
+  {
+    "name": "WhatsApp & support",
+    "settings": [
+      {
+        "type": "text",
+        "id": "whatsapp_number",
+        "label": "WhatsApp number",
+        "info": "With country code, digits only, e.g. 919876543210."
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_message",
+        "label": "Pre-filled message",
+        "default": "Hi! I have a question about your masalas."
+      },
+      {
+        "type": "checkbox",
+        "id": "whatsapp_float",
+        "label": "Show floating WhatsApp button",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_label",
+        "label": "Button label",
+        "default": "Chat with us"
+      },
+      {
+        "type": "select",
+        "id": "whatsapp_position",
+        "label": "Button position",
+        "default": "right",
+        "options": [
+          {
+            "value": "right",
+            "label": "Bottom right"
+          },
+          {
+            "value": "left",
+            "label": "Bottom left"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Compliance",
+    "settings": [
+      {
+        "type": "text",
+        "id": "fssai_number",
+        "label": "FSSAI licence number",
+        "info": "Shown in the footer. Required on Indian food e-commerce."
+      },
+      {
+        "type": "image_picker",
+        "id": "fssai_logo",
+        "label": "FSSAI logo (optional)"
+      }
+    ]
+  },
+  {
     "name": "Motion",
     "settings": [
       {

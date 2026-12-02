@@ -1,0 +1,256 @@
+{%- liquid
+  assign layout = section.settings.layout
+  assign heading_id = 'CatHeading-' | append: section.id
+  assign tiles = section.blocks | where: 'type', 'collection'
+  assign tint_list = '#F1DDB8,#EBC9B9,#DCE3CC,#F0D3A8,#E6D2C4,#D9DCC2,#F3E2C4,#E8CBB0' | split: ','
+-%}
+<section class="masala-section masala-cats masala-cats--{{ layout }} color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <masala-carousel class="masala-container" data-label="{{ section.settings.heading | strip_html | escape }}">
+    {%- liquid
+      capture nav
+        if layout == 'scroller'
+          echo '<div class="masala-carousel__nav">'
+          render 'masala-carousel-arrows'
+          echo '</div>'
+        endif
+      endcapture
+      render 'masala-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, text: section.settings.text, link_label: section.settings.link_label, link_url: section.settings.link_url, id: heading_id, align: section.settings.heading_align, aside: nav
+    -%}
+
+    <div
+      {% if layout == 'scroller' %}
+        class="masala-carousel__track" data-carousel-track tabindex="0" role="region" aria-labelledby="{{ heading_id }}"
+        style="--per-view-mobile: 1.6; --per-view-tablet: 2.6; --per-view-desktop: 4;"
+      {% else %}
+        class="masala-cats__wrap"
+      {% endif %}
+    >
+      <ul
+        class="{% if layout == 'scroller' %}masala-carousel__list{% else %}masala-cats__grid{% endif %}"
+        role="list"
+        data-reveal-stagger
+        style="--cols: {{ section.settings.columns }};"
+      >
+      {%- for block in tiles -%}
+        {%- liquid
+          assign c = block.settings.collection
+          assign title = block.settings.title | default: c.title | default: 'Collection'
+          assign image = block.settings.image | default: c.featured_image
+          assign first_product = c.products.first
+          if image == blank and first_product
+            assign image = first_product.featured_image
+          endif
+          assign tint_index = forloop.index0 | modulo: tint_list.size
+          assign tint = block.settings.tint | default: tint_list[tint_index]
+          assign url = c.url | default: routes.collections_url
+          assign big = false
+          if layout == 'bento' and forloop.first
+            assign big = true
+          endif
+          if big
+            assign tile_sizes = '(min-width: 990px) 50vw, 100vw'
+          elsif layout == 'scroller'
+            assign tile_sizes = '(min-width: 1200px) 22vw, (min-width: 750px) 40vw, 62vw'
+          else
+            assign tile_sizes = '(min-width: 990px) 25vw, 50vw'
+          endif
+        -%}
+        <li
+          class="masala-cats__item{% if layout == 'scroller' %} masala-carousel__slide{% endif %}{% if big %} masala-cats__item--big{% endif %}"
+          data-reveal
+          {{ block.shopify_attributes }}
+        >
+          <a class="masala-cat" href="{{ url }}" style="--tint: {{ tint }};">
+            <span class="masala-cat__media">
+              {%- if image != blank -%}
+                {{ image | image_url: width: 1200 | image_tag: widths: '360, 540, 720, 960, 1200', sizes: tile_sizes, loading: 'lazy', alt: '', class: 'masala-cat__img' }}
+              {%- elsif settings.masala_placeholder_art and first_product -%}
+                {%- assign art_uid = 'cat' | append: block.id -%}
+                {%- render 'masala-placeholder-art', product: first_product, bg: tint, uid: art_uid, class: 'masala-cat__img' -%}
+              {%- endif -%}
+              <span class="masala-cat__wash" aria-hidden="true"></span>
+            </span>
+            <span class="masala-cat__body">
+              <span class="masala-cat__text">
+                <span class="masala-cat__title">{{ title | escape }}</span>
+                {%- if section.settings.show_count and c != blank -%}
+                  <span class="masala-cat__count">{{ 'masala.header.products_count' | t: count: c.products_count }}</span>
+                {%- endif -%}
+              </span>
+              <span class="masala-cat__go" aria-hidden="true">{% render 'masala-icon', name: 'arrow-right' %}</span>
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+      </ul>
+    </div>
+  </masala-carousel>
+</section>
+{%- if layout == 'scroller' -%}
+  <script src="{{ 'masala-carousel.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Categories (sections/masala-categories.liquid) */
+  .masala-cats__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--masala-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media screen and (min-width: 990px) {
+    .masala-cats__grid { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: var(--masala-space-5); }
+    .masala-cats--bento .masala-cats__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(22rem, auto); }
+    .masala-cats--bento .masala-cats__item--big { grid-column: span 2; grid-row: span 2; }
+    .masala-cats--bento .masala-cats__item:not(.masala-cats__item--big) .masala-cat__media { aspect-ratio: 5 / 4; }
+    .masala-cats--bento .masala-cats__item--big .masala-cat { height: 100%; }
+    .masala-cats--bento .masala-cats__item--big .masala-cat__media { aspect-ratio: auto; flex: 1; }
+    .masala-cats--bento .masala-cats__item--big .masala-cat__title { font-size: var(--masala-text-h2); }
+  }
+  @media screen and (max-width: 989px) {
+    .masala-cats--bento .masala-cats__item--big { grid-column: 1 / -1; }
+    .masala-cats--bento .masala-cats__item--big .masala-cat__media { aspect-ratio: 16 / 11; }
+  }
+
+  .masala-cats__item { min-width: 0; }
+  .masala-cat {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--masala-radius-lg);
+    background: var(--tint);
+    color: var(--masala-ink);
+    text-decoration: none;
+  }
+  .masala-cat__media { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; }
+  .masala-cat__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.1s var(--masala-ease);
+  }
+  .masala-cat__wash {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 52%, rgba(var(--masala-ink-rgb), 0.35) 70%, rgba(var(--masala-ink-rgb), 0.78) 100%);
+    transition: opacity var(--masala-dur) var(--masala-ease), background-color var(--masala-dur);
+  }
+  .masala-cat__body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: clamp(1.4rem, 2vw, 2.4rem);
+    color: var(--masala-ivory);
+  }
+  .masala-cat__text { display: grid; gap: 0.4rem; min-width: 0; }
+  .masala-cat__title {
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(1.9rem, 1.4rem + 1vw, 2.8rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    text-shadow: 0 1px 14px rgba(var(--masala-ink-rgb), 0.45);
+  }
+  .masala-cat__count { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.06em; opacity: 0.85; }
+  .masala-cat__go {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 50%;
+    background: var(--masala-ivory);
+    color: var(--masala-ink);
+    transform: translateY(0.6rem) scale(0.85);
+    opacity: 0;
+    transition: transform var(--masala-dur) var(--masala-ease), opacity var(--masala-dur) var(--masala-ease), background-color var(--masala-dur-fast);
+  }
+  .masala-cat__go svg { width: 1.8rem; height: 1.8rem; }
+  @media (hover: hover) {
+    .masala-cat:hover .masala-cat__img { transform: scale(1.07); }
+    .masala-cat:hover .masala-cat__wash { background-color: rgba(var(--masala-chilli-rgb), 0.22); }
+    .masala-cat:hover .masala-cat__go { opacity: 1; transform: none; background: var(--masala-turmeric); }
+  }
+  @media (hover: none) {
+    .masala-cat__go { opacity: 1; transform: none; width: 3.6rem; height: 3.6rem; }
+  }
+  .masala-cat:focus-visible { outline: 3px solid rgb(var(--color-foreground)); outline-offset: 3px; }
+  .masala-cat:focus-visible .masala-cat__go { opacity: 1; transform: none; }
+  @media screen and (max-width: 749px) {
+    .masala-cat__go { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-cat__img,
+    .masala-cat__go,
+    .masala-cat__wash { transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Categories",
+  "tag": "div",
+  "class": "masala-cats-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "default": "bento",
+      "options": [
+        { "value": "bento", "label": "Bento (first tile large)" },
+        { "value": "grid", "label": "Grid" },
+        { "value": "scroller", "label": "Swipe carousel" }
+      ]
+    },
+    { "type": "range", "id": "columns", "label": "Columns (grid, desktop)", "min": 3, "max": 5, "step": 1, "default": 4, "visible_if": "{{ section.settings.layout == 'grid' }}" },
+    { "type": "checkbox", "id": "show_count", "label": "Show product counts", "default": true },
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by category" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Find your <em>flavour</em>" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "select", "id": "heading_align", "label": "Heading alignment", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }] },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "All collections" },
+    { "type": "url", "id": "link_url", "label": "Link", "default": "/collections" }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Title override" },
+        { "type": "image_picker", "id": "image", "label": "Image override" },
+        { "type": "color", "id": "tint", "label": "Background tint", "info": "Shown behind illustrated art." }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "Categories",
+      "blocks": [
+        { "type": "collection", "settings": { "collection": "blended-masalas" } },
+        { "type": "collection", "settings": { "collection": "ground-spices" } },
+        { "type": "collection", "settings": { "collection": "whole-spices" } },
+        { "type": "collection", "settings": { "collection": "ready-to-cook" } },
+        { "type": "collection", "settings": { "collection": "combos-gifts" } }
+      ]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

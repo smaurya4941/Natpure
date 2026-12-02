@@ -1,0 +1,199 @@
+{%- liquid
+  assign heading_id = 'BestHeading-' | append: section.id
+  assign tabs = section.blocks | where: 'type', 'tab'
+  assign limit = section.settings.products_to_show
+-%}
+<section class="masala-section masala-best color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <div class="masala-container">
+    {%- render 'masala-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text,
+      id: heading_id,
+      align: section.settings.heading_align
+    -%}
+
+    {%- if tabs.size > 0 -%}
+      <masala-tabs class="masala-best__tabs">
+        <div
+          class="masala-best__tablist{% if tabs.size == 1 %} masala-visually-hidden{% endif %}"
+          role="tablist"
+          aria-label="{{ section.settings.heading | strip_html | escape }}"
+          data-reveal="fade"
+        >
+          {%- for block in tabs -%}
+            {%- liquid
+              assign c = block.settings.collection
+              assign label = block.settings.label | default: c.title | default: 'Collection'
+            -%}
+            <button
+              type="button"
+              role="tab"
+              class="masala-best__tab"
+              id="BestTab-{{ block.id }}"
+              aria-controls="BestPanel-{{ block.id }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              {% unless forloop.first %}
+                tabindex="-1"
+              {% endunless %}
+            >
+              {{- label | escape -}}
+              {%- if c != blank -%}
+                <span class="masala-best__tab-count">{{ c.products_count }}</span>
+              {%- endif -%}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        {%- for block in tabs -%}
+          {%- liquid
+            assign c = block.settings.collection
+            assign label = block.settings.label | default: c.title | default: 'Collection'
+          -%}
+          <div
+            class="masala-best__panel"
+            role="tabpanel"
+            id="BestPanel-{{ block.id }}"
+            aria-labelledby="BestTab-{{ block.id }}"
+            {% unless forloop.first %}
+              hidden
+            {% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            {%- if forloop.first -%}
+              {%- if c != blank -%}
+                {% render 'masala-product-rail', collection: c, section_id: section.id, limit: limit, per_view: section.settings.per_view %}
+              {%- else -%}
+                <p class="masala-best__empty">{{ 'masala.sections.choose_collection' | t }}</p>
+              {%- endif -%}
+            {%- else -%}
+              {%- comment -%} Fetched when the tab is first opened (assets/masala-tabs.js) {%- endcomment -%}
+              <div class="masala-rail-loading" data-tab-src="{{ c.url }}" data-tab-section="masala-product-rail"></div>
+            {%- endif -%}
+            {%- if c != blank -%}
+              <a class="masala-btn masala-btn--secondary masala-btn--sm masala-best__all" href="{{ c.url }}">
+                {{- 'masala.sections.view_all' | t: title: label -}}
+                {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </masala-tabs>
+    {%- endif -%}
+  </div>
+</section>
+
+<script src="{{ 'masala-tabs.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-carousel.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* Bestsellers (sections/masala-bestsellers.liquid) */
+  .masala-best__tablist {
+    display: flex;
+    gap: 0.8rem;
+    margin: calc(-1 * var(--masala-space-4)) calc(-1 * var(--masala-gutter)) var(--masala-space-5);
+    padding: 0.4rem var(--masala-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .masala-best__tablist::-webkit-scrollbar { display: none; }
+  .masala-best__tab {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 4.6rem;
+    padding: 0 2rem;
+    border: 0;
+    border-radius: var(--masala-radius-pill);
+    background: transparent;
+    color: rgb(var(--color-foreground));
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.22);
+    font-size: 1.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--masala-dur) var(--masala-ease), color var(--masala-dur) var(--masala-ease), box-shadow var(--masala-dur);
+  }
+  .masala-best__tab-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.4rem;
+    height: 2.4rem;
+    padding: 0 0.6rem;
+    border-radius: var(--masala-radius-pill);
+    background: rgba(var(--color-foreground), 0.08);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .masala-best__tab[aria-selected='true'] { background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); box-shadow: none; }
+  .masala-best__tab[aria-selected='true'] .masala-best__tab-count { background: var(--masala-turmeric); color: var(--masala-ink); }
+  @media (hover: hover) {
+    .masala-best__tab[aria-selected='false']:hover { box-shadow: inset 0 0 0 1.5px rgb(var(--color-foreground)); }
+  }
+  .masala-best__panel:not([hidden]) { animation: masala-best-in 600ms var(--masala-ease); }
+  @keyframes masala-best-in { from { opacity: 0; transform: translateY(1.2rem); } }
+
+  .masala-best__all { margin-top: 1.6rem; }
+  @media screen and (min-width: 750px) {
+    .masala-best__panel { position: relative; }
+    .masala-best__all { position: absolute; right: 0; bottom: -0.6rem; margin: 0; }
+    .masala-best__panel .masala-rail__foot { padding-right: 18rem; }
+  }
+  @media screen and (max-width: 749px) {
+    .masala-best__all { width: 100%; }
+  }
+  .masala-best__empty {
+    display: grid;
+    place-items: center;
+    min-height: 24rem;
+    padding: 2rem;
+    border-radius: var(--masala-radius-md);
+    background: rgba(var(--color-foreground), 0.05);
+    color: rgba(var(--color-foreground), 0.6);
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-best__panel:not([hidden]) { animation: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Bestsellers",
+  "tag": "div",
+  "class": "masala-best-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Most loved" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Bestsellers from our <em>grinder</em>" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "select", "id": "heading_align", "label": "Heading alignment", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }] },
+    { "type": "range", "id": "products_to_show", "label": "Products per tab", "min": 4, "max": 12, "step": 1, "default": 8 },
+    { "type": "range", "id": "per_view", "label": "Cards visible (desktop)", "min": 3, "max": 5, "step": 1, "default": 4 }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Tab label", "info": "Defaults to the collection title." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Bestsellers",
+      "blocks": [
+        { "type": "tab", "settings": { "collection": "bestsellers", "label": "Bestsellers" } },
+        { "type": "tab", "settings": { "collection": "blended-masalas", "label": "Blends" } },
+        { "type": "tab", "settings": { "collection": "ground-spices", "label": "Ground" } },
+        { "type": "tab", "settings": { "collection": "whole-spices", "label": "Whole" } }
+      ]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

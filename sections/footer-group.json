@@ -9,17 +9,59 @@
  */
 {
   "type": "footer",
-  "name": "t:general.footer",
+  "name": "Footer",
   "sections": {
     "footer": {
-      "type": "footer",
+      "type": "masala-footer",
+      "blocks": {
+        "brand": {
+          "type": "brand",
+          "settings": {
+            "text": "<p>Small-batch masalas, cool-ground from whole spices and packed fresh — so every dish tastes the way it should.</p>",
+            "show_social": true
+          }
+        },
+        "menu-shop": {
+          "type": "menu",
+          "settings": { "heading": "Shop", "menu": "main-menu" }
+        },
+        "menu-help": {
+          "type": "menu",
+          "settings": { "heading": "Help", "menu": "footer" }
+        },
+        "contact": {
+          "type": "contact",
+          "settings": {
+            "heading": "Get in touch",
+            "address": "",
+            "phone": "",
+            "email": "",
+            "hours": "Mon–Sat, 10am–7pm",
+            "show_whatsapp": true
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "The <em>Sunday spice</em> letter",
+            "text": "<p>Seasonal recipes, new blends and members-first offers. No spam — unsubscribe anytime.</p>",
+            "button_label": "Subscribe",
+            "consent": "<p>By subscribing you agree to receive marketing emails.</p>"
+          }
+        }
+      },
+      "block_order": ["newsletter", "brand", "menu-shop", "menu-help", "contact"],
       "settings": {
-        "menu": "",
-        "show_payment_icons": true
+        "color_scheme": "scheme-6",
+        "show_wordmark": true,
+        "wordmark_text": "",
+        "badge_text": "",
+        "show_payment": true,
+        "copyright": "",
+        "show_policies": true,
+        "show_powered_by": false
       }
     }
   },
-  "order": [
-    "footer"
-  ]
+  "order": ["footer"]
 }

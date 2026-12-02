@@ -1,0 +1,303 @@
+{%- liquid
+  assign heading_id = 'ProcessHeading-' | append: section.id
+  assign use_blocks = false
+  assign step_blocks = section.blocks | where: 'type', 'step'
+  if section.settings.source == 'blocks' and step_blocks.size > 0
+    assign use_blocks = true
+  endif
+  assign steps = shop.metaobjects.process_step.values
+  if use_blocks
+    assign count = step_blocks.size
+  else
+    assign count = steps.size
+  endif
+  assign art_colors = '#E2A22B,#A8261F,#7A5530,#5E7A3A' | split: ','
+-%}
+<section class="masala-section masala-process color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <div class="masala-container">
+    {%- render 'masala-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text,
+      id: heading_id,
+      align: section.settings.heading_align,
+      link_label: section.settings.link_label,
+      link_url: section.settings.link_url
+    -%}
+
+    {%- if count > 0 -%}
+      <masala-progress class="masala-process__timeline" style="--count: {{ count }};">
+        <div class="masala-process__line" aria-hidden="true"><span></span></div>
+        <ol class="masala-process__steps" role="list">
+          {%- if use_blocks -%}
+            {%- for block in step_blocks -%}
+              {%- assign n = forloop.index -%}
+              <li class="masala-process__step" data-step="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                <span class="masala-process__node" aria-hidden="true">{% if n < 10 %}0{% endif %}{{ n }}</span>
+                <div class="masala-process__card">
+                  <div class="masala-process__media">
+                    {%- if block.settings.image -%}
+                      {{ block.settings.image | image_url: width: 800 | image_tag: widths: '300, 500, 800', sizes: '(min-width: 990px) 25vw, 80vw', loading: 'lazy', alt: block.settings.title }}
+                    {%- elsif settings.masala_placeholder_art -%}
+                      {%- assign art_index = n | minus: 1 | modulo: 4 -%}
+                      {%- assign art_uid = 'proc' | append: block.id -%}
+                      {%- render 'masala-placeholder-art', spice: art_colors[art_index], bg: '#EFE2CB', uid: art_uid -%}
+                    {%- endif -%}
+                  </div>
+                  <h3 class="masala-process__title">
+                    <span class="masala-visually-hidden">{{ 'masala.process.step' | t: number: n }}: </span>
+                    {{- block.settings.title | escape -}}
+                  </h3>
+                  {%- if block.settings.text != blank -%}
+                    <p class="masala-process__text">{{ block.settings.text | escape }}</p>
+                  {%- endif -%}
+                </div>
+              </li>
+            {%- endfor -%}
+          {%- else -%}
+            {%- capture step_order -%}{% render 'masala-sort-metaobjects', items: steps, field: 'step_number' %}{%- endcapture -%}
+            {%- assign step_handles = step_order | strip | split: ',' -%}
+            {%- for h in step_handles -%}
+              {%- liquid
+                assign step = shop.metaobjects.process_step[h]
+                assign n = step.step_number.value | default: forloop.index
+                assign image = step.image.value
+              -%}
+              <li class="masala-process__step" data-step="{{ forloop.index0 }}">
+                <span class="masala-process__node" aria-hidden="true">{% if n < 10 %}0{% endif %}{{ n }}</span>
+                <div class="masala-process__card">
+                  <div class="masala-process__media">
+                    {%- if image -%}
+                      {{ image | image_url: width: 800 | image_tag: widths: '300, 500, 800', sizes: '(min-width: 990px) 25vw, 80vw', loading: 'lazy', alt: step.title.value }}
+                    {%- elsif settings.masala_placeholder_art -%}
+                      {%- assign art_index = n | minus: 1 | modulo: 4 -%}
+                      {%- assign art_uid = 'proc' | append: step.system.handle -%}
+                      {%- render 'masala-placeholder-art', spice: art_colors[art_index], bg: '#EFE2CB', uid: art_uid -%}
+                    {%- endif -%}
+                  </div>
+                  <h3 class="masala-process__title">
+                    <span class="masala-visually-hidden">{{ 'masala.process.step' | t: number: n }}: </span>
+                    {{- step.title.value | escape -}}
+                  </h3>
+                  {%- if step.text.value != blank -%}
+                    <p class="masala-process__text">{{ step.text.value | escape }}</p>
+                  {%- endif -%}
+                </div>
+              </li>
+            {%- endfor -%}
+          {%- endif -%}
+        </ol>
+      </masala-progress>
+    {%- endif -%}
+
+    {%- if section.settings.video_url != blank -%}
+      {%- assign video = section.settings.video_url -%}
+      <masala-video class="masala-process__video" data-reveal>
+        <button type="button" class="masala-process__play" data-video-play aria-label="{{ 'masala.process.play' | t: title: section.settings.video_title }}">
+          {%- if section.settings.video_poster -%}
+            {{ section.settings.video_poster | image_url: width: 1800 | image_tag: widths: '600, 900, 1200, 1800', sizes: '(min-width: 1400px) 1400px, 100vw', loading: 'lazy', alt: '', class: 'masala-process__poster' }}
+          {%- endif -%}
+          <span class="masala-process__play-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          </span>
+          {%- if section.settings.video_title != blank -%}
+            <span class="masala-process__video-title">{{ section.settings.video_title | escape }}</span>
+          {%- endif -%}
+        </button>
+        <template data-video-template>
+          {{ video | external_video_url: autoplay: true, rel: 0 | external_video_tag: class: 'masala-process__iframe', loading: 'lazy' }}
+        </template>
+      </masala-video>
+    {%- endif -%}
+  </div>
+</section>
+
+<script src="{{ 'masala-process.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* Process (sections/masala-process.liquid · assets/masala-process.js) */
+  .masala-process { overflow: hidden; }
+  .masala-process::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 60rem;
+    height: 60rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--masala-turmeric-rgb), 0.16), transparent 65%);
+    pointer-events: none;
+  }
+  masala-progress { position: relative; display: block; --progress: 0; }
+  .masala-process__steps {
+    position: relative;
+    display: grid;
+    gap: 4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .masala-process__line {
+    position: absolute;
+    left: 2.4rem;
+    top: 2.4rem;
+    bottom: 2.4rem;
+    width: 2px;
+    background: rgba(var(--color-foreground), 0.15);
+  }
+  .masala-process__line span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--masala-turmeric), var(--masala-accent-on-scheme));
+    transform: scaleY(var(--progress));
+    transform-origin: top;
+  }
+  .masala-process__step { position: relative; display: grid; grid-template-columns: 4.8rem minmax(0, 1fr); gap: 2rem; }
+  .masala-process__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 50%;
+    background: rgb(var(--color-background));
+    box-shadow: inset 0 0 0 1.5px rgba(var(--color-foreground), 0.3);
+    font-family: var(--font-heading-family);
+    font-size: 1.7rem;
+    transition: background-color var(--masala-dur) var(--masala-ease), color var(--masala-dur), box-shadow var(--masala-dur), transform var(--masala-dur) var(--masala-ease);
+  }
+  .masala-process__step.is-active .masala-process__node {
+    background: var(--masala-turmeric);
+    color: var(--masala-ink);
+    box-shadow: 0 0 0 8px rgba(var(--masala-turmeric-rgb), 0.2);
+    transform: scale(1.06);
+  }
+  .masala-process__card { display: grid; gap: 1.2rem; opacity: 0.55; transition: opacity var(--masala-dur-slow) var(--masala-ease); }
+  .masala-process__step.is-active .masala-process__card { opacity: 1; }
+  .masala-process__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--masala-radius-lg);
+    background: rgba(var(--color-foreground), 0.08);
+  }
+  .masala-process__media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--masala-ease); }
+  .masala-process__step.is-active .masala-process__media > * { transform: scale(1.04); }
+  .masala-process__title { margin: 0.4rem 0 0; font-size: var(--masala-text-h4); line-height: 1.2; letter-spacing: -0.01em; }
+  .masala-process__text { margin: 0; color: rgba(var(--color-foreground), 0.75); line-height: 1.6; }
+
+  @media screen and (min-width: 990px) {
+    .masala-process__steps { grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 3.2rem; }
+    .masala-process__step { grid-template-columns: 1fr; gap: 2.4rem; }
+    .masala-process__line { left: 2.4rem; right: 2.4rem; top: 2.3rem; bottom: auto; width: auto; height: 2px; }
+    .masala-process__line span { background: linear-gradient(90deg, var(--masala-turmeric), var(--masala-accent-on-scheme)); transform: scaleX(var(--progress)); transform-origin: left; }
+  }
+
+  /* Video facade */
+  .masala-process__video {
+    position: relative;
+    display: block;
+    margin-top: var(--masala-space-8);
+    overflow: hidden;
+    aspect-ratio: 16 / 7;
+    border-radius: var(--masala-radius-lg);
+    background: rgba(var(--color-foreground), 0.1);
+  }
+  @media screen and (max-width: 749px) {
+    .masala-process__video { aspect-ratio: 16 / 10; }
+  }
+  .masala-process__play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .masala-process__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--masala-ease); }
+  .masala-process__play::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(var(--masala-ink-rgb), 0.55), transparent 55%); }
+  .masala-process__play-icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 8.8rem;
+    height: 8.8rem;
+    border-radius: 50%;
+    background: var(--masala-turmeric);
+    color: var(--masala-ink);
+    box-shadow: 0 0 0 0 rgba(var(--masala-turmeric-rgb), 0.5);
+    animation: masala-pulse-ring 2.4s var(--masala-ease) infinite;
+  }
+  .masala-process__play-icon svg { width: 3.2rem; height: 3.2rem; margin-left: 0.4rem; }
+  @keyframes masala-pulse-ring { 70% { box-shadow: 0 0 0 2.4rem rgba(var(--masala-turmeric-rgb), 0); } 100% { box-shadow: 0 0 0 0 rgba(var(--masala-turmeric-rgb), 0); } }
+  .masala-process__video-title {
+    position: absolute;
+    left: 3.2rem;
+    bottom: 2.8rem;
+    z-index: 1;
+    font-family: var(--font-heading-family);
+    font-size: var(--masala-text-h3);
+    color: var(--masala-ivory);
+  }
+  @media (hover: hover) {
+    .masala-process__play:hover .masala-process__poster { transform: scale(1.04); }
+  }
+  .masala-process__iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-process__node,
+    .masala-process__card,
+    .masala-process__media > * { transition: none; }
+    .masala-process__play-icon { animation: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Process",
+  "tag": "div",
+  "class": "masala-process-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-5" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "From farm to jar" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Four steps to <em>real</em> flavour" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>No shortcuts between the field and your kitchen.</p>" },
+    { "type": "select", "id": "heading_align", "label": "Heading alignment", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }] },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Steps from",
+      "default": "metaobjects",
+      "options": [
+        { "value": "metaobjects", "label": "Process step metaobjects" },
+        { "value": "blocks", "label": "Blocks in this section" }
+      ]
+    },
+    { "type": "header", "content": "Video (optional)" },
+    { "type": "video_url", "id": "video_url", "label": "YouTube or Vimeo URL", "accept": ["youtube", "vimeo"], "info": "Loads only when the visitor presses play." },
+    { "type": "image_picker", "id": "video_poster", "label": "Poster image" },
+    { "type": "text", "id": "video_title", "label": "Video title", "default": "See how we grind" }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Sourced at origin" },
+        { "type": "textarea", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Process" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

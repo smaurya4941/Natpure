@@ -36,6 +36,8 @@
       <script src="{{ 'masala-motion.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
+    {%- comment -%} Global UI: drawers, disclosures, section rendering, Ajax cart {%- endcomment -%}
+    <script src="{{ 'masala-ui.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'masala-cart.js' | asset_url }}" defer="defer"></script>
 
     {% render 'meta-tags' %}
@@ -53,5 +55,13 @@
     </main>
 
     {% sections 'footer-group' %}
+
+    {%- if settings.cart_type == 'drawer' and template.name != 'cart' -%}
+      {% section 'masala-cart-drawer' %}
+    {%- endif -%}
+
+    {%- if settings.whatsapp_float -%}
+      {% render 'masala-whatsapp', variant: 'float' %}
+    {%- endif -%}
   </body>
 </html>

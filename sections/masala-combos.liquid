@@ -1,0 +1,304 @@
+{%- liquid
+  assign heading_id = 'CombosHeading-' | append: section.id
+  assign deal = section.blocks | where: 'type', 'deal' | first
+  assign combos = section.blocks | where: 'type', 'combo'
+-%}
+<section class="masala-section masala-combos color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <div class="masala-container">
+    {%- render 'masala-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text,
+      id: heading_id,
+      link_label: section.settings.link_label,
+      link_url: section.settings.link_url
+    -%}
+
+    <div class="masala-combos__grid{% if deal %} has-deal{% endif %}">
+      {%- if deal -%}
+        {%- liquid
+          assign p = deal.settings.product
+          assign v = p.selected_or_first_available_variant
+          assign deal_title_id = 'DealTitle-' | append: deal.id
+        -%}
+        <article class="masala-deal color-{{ deal.settings.color_scheme }}" aria-labelledby="{{ deal_title_id }}" data-reveal {{ deal.shopify_attributes }}>
+          <div class="masala-deal__media">
+            {%- if p.featured_image -%}
+              {{ p.featured_image | image_url: width: 1200 | image_tag: widths: '500, 800, 1200', sizes: '(min-width: 990px) 40vw, 90vw', loading: 'lazy', alt: p.featured_image.alt | default: p.title }}
+            {%- elsif settings.masala_placeholder_art and p != blank -%}
+              {%- assign art_uid = 'deal' | append: deal.id -%}
+              {%- render 'masala-placeholder-art', product: p, bg: '#2b2320', uid: art_uid -%}
+            {%- endif -%}
+            {%- if v.compare_at_price > v.price -%}
+              {%- assign save = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price -%}
+              <span class="masala-deal__burst">
+                <span>{{ save }}%</span>
+                <span>{{ 'masala.combos.off' | t }}</span>
+              </span>
+            {%- endif -%}
+          </div>
+          <div class="masala-deal__body">
+            <p class="masala-eyebrow">{{ deal.settings.label | escape }}</p>
+            <h3 class="masala-deal__title" id="{{ deal_title_id }}">
+              <a href="{{ p.url }}">{{ p.title | default: 'Choose a product' | escape }}</a>
+            </h3>
+            {%- if deal.settings.text != blank -%}
+              <p class="masala-deal__text">{{ deal.settings.text | escape }}</p>
+            {%- endif -%}
+
+            {%- if deal.settings.ends != blank -%}
+              <masala-countdown class="masala-deal__countdown" data-end="{{ deal.settings.ends | escape }}">
+                <p class="masala-deal__ends">{{ 'masala.countdown.ends' | t: date: deal.settings.ends_label }}</p>
+                <div class="masala-countdown__timer" data-countdown-timer aria-hidden="true">
+                  {%- for unit in (1..4) -%}
+                    {%- liquid
+                      case unit
+                        when 1
+                          assign key = 'days'
+                        when 2
+                          assign key = 'hours'
+                        when 3
+                          assign key = 'minutes'
+                        else
+                          assign key = 'seconds'
+                      endcase
+                      assign label_key = 'masala.countdown.' | append: key
+                    -%}
+                    <span class="masala-countdown__unit">
+                      <span class="masala-countdown__value" data-unit="{{ key }}">00</span>
+                      <span class="masala-countdown__label">{{ label_key | t }}</span>
+                    </span>
+                  {%- endfor -%}
+                </div>
+                <p class="masala-countdown__expired" data-countdown-expired hidden>{{ 'masala.countdown.expired' | t }}</p>
+                <span class="masala-visually-hidden" aria-live="polite" data-countdown-live></span>
+              </masala-countdown>
+            {%- endif -%}
+
+            {%- if p != blank -%}
+              <div class="masala-deal__buy">
+                <p class="masala-price masala-deal__price">
+                  <span>{{ v.price | money }}</span>
+                  {%- if v.compare_at_price > v.price -%}
+                    <s class="masala-price__compare">{{ v.compare_at_price | money }}</s>
+                  {%- endif -%}
+                  <span class="masala-price__note">{{ 'masala.product.mrp_note' | t }}</span>
+                </p>
+                {%- assign form_id = 'DealForm-' | append: deal.id -%}
+                {%- render 'masala-quick-add', product: p, form_id: form_id, class: 'masala-btn masala-btn--lg masala-btn--accent', source: 'combos', labelled_by: deal_title_id -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endif -%}
+
+      {%- if combos.size > 0 -%}
+        <ul class="masala-combos__list" role="list" data-reveal-stagger>
+          {%- for block in combos -%}
+            {%- liquid
+              assign p = block.settings.product
+              assign v = p.selected_or_first_available_variant
+              assign title_id = 'ComboTitle-' | append: block.id
+              # What's inside: block override, else the product's spice.ingredients list
+              assign inside = block.settings.inside | split: ','
+              if block.settings.inside == blank and p.metafields.spice.ingredients != blank
+                assign ingredients_html = p.metafields.spice.ingredients | metafield_tag
+                assign inside = ingredients_html | replace: '</li>', '|' | strip_html | split: '|'
+              endif
+            -%}
+            <li data-reveal {{ block.shopify_attributes }}>
+              <article class="masala-combo" aria-labelledby="{{ title_id }}">
+                <a class="masala-combo__media" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if p.featured_image -%}
+                    {{ p.featured_image | image_url: width: 700 | image_tag: widths: '300, 450, 700', sizes: '(min-width: 990px) 16vw, 36vw', loading: 'lazy', alt: '' }}
+                  {%- elsif settings.masala_placeholder_art and p != blank -%}
+                    {%- assign art_uid = 'combo' | append: block.id -%}
+                    {%- render 'masala-placeholder-art', product: p, uid: art_uid, variant: 'trio' -%}
+                  {%- endif -%}
+                  {%- if v.compare_at_price > v.price -%}
+                    {%- assign save = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price -%}
+                    <span class="masala-badge masala-badge--sale masala-combo__badge">{{ 'masala.product.save_percent' | t: percent: save }}</span>
+                  {%- endif -%}
+                </a>
+                <div class="masala-combo__body">
+                  <h3 class="masala-combo__title" id="{{ title_id }}"><a href="{{ p.url }}">{{ p.title | default: 'Choose a product' | escape }}</a></h3>
+                  {%- if inside.size > 0 -%}
+                    <p class="masala-combo__label">{{ 'masala.combos.inside' | t }}</p>
+                    <ul class="masala-combo__inside" role="list">
+                      {%- for item in inside -%}
+                        {%- assign item = item | strip -%}
+                        {%- if item != blank -%}
+                          <li>{% render 'masala-icon', name: 'check' %}{{ item | escape }}</li>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                  <div class="masala-combo__foot">
+                    <p class="masala-price">
+                      <span>{{ v.price | money }}</span>
+                      {%- if v.compare_at_price > v.price -%}
+                        <s class="masala-price__compare">{{ v.compare_at_price | money }}</s>
+                      {%- endif -%}
+                    </p>
+                    {%- if p != blank -%}
+                      {%- assign form_id = 'ComboForm-' | append: block.id -%}
+                      {%- render 'masala-quick-add', product: p, form_id: form_id, label: section.settings.add_label, class: 'masala-btn masala-btn--sm', source: 'combos', labelled_by: title_id -%}
+                    {%- endif -%}
+                  </div>
+                </div>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<script src="{{ 'masala-countdown.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* Combos & deal of the day (sections/masala-combos.liquid) */
+  .masala-combos__grid { display: grid; gap: var(--masala-space-5); }
+  @media screen and (min-width: 990px) {
+    .masala-combos__grid.has-deal { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; }
+  }
+
+  /* Deal */
+  .masala-deal {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--masala-radius-lg);
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+  }
+  .masala-deal__media { position: relative; aspect-ratio: 16 / 11; overflow: hidden; }
+  .masala-deal__media > img,
+  .masala-deal__media > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .masala-deal__burst {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: 9.6rem;
+    height: 9.6rem;
+    background: var(--masala-turmeric);
+    color: var(--masala-ink);
+    clip-path: polygon(50% 0, 61% 12%, 77% 6%, 80% 22%, 95% 25%, 89% 40%, 100% 50%, 89% 60%, 95% 75%, 80% 78%, 77% 94%, 61% 88%, 50% 100%, 39% 88%, 23% 94%, 20% 78%, 5% 75%, 11% 60%, 0 50%, 11% 40%, 5% 25%, 20% 22%, 23% 6%, 39% 12%);
+    transform: rotate(-8deg);
+  }
+  .masala-deal__burst span:first-child { font-family: var(--font-heading-family); font-size: 2.8rem; line-height: 1; }
+  .masala-deal__burst span:last-child { font-size: 1rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+  .masala-deal__body { display: grid; align-content: start; gap: 1.6rem; padding: clamp(2.4rem, 3vw, 3.6rem); }
+  .masala-deal__title { margin: 0; font-size: var(--masala-text-h3); line-height: 1.1; letter-spacing: -0.02em; }
+  .masala-deal__title a { color: inherit; text-decoration: none; }
+  .masala-deal__text { margin: 0; color: rgba(var(--color-foreground), 0.75); }
+  .masala-deal__ends { margin: 0 0 1rem; font-size: 1.3rem; color: rgba(var(--color-foreground), 0.7); }
+  .masala-deal__buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.6rem; margin-top: 0.8rem; padding-top: 2rem; border-top: 1px solid rgba(var(--color-foreground), 0.15); }
+  .masala-deal__price { font-size: 2.4rem; }
+
+  /* Combo cards */
+  .masala-combos__list { display: grid; gap: var(--masala-space-4); margin: 0; padding: 0; list-style: none; }
+  @media screen and (min-width: 750px) {
+    .masala-combos__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media screen and (min-width: 990px) {
+    .has-deal .masala-combos__list { grid-template-columns: 1fr; }
+  }
+  .masala-combo {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--masala-radius-lg);
+    background: rgb(var(--color-background));
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.08);
+    transition: box-shadow var(--masala-dur) var(--masala-ease), transform var(--masala-dur) var(--masala-ease);
+  }
+  @media (hover: hover) {
+    .masala-combo:hover { transform: translateY(-0.4rem); box-shadow: var(--masala-shadow-lift); }
+  }
+  .masala-combo__media { position: relative; display: block; min-height: 22rem; overflow: hidden; background: rgba(var(--color-foreground), 0.05); }
+  .masala-combo__media > img,
+  .masala-combo__media > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--masala-ease); }
+  @media (hover: hover) {
+    .masala-combo:hover .masala-combo__media > img,
+    .masala-combo:hover .masala-combo__media > svg { transform: scale(1.06); }
+  }
+  .masala-combo__badge { position: absolute; top: 1.2rem; left: 1.2rem; }
+  .masala-combo__body { display: grid; align-content: start; gap: 1rem; padding: 2.4rem; }
+  .masala-combo__title { margin: 0; font-size: var(--masala-text-h4); line-height: 1.2; }
+  .masala-combo__title a { color: inherit; text-decoration: none; }
+  .masala-combo__label { margin: 0.4rem 0 0; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(var(--color-foreground), 0.55); }
+  .masala-combo__inside { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  .masala-combo__inside li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--masala-radius-pill);
+    background: rgba(var(--masala-green-rgb), 0.09);
+    color: var(--masala-green);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .masala-combo__inside svg { width: 1.3rem; height: 1.3rem; }
+  .masala-combo__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; margin-top: auto; padding-top: 1.2rem; }
+  @media screen and (max-width: 749px) {
+    .masala-combo { grid-template-columns: 1fr; }
+    .masala-combo__media { min-height: 0; aspect-ratio: 16 / 10; }
+    .masala-combo__body { padding: 2rem; }
+  }
+  .masala-quick-add .masala-card__error { margin-top: 0.6rem; }
+  .masala-quick-add .masala-btn__label { display: inline-flex; align-items: center; gap: 0.8rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-combo,
+    .masala-combo__media > * { transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Combos & deals",
+  "tag": "div",
+  "class": "masala-combos-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Better together" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Combos that <em>save</em> more" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "All combos" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    { "type": "text", "id": "add_label", "label": "Add button label", "default": "Add to cart" }
+  ],
+  "blocks": [
+    {
+      "type": "deal",
+      "name": "Deal",
+      "limit": 1,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-6" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Deal of the week" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Our most-gifted set at its best price." },
+        { "type": "text", "id": "ends", "label": "Ends at", "placeholder": "2026-12-31T23:59:00+05:30", "info": "ISO date and time with time zone. Leave empty to hide the timer. Only use real deadlines." },
+        { "type": "text", "id": "ends_label", "label": "End date shown to customers", "placeholder": "31 December" }
+      ]
+    },
+    {
+      "type": "combo",
+      "name": "Combo",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "inside", "label": "What's inside (override)", "info": "Comma-separated. Leave empty to use the product's Ingredients metafield." }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [{ "name": "Combos & deals", "blocks": [{ "type": "deal" }, { "type": "combo" }, { "type": "combo" }] }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

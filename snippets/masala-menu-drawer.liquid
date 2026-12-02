@@ -1,0 +1,353 @@
+{% doc %}
+  Mobile navigation drawer (left). Rendered by sections/masala-header.liquid.
+  Top-level links with children (or a Mega menu block) become animated accordions;
+  mega-menu collections appear as a swipeable tile row. Footer: account, WhatsApp
+  help card, social links.
+
+  @param {object} section - The header section (settings + mega menu blocks)
+  @param {object} menu - The linklist
+{% enddoc %}
+<masala-drawer id="MenuDrawer" data-side="left" class="masala-menu-drawer">
+  <div class="masala-drawer__overlay" data-masala-close></div>
+  <div
+    class="masala-drawer__panel color-{{ section.settings.menu_scheme }}"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'masala.header.menu' | t }}"
+    tabindex="-1"
+  >
+    <div class="masala-drawer__header">
+      <a href="{{ routes.root_url }}" class="masala-menu-drawer__brand">
+        {%- if settings.logo -%}
+          {{
+            settings.logo
+            | image_url: width: 280
+            | image_tag: widths: '140, 210, 280', sizes: '140px', alt: shop.name, loading: 'lazy'
+          }}
+        {%- else -%}
+          {{ shop.name | escape }}
+        {%- endif -%}
+      </a>
+      <button type="button" class="masala-icon-btn masala-icon-btn--outline masala-close" data-masala-close data-autofocus>
+        {%- render 'masala-icon', name: 'close' -%}
+        <span class="masala-visually-hidden">{{ 'masala.header.close_menu' | t }}</span>
+      </button>
+    </div>
+
+    <div class="masala-drawer__body masala-menu-drawer__body">
+      {%- if menu.links.size > 0 -%}
+        <nav aria-label="{{ 'masala.header.main_nav' | t }}">
+          <ul class="masala-mnav" role="list">
+            {%- for link in menu.links -%}
+              {%- liquid
+                assign mega = nil
+                assign title_key = link.title | strip | downcase
+                for block in section.blocks
+                  assign block_key = block.settings.menu_item | strip | downcase
+                  if block_key == title_key
+                    assign mega = block
+                    break
+                  endif
+                endfor
+                assign mega_collections = mega.settings.collections
+              -%}
+              <li class="masala-mnav__item" style="--i: {{ forloop.index0 }};">
+                {%- if link.links.size > 0 or mega_collections.size > 0 -%}
+                  <masala-disclosure data-group="mnav">
+                    <details>
+                      <summary class="masala-mnav__link{% if link.child_active or link.active %} is-active{% endif %}">
+                        <span>{{ link.title | escape }}</span>
+                        <span class="masala-mnav__toggle" aria-hidden="true">{% render 'masala-icon', name: 'plus' %}</span>
+                      </summary>
+                      <div class="masala-mnav__panel">
+                        {%- if mega_collections.size > 0 -%}
+                          <ul class="masala-mnav__tiles" role="list">
+                            {%- for collection in mega_collections -%}
+                              <li>
+                                {%- render 'masala-collection-tile',
+                                  collection: collection,
+                                  show_count: mega.settings.show_counts,
+                                  context: 'drawer',
+                                  sizes: '96px'
+                                -%}
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+
+                        {%- if link.links.size > 0 -%}
+                          <ul class="masala-mnav__sub" role="list">
+                            {%- for child in link.links -%}
+                              <li>
+                                {%- if child.links.size > 0 -%}
+                                  <masala-disclosure>
+                                    <details>
+                                      <summary class="masala-mnav__sublink">
+                                        <span>{{ child.title | escape }}</span>
+                                        {%- render 'masala-icon', name: 'chevron-down', class: 'masala-mnav__chev' -%}
+                                      </summary>
+                                      <ul class="masala-mnav__sub masala-mnav__sub--nested" role="list">
+                                        {%- for grandchild in child.links -%}
+                                          <li>
+                                            <a
+                                              class="masala-mnav__sublink"
+                                              href="{{ grandchild.url }}"
+                                              {% if grandchild.current %}
+                                                aria-current="page"
+                                              {% endif %}
+                                            >
+                                              {{- grandchild.title | escape -}}
+                                            </a>
+                                          </li>
+                                        {%- endfor -%}
+                                        <li>
+                                          <a class="masala-mnav__sublink masala-mnav__sublink--all" href="{{ child.url }}">
+                                            {{- 'masala.header.shop_all' | t: title: child.title -}}
+                                          </a>
+                                        </li>
+                                      </ul>
+                                    </details>
+                                  </masala-disclosure>
+                                {%- else -%}
+                                  <a
+                                    class="masala-mnav__sublink"
+                                    href="{{ child.url }}"
+                                    {% if child.current %}
+                                      aria-current="page"
+                                    {% endif %}
+                                  >
+                                    {{- child.title | escape -}}
+                                  </a>
+                                {%- endif -%}
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+
+                        <a class="masala-mnav__all" href="{{ link.url }}">
+                          {{- 'masala.header.shop_all' | t: title: link.title -}}
+                          {%- render 'masala-icon', name: 'arrow-right' -%}
+                        </a>
+                      </div>
+                    </details>
+                  </masala-disclosure>
+                {%- else -%}
+                  <a
+                    class="masala-mnav__link"
+                    href="{{ link.url }}"
+                    {% if link.current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    <span>{{ link.title | escape }}</span>
+                    {%- render 'masala-icon', name: 'arrow-right', class: 'masala-mnav__arrow' -%}
+                  </a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+
+      {%- if section.settings.drawer_heading != blank or section.settings.drawer_image != blank -%}
+        {%- render 'masala-promo-tile',
+          image: section.settings.drawer_image,
+          eyebrow: section.settings.drawer_eyebrow,
+          heading: section.settings.drawer_heading,
+          link: section.settings.drawer_link,
+          label: '',
+          index: 1,
+          sizes: '(min-width: 480px) 420px, 90vw',
+          class: 'masala-menu-drawer__promo'
+        -%}
+      {%- endif -%}
+    </div>
+
+    <div class="masala-drawer__footer masala-menu-drawer__footer">
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="masala-menu-drawer__account" href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">
+          {%- render 'masala-icon', name: 'account' -%}
+          <span>
+            {%- if customer %}{{ 'masala.header.my_account' | t }}{% else %}{{ 'masala.header.login' | t }}{% endif -%}
+          </span>
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.drawer_whatsapp -%}
+        {%- capture wa_url -%}{%- render 'masala-whatsapp', variant: 'url' -%}{%- endcapture -%}
+        {%- if wa_url != blank -%}
+          <a class="masala-menu-drawer__help" href="{{ wa_url }}" target="_blank" rel="noopener">
+            <span class="masala-menu-drawer__help-icon">{% render 'masala-icon', name: 'whatsapp' %}</span>
+            <span>
+              <strong>{{ 'masala.header.help_title' | t }}</strong>
+              <span>{{ 'masala.header.help_text' | t }}</span>
+            </span>
+            <span class="masala-visually-hidden">{{ 'masala.general.new_window' | t }}</span>
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if section.settings.drawer_social -%}
+        {%- render 'masala-social-links', outline: true -%}
+      {%- endif -%}
+    </div>
+  </div>
+</masala-drawer>
+
+{% stylesheet %}
+  /* Mobile menu drawer (snippets/masala-menu-drawer.liquid) */
+  .masala-menu-drawer .masala-drawer__panel { width: min(44rem, 92vw); }
+  .masala-menu-drawer__brand {
+    color: inherit;
+    font-family: var(--font-heading-family);
+    font-size: 2.2rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .masala-menu-drawer__brand img { width: 12rem; height: auto; }
+  .masala-menu-drawer__body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 3.2rem; padding-top: 1rem; }
+
+  .masala-mnav { margin: 0; padding: 0; list-style: none; }
+  .masala-mnav__item {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+    opacity: 0;
+    transform: translateX(-1.6rem);
+    transition: opacity var(--masala-dur) var(--masala-ease), transform var(--masala-dur) var(--masala-ease);
+  }
+  masala-drawer.is-open .masala-mnav__item {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(120ms + var(--i, 0) * 45ms);
+  }
+  .masala-mnav__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    min-height: 6.4rem;
+    padding: 0.8rem 0;
+    color: inherit;
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: 2.6rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+  }
+  .masala-mnav__link::-webkit-details-marker { display: none; }
+  .masala-mnav__link.is-active,
+  .masala-mnav__link[aria-current='page'] { color: rgb(var(--color-button)); }
+  .masala-mnav__arrow { width: 1.8rem; height: 1.8rem; opacity: 0.5; }
+  .masala-mnav__toggle {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    flex: none;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.2);
+    transition: transform var(--masala-dur) var(--masala-ease), background-color var(--masala-dur-fast);
+  }
+  .masala-mnav__toggle svg { width: 1.6rem; height: 1.6rem; }
+  details[open] > .masala-mnav__link .masala-mnav__toggle {
+    transform: rotate(135deg);
+    background: rgb(var(--color-foreground));
+    color: rgb(var(--color-background));
+  }
+  .masala-mnav__panel { overflow: hidden; padding-bottom: 2rem; }
+
+  .masala-mnav__tiles {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 9.6rem;
+    gap: 1.2rem;
+    margin: 0 calc(-1 * var(--drawer-pad)) 1.6rem;
+    padding: 0.4rem var(--drawer-pad) 0.8rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--drawer-pad);
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .masala-mnav__tiles::-webkit-scrollbar { display: none; }
+  .masala-mnav__tiles > li { scroll-snap-align: start; }
+  .masala-mnav__tiles .masala-ctile__title { font-size: 1.3rem; }
+  .masala-mnav__tiles .masala-ctile__count { font-size: 1.1rem; }
+
+  .masala-mnav__sub { display: grid; margin: 0; padding: 0; list-style: none; }
+  .masala-mnav__sub--nested { overflow: hidden; padding: 0 0 0.8rem 1.6rem; border-left: 1px solid rgba(var(--color-foreground), 0.12); margin-left: 0.2rem; }
+  .masala-mnav__sublink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.4rem;
+    color: rgba(var(--color-foreground), 0.8);
+    font-size: 1.6rem;
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+  }
+  .masala-mnav__sublink::-webkit-details-marker { display: none; }
+  .masala-mnav__sublink[aria-current='page'] { color: rgb(var(--color-foreground)); font-weight: 600; }
+  .masala-mnav__sublink--all { font-weight: 600; color: rgb(var(--color-foreground)); }
+  .masala-mnav__chev { width: 1.6rem; height: 1.6rem; transition: transform var(--masala-dur) var(--masala-ease); }
+  details[open] > .masala-mnav__sublink .masala-mnav__chev { transform: rotate(180deg); }
+  .masala-mnav__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    color: rgb(var(--color-button));
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .masala-mnav__all svg { width: 1.6rem; height: 1.6rem; }
+
+  .masala-menu-drawer__promo { min-height: 18rem; }
+  .masala-menu-drawer__promo .masala-promo__heading { font-size: 2.2rem; }
+
+  .masala-menu-drawer__footer { display: grid; gap: 1.6rem; }
+  .masala-menu-drawer__account {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .masala-menu-drawer__account svg { width: 2rem; height: 2rem; }
+  .masala-menu-drawer__help {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.2rem 1.4rem;
+    border-radius: var(--masala-radius-md);
+    background: rgba(var(--color-foreground), 0.05);
+    color: inherit;
+    font-size: 1.4rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .masala-menu-drawer__help > span:nth-child(2) { display: grid; }
+  .masala-menu-drawer__help-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    flex: none;
+    border-radius: 50%;
+    background: #1f7a4d;
+    color: #fff;
+  }
+  .masala-menu-drawer__help-icon svg { width: 2.2rem; height: 2.2rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masala-mnav__item { opacity: 1; transform: none; transition: none; }
+  }
+{% endstylesheet %}

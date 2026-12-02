@@ -1,0 +1,53 @@
+{% doc %}
+  Compact product row for the search overlay: thumbnail (or illustrated placeholder),
+  type, title (optionally with highlighted terms), price + MRP.
+
+  @param {object} product - The product
+  @param {string} [terms] - Search terms to highlight
+  @param {string} [option_id] - id for role="option" (predictive results)
+  @param {string} [uid] - Placeholder-art id suffix, unique per context (default 'st')
+{% enddoc %}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign art_uid = uid | default: 'st'
+  assign title = product.title | escape
+  if terms != blank
+    assign title = product.title | escape | highlight: terms
+  endif
+-%}
+<a
+  class="masala-sproduct"
+  href="{{ product.url }}"
+  {% if option_id != blank %}
+    id="{{ option_id }}" role="option" aria-selected="false"
+  {% endif %}
+>
+  <span class="masala-sproduct__media">
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 160
+        | image_tag: widths: '80, 160', sizes: '64px', loading: 'lazy', alt: ''
+      }}
+    {%- elsif settings.masala_placeholder_art -%}
+      {%- render 'masala-placeholder-art', product: product, uid: art_uid -%}
+    {%- endif -%}
+  </span>
+  <span class="masala-sproduct__text">
+    {%- if product.type != blank -%}
+      <span class="masala-sproduct__type">{{ product.type | escape }}</span>
+    {%- endif -%}
+    <span class="masala-sproduct__title">{{ title }}</span>
+    <span class="masala-sproduct__meta">
+      {%- if product.price_varies -%}
+        {%- assign from_price = product.price_min | money -%}
+        <span>{{ 'masala.product.from' | t: price: from_price }}</span>
+      {%- else -%}
+        <span>{{ variant.price | money }}</span>
+      {%- endif -%}
+      {%- if variant.compare_at_price > variant.price -%}
+        <s class="masala-sproduct__compare">{{ variant.compare_at_price | money }}</s>
+      {%- endif -%}
+    </span>
+  </span>
+</a>

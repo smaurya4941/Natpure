@@ -1,0 +1,305 @@
+{%- liquid
+  assign heading_id = 'DishHeading-' | append: section.id
+  assign dishes = section.settings.dishes
+  if dishes == blank
+    assign dishes = shop.metaobjects.dish.values
+  endif
+  assign ink = settings.masala_color_ink
+  assign ivory = settings.masala_color_ivory
+-%}
+<section class="masala-section masala-dish color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <div class="masala-container">
+    {%- render 'masala-section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text,
+      id: heading_id,
+      align: section.settings.heading_align
+    -%}
+
+    {%- if dishes.size > 0 -%}
+      <masala-dish-switcher class="masala-dish__switcher" data-section="masala-product-rail">
+        <div class="masala-dish__chips" role="tablist" aria-labelledby="{{ heading_id }}" data-reveal="fade">
+          {%- for dish in dishes limit: section.settings.max_dishes -%}
+            {%- liquid
+              assign c = dish.collection.value
+              assign accent = dish.accent.value | default: settings.masala_color_chilli
+              assign name = dish.name.value | default: dish.system.handle
+            -%}
+            <button
+              type="button"
+              role="tab"
+              class="masala-dish__chip"
+              id="DishTab-{{ section.id }}-{{ forloop.index }}"
+              aria-controls="DishPanel-{{ section.id }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              data-index="{{ forloop.index0 }}"
+              data-url="{{ c.url }}"
+              style="--dish-accent: {{ accent }};"
+              {% unless forloop.first %}
+                tabindex="-1"
+              {% endunless %}
+            >
+              <span class="masala-dish__chip-dot" aria-hidden="true"></span>
+              {{- name | escape -}}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        <div
+          class="masala-dish__stage"
+          id="DishPanel-{{ section.id }}"
+          role="tabpanel"
+          aria-labelledby="DishTab-{{ section.id }}-1"
+          tabindex="-1"
+        >
+          <div class="masala-dish__features">
+            {%- for dish in dishes limit: section.settings.max_dishes -%}
+              {%- liquid
+                assign c = dish.collection.value
+                assign accent = dish.accent.value | default: settings.masala_color_chilli
+                assign accent_soft = accent | color_lighten: 40
+                assign accent_brightness = accent | color_brightness
+                if accent_brightness > 140
+                  assign accent_ink = ink
+                else
+                  assign accent_ink = ivory
+                endif
+                assign name = dish.name.value | default: dish.system.handle
+                assign recipe = dish.recipe.value
+                assign image = dish.image.value
+                assign art_product = c.products.first
+              -%}
+              <article
+                class="masala-dish__feature"
+                data-index="{{ forloop.index0 }}"
+                style="--dish-accent: {{ accent }}; --dish-soft: {{ accent_soft }}; --dish-ink: {{ accent_ink }};"
+                {% unless forloop.first %}
+                  hidden
+                {% endunless %}
+              >
+                <div class="masala-dish__media">
+                  {%- if image -%}
+                    {{ image | image_url: width: 1200 | image_tag: widths: '400, 600, 800, 1200', sizes: '(min-width: 990px) 34vw, 100vw', loading: 'lazy', alt: name, class: 'masala-dish__img' }}
+                  {%- elsif settings.masala_placeholder_art and art_product -%}
+                    {%- assign art_uid = 'dish' | append: forloop.index -%}
+                    {%- render 'masala-placeholder-art', product: art_product, bg: accent_soft, uid: art_uid, variant: 'trio', class: 'masala-dish__img' -%}
+                  {%- endif -%}
+                  <span class="masala-dish__name-tag">{{ name | escape }}</span>
+                </div>
+                <div class="masala-dish__body">
+                  <h3 class="masala-dish__title">
+                    {{- 'masala.dish.for' | t: dish: name -}}
+                  </h3>
+                  {%- if dish.description.value != blank -%}
+                    <p class="masala-dish__text">{{ dish.description.value | escape }}</p>
+                  {%- endif -%}
+                  {%- if recipe -%}
+                    <div class="masala-dish__recipe">
+                      {%- render 'masala-icon', name: 'chef', class: 'masala-dish__recipe-icon' -%}
+                      <div>
+                        <p class="masala-dish__recipe-label">{{ 'masala.dish.recipe' | t }}</p>
+                        <p class="masala-dish__recipe-title">{{ recipe.title.value | escape }}</p>
+                        <p class="masala-dish__recipe-meta">
+                          {%- if recipe.cook_time.value != blank -%}
+                            <span>{% render 'masala-icon', name: 'clock' %}{{ 'masala.recipe.minutes' | t: count: recipe.cook_time.value }}</span>
+                          {%- endif -%}
+                          {%- if recipe.serves.value != blank -%}
+                            <span>{% render 'masala-icon', name: 'users' %}{{ 'masala.recipe.serves' | t: count: recipe.serves.value }}</span>
+                          {%- endif -%}
+                          {%- if recipe.difficulty.value != blank -%}
+                            <span>{{ recipe.difficulty.value | escape }}</span>
+                          {%- endif -%}
+                        </p>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                  {%- if c != blank -%}
+                    <a class="masala-btn masala-dish__cta" href="{{ c.url }}">
+                      {{- 'masala.dish.shop_count' | t: count: c.products_count -}}
+                      {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+                    </a>
+                  {%- endif -%}
+                </div>
+              </article>
+            {%- endfor -%}
+          </div>
+
+          <div class="masala-dish__rail-wrap" data-rail-wrap>
+            {%- assign first_dish = dishes | first -%}
+            {%- assign first_collection = first_dish.collection.value -%}
+            {%- if first_collection -%}
+              {% render 'masala-product-rail', collection: first_collection, section_id: section.id, limit: 8, per_view: 3, class: 'masala-dish__rail' %}
+            {%- endif -%}
+          </div>
+        </div>
+      </masala-dish-switcher>
+    {%- else -%}
+      <p class="masala-muted">{{ 'masala.dish.empty' | t }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+<script src="{{ 'masala-carousel.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-dish.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* Shop by dish (sections/masala-shop-by-dish.liquid · assets/masala-dish.js) */
+  .masala-dish__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: var(--masala-space-6);
+  }
+  @media screen and (max-width: 749px) {
+    .masala-dish__chips {
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--masala-gutter));
+      padding: 0.4rem var(--masala-gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .masala-dish__chips::-webkit-scrollbar { display: none; }
+  }
+  .masala-dish__chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.8rem;
+    padding: 0 2.2rem 0 1.6rem;
+    border: 0;
+    border-radius: var(--masala-radius-pill);
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.2);
+    font-family: var(--font-heading-family);
+    font-size: 1.8rem;
+    cursor: pointer;
+    transition: background-color var(--masala-dur) var(--masala-ease), color var(--masala-dur) var(--masala-ease), box-shadow var(--masala-dur), transform var(--masala-dur-fast);
+  }
+  .masala-dish__chip-dot {
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: var(--dish-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--dish-accent) 22%, transparent);
+    transition: box-shadow var(--masala-dur);
+  }
+  @media (hover: hover) {
+    .masala-dish__chip:hover { box-shadow: inset 0 0 0 1.5px var(--dish-accent); }
+  }
+  .masala-dish__chip:active { transform: scale(0.97); }
+  .masala-dish__chip[aria-selected='true'] { background: var(--dish-accent); color: #fff; box-shadow: 0 10px 24px -12px var(--dish-accent); }
+  .masala-dish__chip[aria-selected='true'] .masala-dish__chip-dot { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3); }
+
+  .masala-dish__stage { display: grid; gap: var(--masala-space-6); outline: none; }
+  @media screen and (min-width: 990px) {
+    .masala-dish__stage { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: start; gap: var(--masala-space-7); }
+  }
+
+  /* Feature card */
+  .masala-dish__feature {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--masala-radius-lg);
+    background: var(--dish-soft);
+    color: var(--masala-ink);
+    animation: masala-dish-in 700ms var(--masala-ease);
+  }
+  .masala-dish__feature[hidden] { display: none; }
+  @keyframes masala-dish-in { from { opacity: 0; transform: translateY(1.6rem); } }
+  .masala-dish__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+  .masala-dish__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .masala-dish__name-tag {
+    position: absolute;
+    left: 2rem;
+    bottom: -0.12em;
+    font-family: var(--font-heading-family);
+    font-size: clamp(4.8rem, 3rem + 4vw, 8.8rem);
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--dish-accent);
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  .masala-dish__body { display: grid; gap: 1.6rem; padding: 2.8rem clamp(2rem, 3vw, 3.2rem) 3.2rem; }
+  .masala-dish__title { margin: 0; font-size: var(--masala-text-h3); line-height: 1.1; letter-spacing: -0.02em; }
+  .masala-dish__text { margin: 0; color: rgba(var(--masala-ink-rgb), 0.75); line-height: 1.6; }
+  .masala-dish__recipe {
+    display: grid;
+    grid-template-columns: 4.4rem 1fr;
+    gap: 1.2rem;
+    align-items: start;
+    padding: 1.4rem;
+    border-radius: var(--masala-radius-md);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .masala-dish__recipe-icon { width: 4.4rem; height: 4.4rem; padding: 1rem; border-radius: 50%; background: var(--dish-accent); color: var(--dish-ink); }
+  .masala-dish__recipe-label { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(var(--masala-ink-rgb), 0.6); }
+  .masala-dish__recipe-title { margin: 0.2rem 0 0.4rem; font-family: var(--font-heading-family); font-size: 1.9rem; line-height: 1.2; }
+  .masala-dish__recipe-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 0; font-size: 1.3rem; color: rgba(var(--masala-ink-rgb), 0.75); }
+  .masala-dish__recipe-meta span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .masala-dish__recipe-meta svg { width: 1.5rem; height: 1.5rem; }
+  .masala-dish__cta {
+    --btn-bg: var(--dish-accent);
+    --btn-fg: var(--dish-ink);
+    --btn-border: var(--dish-accent);
+    --btn-hover-bg: var(--masala-ink);
+    --btn-hover-fg: var(--masala-ivory);
+    justify-self: start;
+  }
+
+  /* Rail */
+  .masala-dish__rail-wrap { position: relative; min-width: 0; min-height: 30rem; transition: opacity var(--masala-dur) var(--masala-ease); }
+  .masala-dish__rail-wrap.is-loading { opacity: 0.35; pointer-events: none; }
+  .masala-dish__rail-wrap.is-loading::after {
+    content: '';
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 3.2rem;
+    height: 3.2rem;
+    margin: -1.6rem 0 0 -1.6rem;
+    border: 2px solid rgb(var(--color-foreground));
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: masala-spin 700ms linear infinite;
+  }
+  .masala-dish__rail-wrap .masala-carousel__track { --per-view-desktop: 3 !important; }
+  @media screen and (min-width: 990px) {
+    .masala-dish__rail-wrap .masala-carousel__track { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-dish__feature { animation: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Shop by dish",
+  "tag": "div",
+  "class": "masala-dish-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop by dish" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "What are you <em>cooking</em> today?" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Pick a dish — we’ll show you exactly what goes into it.</p>" },
+    { "type": "select", "id": "heading_align", "label": "Heading alignment", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }] },
+    {
+      "type": "metaobject_list",
+      "id": "dishes",
+      "label": "Dishes",
+      "metaobject_type": "dish",
+      "limit": 10,
+      "info": "Leave empty to show all dishes. Each dish needs a collection."
+    },
+    { "type": "range", "id": "max_dishes", "label": "Maximum dishes", "min": 3, "max": 10, "step": 1, "default": 7 }
+  ],
+  "presets": [{ "name": "Shop by dish" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

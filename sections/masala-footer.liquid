@@ -1,0 +1,773 @@
+{%- liquid
+  assign year = 'now' | date: '%Y'
+  assign wordmark = section.settings.wordmark_text | default: shop.name
+  assign has_badges = false
+  if settings.fssai_number != blank or section.settings.badge_text != blank or section.settings.badge_image != blank
+    assign has_badges = true
+  endif
+  assign show_payment = false
+  if section.settings.show_payment and shop.enabled_payment_types.size > 0
+    assign show_payment = true
+  endif
+-%}
+<div class="masala-footer masala-full color-{{ section.settings.color_scheme }}">
+  <div class="masala-container">
+    {%- if section.blocks.size > 0 -%}
+      <div class="masala-footer__grid">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when '@app' -%}
+              <div class="masala-footer__block masala-footer__block--app">{% render block %}</div>
+
+            {%- when 'brand' -%}
+              <div class="masala-footer__block masala-footer__block--brand" {{ block.shopify_attributes }}>
+                <a class="masala-footer__logo" href="{{ routes.root_url }}">
+                  {%- liquid
+                    assign footer_logo = settings.logo_inverse | default: settings.logo
+                    if block.settings.logo != blank
+                      assign footer_logo = block.settings.logo
+                    endif
+                  -%}
+                  {%- if footer_logo -%}
+                    {{
+                      footer_logo
+                      | image_url: width: 400
+                      | image_tag: widths: '160, 240, 320, 400', sizes: '180px', loading: 'lazy', alt: shop.name
+                    }}
+                  {%- else -%}
+                    {{ shop.name | escape }}
+                  {%- endif -%}
+                </a>
+                {%- if block.settings.text != blank -%}
+                  <div class="masala-footer__about masala-rte">{{ block.settings.text }}</div>
+                {%- endif -%}
+                {%- if block.settings.show_social -%}
+                  {%- render 'masala-social-links', outline: true, class: 'masala-footer__social' -%}
+                {%- endif -%}
+              </div>
+
+            {%- when 'menu' -%}
+              {%- assign footer_menu = block.settings.menu -%}
+              {%- if footer_menu.links.size > 0 -%}
+                <div class="masala-footer__block masala-footer__block--menu" {{ block.shopify_attributes }}>
+                  <masala-disclosure data-open-from="750">
+                    <details open>
+                      <summary class="masala-footer__heading">
+                        <span>{{ block.settings.heading | default: footer_menu.title | escape }}</span>
+                        {%- render 'masala-icon', name: 'plus', class: 'masala-footer__toggle' -%}
+                      </summary>
+                      <ul class="masala-footer__links" role="list">
+                        {%- for link in footer_menu.links -%}
+                          <li>
+                            <a
+                              href="{{ link.url }}"
+                              class="masala-footer__link"
+                              {% if link.current %}
+                                aria-current="page"
+                              {% endif %}
+                            >
+                              {{- link.title | escape -}}
+                            </a>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </details>
+                  </masala-disclosure>
+                </div>
+              {%- endif -%}
+
+            {%- when 'contact' -%}
+              <div class="masala-footer__block masala-footer__block--contact" {{ block.shopify_attributes }}>
+                <masala-disclosure data-open-from="750">
+                  <details open>
+                    <summary class="masala-footer__heading">
+                      <span>{{ block.settings.heading | escape }}</span>
+                      {%- render 'masala-icon', name: 'plus', class: 'masala-footer__toggle' -%}
+                    </summary>
+                    <ul class="masala-footer__contact" role="list">
+                      {%- if block.settings.address != blank -%}
+                        <li>
+                          {%- render 'masala-icon', name: 'pin' -%}
+                          <address>{{ block.settings.address | escape | newline_to_br }}</address>
+                        </li>
+                      {%- endif -%}
+                      {%- if block.settings.phone != blank -%}
+                        <li>
+                          {%- render 'masala-icon', name: 'phone' -%}
+                          <a class="masala-footer__link" href="tel:{{ block.settings.phone | remove: ' ' | remove: '-' }}">
+                            {{- block.settings.phone | escape -}}
+                          </a>
+                        </li>
+                      {%- endif -%}
+                      {%- if block.settings.email != blank -%}
+                        <li>
+                          {%- render 'masala-icon', name: 'mail' -%}
+                          <a class="masala-footer__link" href="mailto:{{ block.settings.email | escape }}">
+                            {{- block.settings.email | escape -}}
+                          </a>
+                        </li>
+                      {%- endif -%}
+                      {%- if block.settings.hours != blank -%}
+                        <li>
+                          {%- render 'masala-icon', name: 'clock' -%}
+                          <span>{{ block.settings.hours | escape }}</span>
+                        </li>
+                      {%- endif -%}
+                      {%- if block.settings.show_whatsapp -%}
+                        {%- capture wa_link -%}{%- render 'masala-whatsapp', variant: 'link', class: 'masala-footer__wa' -%}{%- endcapture -%}
+                        {%- if wa_link != blank -%}
+                          <li class="masala-footer__wa-item">{{ wa_link }}</li>
+                        {%- endif -%}
+                      {%- endif -%}
+                    </ul>
+                  </details>
+                </masala-disclosure>
+              </div>
+
+            {%- when 'newsletter' -%}
+              {%- if block.settings.hide_on_home and template.name == 'index' -%}{%- continue -%}{%- endif -%}
+              <div class="masala-footer__block masala-footer__block--newsletter" {{ block.shopify_attributes }}>
+                <div class="masala-footer__news-copy">
+                {%- if block.settings.heading != blank -%}
+                  <h2 class="masala-footer__news-heading">{{ block.settings.heading }}</h2>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <div class="masala-footer__news-text masala-rte">{{ block.settings.text }}</div>
+                {%- endif -%}
+                </div>
+                <div class="masala-footer__news-form">
+                {%- assign news_id = 'FooterNewsletter-' | append: block.id -%}
+                {%- form 'customer', id: news_id, class: 'masala-news' -%}
+                  <input type="hidden" name="contact[tags]" value="newsletter">
+                  {%- if form.posted_successful -%}
+                    <p class="masala-news__msg masala-news__msg--success" role="status">
+                      {%- render 'masala-icon', name: 'check' -%}
+                      {{ 'masala.footer.newsletter_success' | t }}
+                    </p>
+                  {%- else -%}
+                    <div class="masala-news__field">
+                      <label class="masala-visually-hidden" for="{{ news_id }}-email">{{ 'masala.footer.newsletter_label' | t }}</label>
+                      <input
+                        id="{{ news_id }}-email"
+                        class="masala-news__input"
+                        type="email"
+                        name="contact[email]"
+                        value="{{ form.email }}"
+                        placeholder="{{ 'masala.footer.newsletter_label' | t }}"
+                        autocomplete="email"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        required
+                        {% if form.errors %}
+                          aria-invalid="true" aria-describedby="{{ news_id }}-error"
+                        {% endif %}
+                      >
+                      <button type="submit" class="masala-btn masala-btn--accent masala-news__submit">
+                        <span>{{ block.settings.button_label | default: 'Subscribe' | escape }}</span>
+                        {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+                      </button>
+                    </div>
+                    {%- if form.errors -%}
+                      <p class="masala-news__msg masala-news__msg--error" id="{{ news_id }}-error" role="alert">
+                        {{ 'masala.footer.newsletter_error' | t }}
+                      </p>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endform -%}
+                {%- if block.settings.consent != blank -%}
+                  <div class="masala-footer__consent">{{ block.settings.consent }}</div>
+                {%- endif -%}
+                </div>
+              </div>
+
+            {%- when 'text' -%}
+              <div class="masala-footer__block masala-footer__block--text" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <p class="masala-footer__heading masala-footer__heading--static">{{ block.settings.heading | escape }}</p>
+                {%- endif -%}
+                <div class="masala-rte masala-footer__about">{{ block.settings.text }}</div>
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_wordmark -%}
+      <p class="masala-footer__wordmark" aria-hidden="true">{{ wordmark | escape }}</p>
+    {%- endif -%}
+
+    {%- if has_badges or show_payment -%}
+      <div class="masala-footer__trust">
+        {%- if has_badges -%}
+          <ul class="masala-footer__badges" role="list">
+            {%- if section.settings.badge_text != blank or section.settings.badge_image != blank -%}
+              <li class="masala-footer__badge">
+                {%- if section.settings.badge_image != blank -%}
+                  {{
+                    section.settings.badge_image
+                    | image_url: width: 120
+                    | image_tag: widths: '60, 120', sizes: '48px', loading: 'lazy', alt: section.settings.badge_text
+                  }}
+                {%- else -%}
+                  <span class="masala-footer__badge-mark" aria-hidden="true">{% render 'masala-icon', name: 'ornament' %}</span>
+                {%- endif -%}
+                {%- if section.settings.badge_text != blank -%}
+                  <span>{{ section.settings.badge_text | escape }}</span>
+                {%- endif -%}
+              </li>
+            {%- endif -%}
+            {%- if settings.fssai_number != blank -%}
+              <li class="masala-footer__badge masala-footer__badge--fssai">
+                {%- if settings.fssai_logo != blank -%}
+                  {{
+                    settings.fssai_logo
+                    | image_url: width: 160
+                    | image_tag: widths: '80, 160', sizes: '64px', loading: 'lazy', alt: 'FSSAI'
+                  }}
+                {%- endif -%}
+                <span>{{ 'masala.footer.fssai' | t: number: settings.fssai_number }}</span>
+              </li>
+            {%- endif -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if show_payment -%}
+          <div class="masala-footer__payment">
+            <span class="masala-footer__payment-label">{{ 'masala.footer.payment' | t }}</span>
+            <ul class="masala-footer__payment-list" role="list">
+              {%- for type in shop.enabled_payment_types -%}
+                <li>{{ type | payment_type_svg_tag: class: 'masala-footer__payment-icon' }}</li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="masala-footer__bottom">
+      <p class="masala-footer__copy">
+        &copy; {{ year }}
+        {{ shop.name | link_to: routes.root_url }}
+        {%- if section.settings.copyright != blank %} · {{ section.settings.copyright | escape }}{% endif -%}
+        {%- if section.settings.show_powered_by %} · {{ powered_by_link }}{% endif -%}
+      </p>
+
+      {%- if section.settings.show_policies and shop.policies.size > 0 -%}
+        <ul class="masala-footer__policies" role="list" aria-label="{{ 'masala.footer.policies' | t }}">
+          {%- for policy in shop.policies -%}
+            <li><a class="masala-footer__link" href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <a class="masala-footer__top" href="#MainContent">
+        <span>{{ 'masala.footer.back_to_top' | t }}</span>
+        <span class="masala-footer__top-icon">{% render 'masala-icon', name: 'arrow-up' %}</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  /* ==========================================================================
+     Footer  (sections/masala-footer.liquid)
+     ========================================================================== */
+  .masala-footer {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(5.6rem, 8vw, 9.6rem);
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    font-size: 1.5rem;
+  }
+  .masala-footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--masala-chilli), var(--masala-turmeric), var(--masala-green));
+  }
+
+  .masala-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4rem 3.2rem;
+    padding-bottom: clamp(4rem, 6vw, 7.2rem);
+  }
+  .masala-footer__block { grid-column: span 12; min-width: 0; }
+  @media screen and (min-width: 750px) {
+    .masala-footer__block { grid-column: span 6; }
+    .masala-footer__block--menu { grid-column: span 3; }
+    .masala-footer__block--newsletter { grid-column: span 12; }
+  }
+  @media screen and (min-width: 1100px) {
+    .masala-footer__block--brand { grid-column: span 4; padding-right: 3.2rem; }
+    .masala-footer__block--menu { grid-column: span 2; }
+    .masala-footer__block--contact { grid-column: span 4; }
+    .masala-footer__block--newsletter {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 4.8rem;
+      margin-bottom: 1.6rem;
+    }
+    .masala-footer__block--newsletter .masala-footer__news-text { margin-bottom: 0; }
+    .masala-footer__block--text,
+    .masala-footer__block--app { grid-column: span 3; }
+  }
+
+  /* Brand */
+  .masala-footer__logo {
+    display: inline-block;
+    margin-bottom: 2rem;
+    color: inherit;
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: 3.2rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .masala-footer__logo img { width: 18rem; height: auto; }
+  .masala-footer__about { max-width: 42ch; color: rgba(var(--color-foreground), 0.75); line-height: 1.65; }
+  .masala-footer__about a { color: inherit; }
+  .masala-footer__social { margin-top: 2.4rem; }
+
+  /* Headings + accordions */
+  .masala-footer__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 1.6rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: var(--masala-tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--masala-accent-on-scheme);
+    list-style: none;
+    cursor: pointer;
+  }
+  .masala-footer__heading::-webkit-details-marker { display: none; }
+  .masala-footer__toggle { width: 1.6rem; height: 1.6rem; color: rgb(var(--color-foreground)); transition: transform var(--masala-dur) var(--masala-ease); }
+  details[open] > .masala-footer__heading .masala-footer__toggle { transform: rotate(45deg); }
+  masala-disclosure.is-static .masala-footer__heading { cursor: default; }
+  masala-disclosure.is-static .masala-footer__toggle { display: none; }
+
+  .masala-footer__links,
+  .masala-footer__contact { display: grid; gap: 1rem; margin: 0; padding: 0; overflow: hidden; list-style: none; }
+  .masala-footer__link {
+    color: rgba(var(--color-foreground), 0.78);
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+    transition: color var(--masala-dur-fast), background-size var(--masala-dur) var(--masala-ease);
+  }
+  @media (hover: hover) {
+    .masala-footer__link:hover { color: rgb(var(--color-foreground)); background-size: 100% 1px; }
+  }
+  .masala-footer__link[aria-current='page'] { color: rgb(var(--color-foreground)); }
+  .masala-footer__contact li { display: grid; grid-template-columns: 2rem 1fr; gap: 1.2rem; align-items: start; color: rgba(var(--color-foreground), 0.78); }
+  .masala-footer__contact svg { width: 2rem; height: 2rem; margin-top: 0.2rem; color: var(--masala-accent-on-scheme); }
+  .masala-footer__contact address { font-style: normal; line-height: 1.6; }
+  .masala-footer__wa-item { display: block !important; margin-top: 0.6rem; }
+  .masala-footer__wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 4.4rem;
+    padding: 0 1.8rem 0 1.2rem;
+    border-radius: var(--masala-radius-pill);
+    background: #1f7a4d;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .masala-footer__wa svg { width: 2.2rem !important; height: 2.2rem !important; margin: 0 !important; color: #fff !important; }
+
+  @media screen and (max-width: 749px) {
+    .masala-footer__block--menu,
+    .masala-footer__block--contact { border-bottom: 1px solid rgba(var(--color-foreground), 0.15); }
+    .masala-footer__grid { row-gap: 0; }
+    .masala-footer__block--brand,
+    .masala-footer__block--newsletter,
+    .masala-footer__block--text { padding-bottom: 4rem; }
+    .masala-footer__heading { min-height: 5.6rem; margin: 0; }
+    .masala-footer__links,
+    .masala-footer__contact { padding-bottom: 2rem; }
+  }
+
+  /* Newsletter */
+  .masala-footer__block--newsletter {
+    align-self: start;
+    padding: clamp(2.4rem, 3vw, 3.6rem);
+    border-radius: var(--masala-radius-lg);
+    background: rgba(var(--color-foreground), 0.06);
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.08);
+  }
+  @media screen and (max-width: 749px) {
+    .masala-footer__block--newsletter { margin-bottom: 4rem; padding-bottom: 2.8rem !important; }
+  }
+  .masala-footer__news-heading {
+    margin: 0 0 1rem;
+    font-size: var(--masala-text-h3);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .masala-footer__news-heading em { font-style: italic; color: var(--masala-accent-on-scheme); }
+  .masala-footer__news-text { margin-bottom: 2rem; color: rgba(var(--color-foreground), 0.75); }
+  .masala-news__field {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.6rem;
+    border-radius: var(--masala-radius-btn);
+    background: rgb(var(--color-background));
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.2);
+    transition: box-shadow var(--masala-dur-fast);
+  }
+  .masala-news__field:focus-within { box-shadow: inset 0 0 0 2px rgb(var(--color-foreground)); }
+  .masala-news__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 1.4rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+  }
+  .masala-news__input::placeholder { color: rgba(var(--color-foreground), 0.5); }
+  .masala-news__input:focus { outline: none; }
+  .masala-news__submit { min-height: 4.6rem; padding: 0 2.2rem; }
+  .masala-news__msg { display: flex; align-items: center; gap: 0.8rem; margin: 1.2rem 0 0; font-size: 1.4rem; font-weight: 600; }
+  .masala-news__msg svg { width: 2rem; height: 2rem; }
+  .masala-news__msg--success { color: var(--masala-accent-on-scheme); }
+  .masala-news__msg--error { color: #ff9d8a; }
+  .masala-footer__consent { margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.5; color: rgba(var(--color-foreground), 0.6); }
+  .masala-footer__consent a { color: inherit; }
+  @media screen and (max-width: 420px) {
+    .masala-news__field { flex-direction: column; border-radius: var(--masala-radius-md); }
+    .masala-news__input { min-height: 4.6rem; }
+  }
+
+  /* Oversized wordmark */
+  .masala-footer__wordmark {
+    margin: 0 0 -0.18em;
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(6.4rem, 17vw, 26rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    text-align: center;
+    white-space: nowrap;
+    background: linear-gradient(180deg, rgba(var(--color-foreground), 0.16) 0%, rgba(var(--color-foreground), 0.02) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* Trust row */
+  .masala-footer__trust {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem 3.2rem;
+    padding: 2.8rem 0;
+    border-top: 1px solid rgba(var(--color-foreground), 0.15);
+  }
+  .masala-footer__badges { display: flex; flex-wrap: wrap; gap: 1.2rem 2.4rem; margin: 0; padding: 0; list-style: none; }
+  .masala-footer__badge { display: inline-flex; align-items: center; gap: 1rem; font-size: 1.3rem; font-weight: 600; letter-spacing: 0.02em; }
+  .masala-footer__badge img { width: 4.8rem; height: auto; }
+  .masala-footer__badge--fssai img { width: 6.4rem; }
+  .masala-footer__badge-mark { display: grid; width: 2.8rem; height: 2.8rem; color: var(--masala-accent-on-scheme); }
+  .masala-footer__payment { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+  .masala-footer__payment-label { font-size: 1.2rem; color: rgba(var(--color-foreground), 0.6); }
+  .masala-footer__payment-list { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  .masala-footer__payment-icon { width: 3.8rem; height: 2.4rem; }
+
+  /* Bottom bar */
+  .masala-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem 3.2rem;
+    padding: 2.4rem 0 calc(2.4rem + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(var(--color-foreground), 0.15);
+    font-size: 1.3rem;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+  .masala-footer__copy { margin: 0; }
+  .masala-footer__copy a { color: inherit; text-decoration: none; }
+  .masala-footer__policies { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin: 0; padding: 0; list-style: none; }
+  .masala-footer__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: rgb(var(--color-foreground));
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .masala-footer__top-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.3);
+    transition: transform var(--masala-dur) var(--masala-ease), background-color var(--masala-dur-fast);
+  }
+  .masala-footer__top-icon svg { width: 1.6rem; height: 1.6rem; }
+  @media (hover: hover) {
+    .masala-footer__top:hover .masala-footer__top-icon { transform: translateY(-0.4rem); background: rgba(var(--color-foreground), 0.1); }
+  }
+  @media screen and (max-width: 749px) {
+    .masala-footer__bottom { flex-direction: column; align-items: flex-start; padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-footer__top-icon,
+    .masala-footer__link,
+    .masala-footer__toggle { transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Footer",
+  "tag": "footer",
+  "class": "masala-footer-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-6"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wordmark",
+      "label": "Show large brand wordmark",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "wordmark_text",
+      "label": "Wordmark text",
+      "info": "Defaults to the store name.",
+      "visible_if": "{{ section.settings.show_wordmark }}"
+    },
+    {
+      "type": "header",
+      "content": "Badges & payments"
+    },
+    {
+      "type": "paragraph",
+      "content": "FSSAI number and logo are set in Theme settings → Compliance."
+    },
+    {
+      "type": "image_picker",
+      "id": "badge_image",
+      "label": "Badge image",
+      "info": "Only use marks you are entitled to display."
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text",
+      "info": "E.g. a true origin or manufacturing statement."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Bottom bar"
+    },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Extra copyright text"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "Show policy links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_powered_by",
+      "label": "Show \"Powered by Shopify\"",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "brand",
+      "name": "Brand",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo override",
+          "info": "Defaults to the inverse logo from Theme settings."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Small-batch masalas, cool-ground from whole spices and packed fresh — so every dish tastes the way it should.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "label": "Show social links",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Defaults to the menu title."
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "default": "footer"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "name": "Contact",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Get in touch"
+        },
+        {
+          "type": "textarea",
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Phone"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "Email"
+        },
+        {
+          "type": "text",
+          "id": "hours",
+          "label": "Hours",
+          "placeholder": "Mon–Sat, 10am–7pm"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_whatsapp",
+          "label": "Show WhatsApp button",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "info": "Wrap a word in italics for the accent colour.",
+          "default": "The <em>Sunday spice</em> letter"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Seasonal recipes, new blends and members-first offers. No spam — unsubscribe anytime.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Subscribe"
+        },
+        {
+          "type": "richtext",
+          "id": "consent",
+          "label": "Consent text",
+          "default": "<p>By subscribing you agree to receive marketing emails.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_on_home",
+          "label": "Hide on the homepage",
+          "info": "Avoids two sign-up forms when the homepage has a Newsletter section.",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Share something about your brand.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        { "type": "brand" },
+        { "type": "menu", "settings": { "heading": "Shop", "menu": "main-menu" } },
+        { "type": "menu", "settings": { "heading": "Help", "menu": "footer" } },
+        { "type": "newsletter" }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": ["footer"]
+  }
+}
+{% endschema %}

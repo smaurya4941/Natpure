@@ -1,0 +1,70 @@
+{%- liquid
+  assign heading_id = 'RecipesHeading-' | append: section.id
+  assign recipes = section.settings.recipes
+  if recipes == blank
+    assign recipes = shop.metaobjects.recipe.values
+  endif
+-%}
+{{ 'masala-content.css' | asset_url | stylesheet_tag }}
+<section class="masala-section masala-recipes color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <masala-carousel class="masala-container" data-label="{{ section.settings.heading | strip_html | escape }}">
+    {%- liquid
+      capture nav
+        echo '<div class="masala-carousel__nav">'
+        render 'masala-carousel-arrows'
+        echo '</div>'
+      endcapture
+      render 'masala-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, text: section.settings.text, link_label: section.settings.link_label, link_url: section.settings.link_url, id: heading_id, aside: nav
+    -%}
+    {%- if recipes.size > 0 -%}
+      <div
+        class="masala-carousel__track"
+        data-carousel-track
+        tabindex="0"
+        role="region"
+        aria-labelledby="{{ heading_id }}"
+        style="--per-view-mobile: 1.15; --per-view-tablet: 2.2; --per-view-desktop: {{ section.settings.per_view }};"
+      >
+        <ul class="masala-carousel__list" role="list">
+          {%- for recipe in recipes limit: section.settings.limit -%}
+            <li class="masala-carousel__slide color-{{ section.settings.card_scheme }} masala-recipes__slide">
+              {%- render 'masala-recipe-card', recipe: recipe, sizes: '(min-width: 1200px) 30vw, (min-width: 750px) 45vw, 85vw' -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- else -%}
+      <p class="masala-muted">{{ 'masala.recipes.empty' | t }}</p>
+    {%- endif -%}
+  </masala-carousel>
+</section>
+
+<script src="{{ 'masala-carousel.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* Recipes (sections/masala-recipes.liquid) — card styles live in assets/masala-content.css */
+  .masala-recipes__slide { border-radius: var(--masala-radius-lg); background: transparent; }
+  .masala-recipes__slide .masala-recipe { height: 100%; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Recipes",
+  "tag": "div",
+  "class": "masala-recipes-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "color_scheme", "id": "card_scheme", "label": "Card color scheme", "default": "scheme-2" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "From our kitchen" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Recipes worth <em>slowing</em> down for" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    { "type": "metaobject_list", "id": "recipes", "label": "Recipes", "metaobject_type": "recipe", "limit": 12, "info": "Leave empty to show all recipes." },
+    { "type": "range", "id": "limit", "label": "Maximum recipes", "min": 3, "max": 12, "step": 1, "default": 6 },
+    { "type": "range", "id": "per_view", "label": "Cards visible (desktop)", "min": 2, "max": 4, "step": 1, "default": 3 }
+  ],
+  "presets": [{ "name": "Recipes" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

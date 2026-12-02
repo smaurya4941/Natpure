@@ -1,0 +1,79 @@
+{% doc %}
+  Responsive media: image with optional mobile override (<picture>), focal point
+  from the image's presentation settings (set in Admin → Files / image editor),
+  or a self-hosted background video (muted, looping, inline; poster = the
+  video's preview image). Fills its positioned parent (object-fit: cover).
+
+  @param {object} [image] - Desktop image
+  @param {object} [mobile_image] - Image under 750px (optional)
+  @param {object} [video] - Shopify video (video setting) — replaces the image
+  @param {string} [alt] - Alt text (default: image alt; '' = decorative)
+  @param {string} [sizes] - sizes attribute (default 100vw)
+  @param {string} [loading] - 'lazy' (default) | 'eager'
+  @param {boolean} [priority] - fetchpriority high (LCP image)
+  @param {string} [widths] - srcset widths (default up to 3000)
+  @param {string} [class] - Classes for the <img>/<video>
+
+  @example
+  {% render 'masala-media', image: block.settings.image, mobile_image: block.settings.image_mobile, priority: true, loading: 'eager' %}
+{% enddoc %}
+{%- liquid
+  assign m_sizes = sizes | default: '100vw'
+  assign m_loading = loading | default: 'lazy'
+  assign m_widths = widths | default: '375, 550, 750, 1100, 1500, 1780, 2000, 2400, 3000'
+  assign m_alt = alt
+  if m_alt == nil
+    assign m_alt = image.alt | default: ''
+  endif
+  assign m_priority = 'auto'
+  if priority
+    assign m_priority = 'high'
+  endif
+-%}
+{%- if video != blank -%}
+  {{
+    video
+    | video_tag:
+      autoplay: true,
+      loop: true,
+      muted: true,
+      playsinline: true,
+      controls: false,
+      preload: 'metadata',
+      image_size: '1600x',
+      class: class
+  }}
+{%- elsif image != blank -%}
+  {%- liquid
+    assign focal = image.presentation.focal_point | default: '50% 50%'
+    assign style = 'object-position: ' | append: focal | append: ';'
+  -%}
+  <picture>
+    {%- if mobile_image != blank -%}
+      <source
+        media="(max-width: 749px)"
+        srcset="
+          {{ mobile_image | image_url: width: 450 }} 450w,
+          {{ mobile_image | image_url: width: 750 }} 750w,
+          {{ mobile_image | image_url: width: 1100 }} 1100w,
+          {{ mobile_image | image_url: width: 1500 }} 1500w
+        "
+        sizes="100vw"
+        width="{{ mobile_image.width }}"
+        height="{{ mobile_image.height }}"
+      >
+    {%- endif -%}
+    {{
+      image
+      | image_url: width: 3000
+      | image_tag:
+        widths: m_widths,
+        sizes: m_sizes,
+        loading: m_loading,
+        fetchpriority: m_priority,
+        alt: m_alt,
+        class: class,
+        style: style
+    }}
+  </picture>
+{%- endif -%}

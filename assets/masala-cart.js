@@ -1,13 +1,19 @@
 /**
  * Masala cart — thin layer over Shopify's Ajax Cart API.
  *
- *   MasalaCart.add(formData | { id, quantity, properties })
- *   MasalaCart.change(lineKey, quantity)
+ *   MasalaCart.add(formData | { id, quantity, properties }, source?)
+ *   MasalaCart.change(lineKey, quantity, source?)
+ *   MasalaCart.updateNote(note)
  *   MasalaCart.get()
  *
- * Every successful call dispatches `masala:cart:change` on document with
- * detail { cart, source, item? } and refreshes every [data-cart-count].
- * The cart drawer (Phase 4) listens for that event.
+ * Sections that must re-render with the cart declare themselves with
+ * [data-cart-section="<section id>"] (e.g. the cart drawer). Their HTML is
+ * requested in the same Ajax call (Shopify "bundled section rendering"), so the
+ * UI updates without a second round trip.
+ *
+ * Every successful add/change dispatches `masala:cart:change` on document with
+ * detail { cart, source, item?, sections? } and refreshes every [data-cart-count].
+ * Errors dispatch `masala:cart:error` with detail { message, source, key? }.
  *
  * <masala-product-form> wraps a Shopify product form (`{% form 'product' %}`) and
  * submits it with Ajax: loading state, duplicate-submit guard, success and
@@ -26,7 +32,7 @@
     } catch (error) {
       body = null;
     }
-    if (!response.ok || (body && body.status && body.status >= 400)) {
+    if (!response.ok || (body && body.status && Number(body.status) >= 400)) {
       const message = (body && (body.description || body.message)) || 'Something went wrong. Please try again.';
       const failure = new Error(message);
       failure.status = response.status;
@@ -35,44 +41,109 @@
     return body;
   };
 
-  const emit = (cart, source, item) => {
+  /** Section ids currently on the page that want cart-bundled HTML. */
+  const sectionIds = () =>
+    Array.from(new Set(Array.from(document.querySelectorAll('[data-cart-section]')).map((el) => el.dataset.cartSection))).slice(0, 5);
+
+  const updateCounts = (count) => {
     document.querySelectorAll('[data-cart-count]').forEach((el) => {
-      el.textContent = String(cart.item_count);
-      el.hidden = cart.item_count === 0;
+      const changed = el.textContent.trim() !== String(count);
+      el.textContent = String(count);
+      el.hidden = count === 0;
+      if (changed && count > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.classList.remove('is-bumped');
+        void el.offsetWidth; // restart the animation
+        el.classList.add('is-bumped');
+      }
     });
-    document.dispatchEvent(new CustomEvent('masala:cart:change', { detail: { cart, source, item } }));
+    document.querySelectorAll('[data-cart-count-label]').forEach((el) => {
+      const template = count === 1 ? el.dataset.one : el.dataset.other;
+      if (template) el.textContent = template.replace('[count]', String(count));
+    });
+  };
+
+  const emit = (cart, source, extra = {}) => {
+    updateCounts(cart.item_count);
+    document.dispatchEvent(new CustomEvent('masala:cart:change', { detail: { cart, source, ...extra } }));
+  };
+
+  const fail = (error, source, key) => {
+    document.dispatchEvent(new CustomEvent('masala:cart:error', { detail: { message: error.message, source, key } }));
+    throw error;
   };
 
   const MasalaCart = {
+    sectionIds,
+
     async get() {
       return parse(await fetch(url('cart.js'), { headers: { Accept: 'application/json' } }));
     },
 
     async add(input, source = 'product-form') {
-      let body;
+      const sections = sectionIds();
       const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+      let body;
+
       if (input instanceof FormData) {
         body = input;
+        if (sections.length) {
+          body.set('sections', sections.join(','));
+          body.set('sections_url', window.location.pathname);
+        }
       } else {
-        body = JSON.stringify({ items: [{ quantity: 1, ...input }] });
+        const payload = { items: [{ quantity: 1, ...input }] };
+        if (sections.length) {
+          payload.sections = sections.join(',');
+          payload.sections_url = window.location.pathname;
+        }
+        body = JSON.stringify(payload);
         headers['Content-Type'] = 'application/json';
       }
-      const item = await parse(await fetch(url('cart/add.js'), { method: 'POST', headers, body }));
-      const cart = await MasalaCart.get();
-      emit(cart, source, item);
-      return { cart, item };
+
+      try {
+        const result = await parse(await fetch(url('cart/add.js'), { method: 'POST', headers, body }));
+        const item = result && result.items ? result.items[0] : result;
+        const cart = await MasalaCart.get();
+        emit(cart, source, { item, sections: result && result.sections });
+        return { cart, item };
+      } catch (error) {
+        return fail(error, source);
+      }
     },
 
     async change(key, quantity, source = 'cart') {
-      const cart = await parse(
-        await fetch(url('cart/change.js'), {
+      const sections = sectionIds();
+      const payload = { id: key, quantity };
+      if (sections.length) {
+        payload.sections = sections.join(',');
+        payload.sections_url = window.location.pathname;
+      }
+      try {
+        const cart = await parse(
+          await fetch(url('cart/change.js'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        );
+        const sectionsHtml = cart.sections;
+        delete cart.sections;
+        emit(cart, source, { sections: sectionsHtml, key });
+        return { cart };
+      } catch (error) {
+        return fail(error, source, key);
+      }
+    },
+
+    /** Saves the order note without re-rendering anything (the user is typing). */
+    async updateNote(note) {
+      return parse(
+        await fetch(url('cart/update.js'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ id: key, quantity }),
+          body: JSON.stringify({ note }),
         })
       );
-      emit(cart, source);
-      return { cart };
     },
   };
 
@@ -112,9 +183,10 @@
 
           try {
             const { item } = await MasalaCart.add(new FormData(this.form), this.dataset.source || 'product-form');
+            if (!this.isConnected) return; // re-rendered (e.g. inside the cart drawer)
             this.button.classList.add('is-added');
-            if (this.status) this.status.textContent = `${item.product_title || 'Item'} added to cart`;
-            window.setTimeout(() => this.button.classList.remove('is-added'), 1800);
+            if (this.status) this.status.textContent = `${(item && item.product_title) || 'Item'} added to cart`;
+            window.setTimeout(() => this.button && this.button.classList.remove('is-added'), 1800);
           } catch (error) {
             this.showError(error.message);
           } finally {

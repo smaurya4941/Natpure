@@ -1,0 +1,64 @@
+{% doc %}
+  Editorial promo tile for menus: image with gradient + eyebrow, serif heading and
+  link label. Without an image it renders a brand-coloured card with ornament art,
+  so it still looks finished before photography exists.
+
+  @param {object} [image] - Image (image_picker)
+  @param {string} [eyebrow] - Small label
+  @param {string} [heading] - Heading
+  @param {string} [link] - URL
+  @param {string} [label] - Link label
+  @param {number} [index] - 1 | 2, alternates the fallback colour
+  @param {string} [sizes] - <img sizes>
+  @param {string} [class] - Extra classes
+
+  @example
+  {% render 'masala-promo-tile', image: block.settings.promo_image, heading: 'Gift boxes', link: '/collections/combos-gifts' %}
+{% enddoc %}
+{%- liquid
+  assign tag = 'div'
+  if link != blank
+    assign tag = 'a'
+  endif
+  assign tone = 'chilli'
+  if index == 2
+    assign tone = 'green'
+  endif
+-%}
+<{{ tag }}
+  class="masala-promo masala-promo--{{ tone }}{% if image == blank %} masala-promo--art{% endif %} {{ class }}"
+  {% if link != blank %}
+    href="{{ link }}"
+  {% endif %}
+>
+  {%- if image != blank -%}
+    {{
+      image
+      | image_url: width: 900
+      | image_tag:
+        widths: '300, 450, 600, 900',
+        sizes: sizes,
+        loading: 'lazy',
+        alt: '',
+        class: 'masala-promo__img'
+    }}
+  {%- else -%}
+    <span class="masala-promo__art" aria-hidden="true">
+      {%- render 'masala-icon', name: 'ornament' -%}
+    </span>
+  {%- endif -%}
+  <span class="masala-promo__body">
+    {%- if eyebrow != blank -%}
+      <span class="masala-promo__eyebrow">{{ eyebrow | escape }}</span>
+    {%- endif -%}
+    {%- if heading != blank -%}
+      <span class="masala-promo__heading">{{ heading | escape }}</span>
+    {%- endif -%}
+    {%- if link != blank and label != blank -%}
+      <span class="masala-promo__cta">
+        {{- label | escape -}}
+        {%- render 'masala-icon', name: 'arrow-right' -%}
+      </span>
+    {%- endif -%}
+  </span>
+</{{ tag }}>

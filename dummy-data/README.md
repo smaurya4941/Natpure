@@ -46,7 +46,11 @@ Dish collections (used by "What are you cooking today?" until the `dish` metaobj
 
 ## 3. Navigation
 
-**Content → Menus → Main menu**:
+Automated: `node dummy-data/setup-navigation.mjs` (replaces the Main menu items; needs CLI auth with
+`read_online_store_navigation,write_online_store_navigation` added to the scopes in `setup-data-model.mjs`).
+The header's Mega menu blocks match the titles **Shop All** and **Masalas**.
+
+Or by hand — **Content → Menus → Main menu**:
 
 ```
 Shop All            /collections/all
@@ -58,7 +62,7 @@ Masalas             /collections/blended-masalas
 Combos & Gifts      /collections/combos-gifts
 Shop by Dish        /collections/dish-biryani
   ├ Biryani / Chole / Paneer Tikka / Dal / Sambar / Pav Bhaji
-Our Story           /pages/our-story   (create an empty page for now)
+Contact             /pages/contact      (Our Story comes in Phase 7)
 ```
 
 **Footer menu**: Search, Contact, Shipping Policy, Refund Policy, Privacy Policy, Terms of Service.

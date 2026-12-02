@@ -1,0 +1,60 @@
+{% doc %}
+  Compact horizontal product card with quick add (cart drawer upsell + empty state).
+  Adds the selected/first available variant through <masala-product-form>.
+
+  @param {object} product - The product
+  @param {string} context - Unique context for form ids, e.g. 'upsell' | 'empty'
+  @param {string} [source] - Value for data-source on the form (default 'cart-drawer')
+{% enddoc %}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'masala-mini-' | append: context | append: '-' | append: product.id
+  assign title_id = form_id | append: '-title'
+-%}
+<article class="masala-mini" aria-labelledby="{{ title_id }}">
+  <a class="masala-mini__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_image -%}
+      {{
+        product.featured_image
+        | image_url: width: 200
+        | image_tag: widths: '100, 150, 200', sizes: '72px', loading: 'lazy', alt: ''
+      }}
+    {%- elsif settings.masala_placeholder_art -%}
+      {%- assign art_uid = 'mini' | append: context -%}
+      {%- render 'masala-placeholder-art', product: product, uid: art_uid -%}
+    {%- endif -%}
+  </a>
+  <div class="masala-mini__info">
+    <a class="masala-mini__title" id="{{ title_id }}" href="{{ product.url }}">{{ product.title | escape }}</a>
+    <p class="masala-mini__meta">
+      <span>{{ variant.price | money }}</span>
+      {%- if variant.compare_at_price > variant.price -%}
+        <s>{{ variant.compare_at_price | money }}</s>
+      {%- endif -%}
+      {%- unless product.has_only_default_variant -%}
+        <span class="masala-mini__variant">· {{ variant.title | escape }}</span>
+      {%- endunless -%}
+    </p>
+  </div>
+  {%- if variant.available -%}
+    <masala-product-form class="masala-mini__form" data-source="{{ source | default: 'cart-drawer' }}">
+      {%- form 'product', product, id: form_id, novalidate: 'novalidate' -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <button
+          type="submit"
+          name="add"
+          class="masala-icon-btn masala-mini__add"
+          id="{{ form_id }}-submit"
+          aria-labelledby="{{ form_id }}-submit {{ title_id }}"
+        >
+          <span class="masala-btn__label">{% render 'masala-icon', name: 'plus' %}</span>
+          <span class="masala-visually-hidden">{{ 'masala.product.add' | t }}</span>
+          <span class="masala-btn__added" aria-hidden="true">{% render 'masala-icon', name: 'check' %}</span>
+          <span class="masala-btn__spinner" aria-hidden="true"></span>
+        </button>
+      {%- endform -%}
+      <p class="masala-card__error" role="alert" data-form-error hidden></p>
+      <span class="masala-visually-hidden" role="status" data-form-status></span>
+    </masala-product-form>
+  {%- endif -%}
+</article>

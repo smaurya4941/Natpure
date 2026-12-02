@@ -1,0 +1,241 @@
+{%- liquid
+  assign heading_id = 'StoryHeading-' | append: section.id
+  assign s = section.settings
+  assign quotes = section.blocks | where: 'type', 'quote'
+  assign stats = section.blocks | where: 'type', 'stat'
+  assign art_a = collections['whole-spices'].products.first | default: collections.all.products.first
+  assign art_b = collections['blended-masalas'].products.first | default: collections.all.products.last
+-%}
+<section class="masala-section masala-story masala-story--media-{{ s.media_position }} color-{{ s.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <div class="masala-container masala-story__grid">
+    <div class="masala-story__visual" data-reveal="fade">
+      <div class="masala-story__img masala-story__img--main" data-parallax="0.06">
+        {%- if s.image != blank -%}
+          {{ s.image | image_url: width: 1400 | image_tag: widths: '500, 750, 1000, 1400', sizes: '(min-width: 990px) 42vw, 90vw', loading: 'lazy', alt: s.image.alt | default: '' }}
+        {%- elsif settings.masala_placeholder_art and art_a -%}
+          {%- render 'masala-placeholder-art', product: art_a, bg: '#EAD7B7', uid: 'story-a', variant: 'whole' -%}
+        {%- endif -%}
+      </div>
+      <div class="masala-story__img masala-story__img--accent" data-parallax="-0.08">
+        {%- if s.image_2 != blank -%}
+          {{ s.image_2 | image_url: width: 800 | image_tag: widths: '300, 500, 800', sizes: '(min-width: 990px) 20vw, 45vw', loading: 'lazy', alt: s.image_2.alt | default: '' }}
+        {%- elsif settings.masala_placeholder_art and art_b -%}
+          {%- render 'masala-placeholder-art', product: art_b, bg: '#651E24', uid: 'story-b', variant: 'bowl' -%}
+        {%- endif -%}
+      </div>
+      {%- if s.badge_text != blank -%}
+        <div class="masala-story__badge" aria-hidden="true">
+          <svg viewBox="0 0 200 200" class="masala-story__badge-ring">
+            <defs><path id="StoryBadge-{{ section.id }}" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+            <text><textPath href="#StoryBadge-{{ section.id }}" startOffset="0">{{ s.badge_text | upcase | escape }} ✦ {{ s.badge_text | upcase | escape }} ✦</textPath></text>
+          </svg>
+          <span class="masala-story__badge-core">{% render 'masala-icon', name: 'ornament' %}</span>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="masala-story__copy">
+      {%- if s.eyebrow != blank -%}
+        <p class="masala-eyebrow" data-reveal="fade">{{ s.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if s.heading != blank -%}
+        <h2 class="masala-h2" id="{{ heading_id }}" data-reveal>{{ s.heading }}</h2>
+      {%- endif -%}
+      {%- if s.text != blank -%}
+        <div class="masala-rte masala-story__text" data-reveal>{{ s.text }}</div>
+      {%- endif -%}
+
+      {%- for block in quotes limit: 1 -%}
+        <figure class="masala-story__quote" data-reveal {{ block.shopify_attributes }}>
+          {%- render 'masala-icon', name: 'quote', class: 'masala-story__quote-mark' -%}
+          <blockquote><p>{{ block.settings.quote | escape }}</p></blockquote>
+          <figcaption>
+            {%- if block.settings.avatar -%}
+              {{ block.settings.avatar | image_url: width: 120 | image_tag: widths: '60, 120', sizes: '56px', loading: 'lazy', alt: '', class: 'masala-story__avatar' }}
+            {%- else -%}
+              <span class="masala-story__avatar masala-story__avatar--initial" aria-hidden="true">{{ block.settings.name | slice: 0 }}</span>
+            {%- endif -%}
+            <span>
+              <strong>{{ block.settings.name | escape }}</strong>
+              {%- if block.settings.role != blank %}<span>{{ block.settings.role | escape }}</span>{% endif -%}
+            </span>
+          </figcaption>
+        </figure>
+      {%- endfor -%}
+
+      {%- if stats.size > 0 -%}
+        <dl class="masala-story__stats" data-reveal-stagger>
+          {%- for block in stats -%}
+            <div class="masala-story__stat" data-reveal {{ block.shopify_attributes }}>
+              <dt>{{ block.settings.label | escape }}</dt>
+              <dd>{{ block.settings.value | escape }}</dd>
+            </div>
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+
+      {%- if s.button_label != blank -%}
+        <div data-reveal>
+          <a class="masala-btn" href="{{ s.button_link | default: routes.root_url }}">
+            {{- s.button_label | escape -}}
+            {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  /* Story (sections/masala-story.liquid) */
+  .masala-story__grid { display: grid; gap: var(--masala-space-8); align-items: center; }
+  @media screen and (min-width: 990px) {
+    .masala-story__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(6.4rem, 8vw, 12rem); }
+    .masala-story--media-right .masala-story__visual { order: 2; }
+  }
+
+  .masala-story__visual { position: relative; padding: 0 12% 14% 0; }
+  .masala-story__img { position: relative; overflow: hidden; border-radius: var(--masala-radius-lg); background: rgba(var(--color-foreground), 0.06); }
+  .masala-story__img > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .masala-story__img--main { aspect-ratio: 4 / 5; transform: translate3d(0, var(--parallax, 0px), 0); }
+  .masala-story__img--accent {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 46%;
+    aspect-ratio: 1;
+    border: 0.8rem solid rgb(var(--color-background));
+    border-radius: 50%;
+    box-shadow: var(--masala-shadow-lift);
+    transform: translate3d(0, var(--parallax, 0px), 0);
+  }
+  .masala-story__badge {
+    position: absolute;
+    top: 6%;
+    right: 2%;
+    display: grid;
+    place-items: center;
+    width: clamp(11rem, 12vw, 15rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--masala-turmeric);
+    color: var(--masala-ink);
+    box-shadow: var(--masala-shadow-soft);
+  }
+  .masala-story__badge-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: masala-badge-spin 24s linear infinite; }
+  .masala-story__badge-ring text { font-family: var(--font-body-family); font-size: 15px; font-weight: 700; letter-spacing: 3.4px; fill: currentColor; }
+  .masala-story__badge-core { width: 34%; aspect-ratio: 1; color: var(--masala-chilli); --color-background: var(--masala-turmeric-rgb); }
+  .masala-story__badge-core svg { width: 100%; height: 100%; }
+  @keyframes masala-badge-spin { to { transform: rotate(360deg); } }
+
+  .masala-story__copy { display: grid; gap: 2.4rem; justify-items: start; }
+  .masala-story__text { max-width: 56ch; font-size: var(--masala-text-lede); line-height: 1.6; color: rgba(var(--color-foreground), 0.8); }
+
+  .masala-story__quote {
+    position: relative;
+    margin: 0.8rem 0 0;
+    padding: 2.8rem 2.8rem 2.4rem;
+    border-radius: var(--masala-radius-lg);
+    background: rgba(var(--color-foreground), 0.05);
+    border-left: 3px solid var(--masala-accent-on-scheme);
+  }
+  .masala-story__quote-mark { position: absolute; top: 2.4rem; right: 2.8rem; width: 5.6rem; height: auto; color: var(--masala-accent-on-scheme); opacity: 0.35; }
+  .masala-story__quote blockquote { padding-right: 6.4rem; }
+  .masala-story__quote blockquote { margin: 0; }
+  .masala-story__quote blockquote p {
+    margin: 0;
+    font-family: var(--font-heading-family);
+    font-size: clamp(2rem, 1.7rem + 0.6vw, 2.6rem);
+    font-style: italic;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .masala-story__quote figcaption { display: flex; align-items: center; gap: 1.2rem; margin-top: 2rem; font-size: 1.4rem; }
+  .masala-story__quote figcaption > span { display: grid; }
+  .masala-story__quote figcaption > span > span { color: rgba(var(--color-foreground), 0.65); }
+  .masala-story__avatar { width: 5.6rem; height: 5.6rem; border-radius: 50%; object-fit: cover; }
+  .masala-story__avatar--initial {
+    display: grid;
+    place-items: center;
+    background: var(--masala-chilli);
+    color: var(--masala-ivory);
+    font-family: var(--font-heading-family);
+    font-size: 2.4rem;
+  }
+
+  .masala-story__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 2.4rem;
+    width: 100%;
+    margin: 0.8rem 0;
+    padding-top: 2.4rem;
+    border-top: 1px solid rgba(var(--color-foreground), 0.15);
+  }
+  .masala-story__stat { display: flex; flex-direction: column-reverse; gap: 0.4rem; }
+  .masala-story__stat dd {
+    margin: 0;
+    font-family: var(--font-heading-family);
+    font-size: clamp(3.6rem, 2.8rem + 1.6vw, 5.2rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: rgb(var(--color-button));
+  }
+  .masala-story__stat dt { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.04em; color: rgba(var(--color-foreground), 0.7); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masala-story__badge-ring { animation: none; }
+    .masala-story__img--main,
+    .masala-story__img--accent { transform: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Brand story",
+  "tag": "div",
+  "class": "masala-story-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "select", "id": "media_position", "label": "Images on", "default": "left", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }] },
+    { "type": "image_picker", "id": "image", "label": "Main image" },
+    { "type": "image_picker", "id": "image_2", "label": "Accent image (round)" },
+    { "type": "text", "id": "badge_text", "label": "Rotating badge text", "default": "Small batch · Cool ground", "info": "Leave empty to hide." },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Our story" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Spices the way our <em>grandmothers</em> chose them" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>We started with a simple frustration: store-bought masalas that smelled of nothing. So we went back to how it was done at home — whole spices, roasted where it matters, ground in small batches and used fresh.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Read our story" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Founder quote",
+      "limit": 1,
+      "settings": [
+        { "type": "textarea", "id": "quote", "label": "Quote", "default": "If it doesn’t smell right when you open the pack, it isn’t worth cooking with." },
+        { "type": "text", "id": "name", "label": "Name", "default": "Founder name" },
+        { "type": "text", "id": "role", "label": "Role", "default": "Founder" },
+        { "type": "image_picker", "id": "avatar", "label": "Photo" }
+      ]
+    },
+    {
+      "type": "stat",
+      "name": "Stat",
+      "limit": 4,
+      "settings": [
+        { "type": "paragraph", "content": "Only publish numbers you can verify." },
+        { "type": "text", "id": "value", "label": "Value", "default": "22" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Spices & blends" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Brand story",
+      "blocks": [{ "type": "quote" }]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

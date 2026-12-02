@@ -1,0 +1,392 @@
+{%- liquid
+  assign mode = section.settings.mode
+  assign message_count = section.blocks.size
+  assign rotating = false
+  if mode == 'rotate' and message_count > 1
+    assign rotating = true
+  endif
+
+  # Content fingerprint: a dismissed bar re-appears when the messages change.
+  assign fingerprint = ''
+  for block in section.blocks
+    assign fingerprint = fingerprint | append: block.settings.text
+  endfor
+  assign fingerprint = fingerprint | md5 | slice: 0, 8
+-%}
+{%- if message_count > 0 -%}
+  <masala-announcement
+    class="masala-announce masala-full color-{{ section.settings.color_scheme }} masala-announce--{{ mode }}"
+    data-mode="{{ mode }}"
+    data-interval="{{ section.settings.interval | times: 1000 }}"
+    data-storage-key="masala-announce-{{ section.id }}-{{ fingerprint }}"
+    style="--announce-speed: {{ section.settings.ticker_speed }}s;"
+    {{ section.shopify_attributes }}
+  >
+    <div class="masala-announce__inner">
+      {%- if rotating -%}
+        <button type="button" class="masala-announce__arrow" data-prev aria-label="{{ 'masala.announcement.previous' | t }}">
+          {%- render 'masala-icon', name: 'chevron-left' -%}
+        </button>
+      {%- endif -%}
+
+      <div
+        class="masala-announce__viewport"
+        role="region"
+        aria-label="{{ 'masala.announcement.label' | t }}"
+        {% if rotating %}
+          aria-roledescription="carousel"
+        {% endif %}
+      >
+        {%- if mode == 'ticker' -%}
+          {%- comment -%}
+            Two identical groups animate by -50% for a seamless loop; each group repeats
+            the messages so it is always wider than the viewport. Copies are aria-hidden.
+          {%- endcomment -%}
+          <div class="masala-announce__track">
+            {%- for copy in (1..2) -%}
+              <ul
+                class="masala-announce__group"
+                role="list"
+                {% if copy == 2 %}
+                  aria-hidden="true"
+                {% endif %}
+              >
+                {%- for repeat in (1..3) -%}
+                  {%- for block in section.blocks -%}
+                    {%- liquid
+                      assign hidden_copy = false
+                      if copy == 2 or repeat > 1
+                        assign hidden_copy = true
+                      endif
+                    -%}
+                    <li
+                      class="masala-announce__item"
+                      {% if hidden_copy and copy == 1 %}
+                        aria-hidden="true"
+                      {% endif %}
+                      {% if copy == 1 and repeat == 1 %}
+                        {{ block.shopify_attributes }}
+                      {% endif %}
+                    >
+                      {%- render 'masala-announcement-message', block: block, tabbable: hidden_copy -%}
+                    </li>
+                  {%- endfor -%}
+                {%- endfor -%}
+              </ul>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <ul class="masala-announce__slides" role="list">
+            {%- for block in section.blocks -%}
+              <li
+                class="masala-announce__slide{% if forloop.first %} is-active{% endif %}"
+                data-index="{{ forloop.index0 }}"
+                {% if rotating %}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label="{{ forloop.index }} / {{ message_count }}"
+                {% endif %}
+                {% unless forloop.first %}
+                  aria-hidden="true"
+                {% endunless %}
+                {{ block.shopify_attributes }}
+              >
+                {%- liquid
+                  assign hidden_slide = false
+                  unless forloop.first
+                    assign hidden_slide = true
+                  endunless
+                  render 'masala-announcement-message', block: block, tabbable: hidden_slide
+                -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- if rotating -%}
+        <button type="button" class="masala-announce__arrow" data-next aria-label="{{ 'masala.announcement.next' | t }}">
+          {%- render 'masala-icon', name: 'chevron-right' -%}
+        </button>
+      {%- endif -%}
+
+      {%- if section.settings.dismissible -%}
+        <button type="button" class="masala-announce__dismiss" data-dismiss aria-label="{{ 'masala.announcement.dismiss' | t }}">
+          {%- render 'masala-icon', name: 'close' -%}
+        </button>
+      {%- endif -%}
+    </div>
+  </masala-announcement>
+
+  {%- if section.settings.dismissible -%}
+    {%- comment -%} Hide before first paint when dismissed earlier in this session (never in the editor). {%- endcomment -%}
+    <script>
+      (function () {
+        if (window.Shopify && window.Shopify.designMode) return;
+        try {
+          if (sessionStorage.getItem('masala-announce-{{ section.id }}-{{ fingerprint }}') === '1') {
+            document.getElementById('shopify-section-{{ section.id }}').hidden = true;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  {%- endif -%}
+
+  <script src="{{ 'masala-announcement.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .masala-announce {
+    position: relative;
+    display: block;
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    font-size: 1.3rem;
+    letter-spacing: 0.02em;
+  }
+  .masala-announce__inner {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: calc(var(--masala-container) + 2 * var(--masala-gutter));
+    min-height: 4rem;
+    margin-inline: auto;
+    padding-inline: max(0.4rem, calc(var(--masala-gutter) - 1.2rem));
+  }
+  .masala-announce__viewport {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* Message */
+  .masala-announce__msg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    min-height: 4rem;
+    padding-block: 0.6rem;
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .masala-announce__msg svg { width: 1.6rem; height: 1.6rem; flex: none; color: var(--masala-accent-on-scheme); }
+  .masala-announce__msg strong { font-weight: 700; }
+  .masala-announce__msg p { margin: 0; }
+  a.masala-announce__msg .masala-announce__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  @media (hover: hover) {
+    a.masala-announce__msg:hover .masala-announce__cta { text-decoration-color: var(--masala-accent-on-scheme); }
+  }
+
+  /* Rotate mode */
+  .masala-announce__slides { display: grid; margin: 0; padding: 0; list-style: none; }
+  .masala-announce__slide {
+    grid-area: 1 / 1;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.8rem);
+    transition:
+      opacity var(--masala-dur) var(--masala-ease),
+      transform var(--masala-dur) var(--masala-ease),
+      visibility 0s linear var(--masala-dur);
+  }
+  .masala-announce__slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 180ms;
+  }
+  .masala-announce__slide.is-leaving { transform: translateY(-0.8rem); transition-duration: 220ms; }
+
+  .masala-announce__arrow,
+  .masala-announce__dismiss {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    opacity: 0.75;
+    cursor: pointer;
+    transition: opacity var(--masala-dur-fast), background-color var(--masala-dur-fast);
+  }
+  .masala-announce__arrow svg,
+  .masala-announce__dismiss svg { width: 1.6rem; height: 1.6rem; }
+  @media (hover: hover) {
+    .masala-announce__arrow:hover,
+    .masala-announce__dismiss:hover { opacity: 1; background: rgba(var(--color-foreground), 0.1); }
+  }
+
+  /* Ticker mode */
+  .masala-announce--ticker .masala-announce__viewport {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .masala-announce__track {
+    display: flex;
+    width: max-content;
+    animation: masala-announce-ticker var(--announce-speed, 30s) linear infinite;
+  }
+  .masala-announce--ticker:hover .masala-announce__track,
+  .masala-announce--ticker:focus-within .masala-announce__track,
+  .masala-announce.is-paused .masala-announce__track { animation-play-state: paused; }
+  .masala-announce__group { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
+  .masala-announce__item { display: flex; align-items: center; white-space: nowrap; }
+  .masala-announce__item::after {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-inline: 3.2rem;
+    background: var(--masala-accent-on-scheme);
+    transform: rotate(45deg);
+  }
+  @keyframes masala-announce-ticker {
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @media screen and (max-width: 749px) {
+    .masala-announce { font-size: 1.2rem; }
+    .masala-announce__arrow { width: 3rem; }
+    .masala-announce--rotate .masala-announce__msg .masala-announce__cta { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masala-announce__slide { transition: none; transform: none; }
+    .masala-announce__track { animation: none; }
+    /* Static ticker: show the first group only, wrapped */
+    .masala-announce--ticker .masala-announce__viewport { -webkit-mask-image: none; mask-image: none; }
+    .masala-announce__track { width: 100%; justify-content: center; }
+    .masala-announce__group[aria-hidden='true'],
+    .masala-announce__item[aria-hidden='true'] { display: none; }
+    .masala-announce__item:last-of-type::after { display: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "aside",
+  "class": "masala-announce-section",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-6"
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Display",
+      "default": "rotate",
+      "options": [
+        { "value": "rotate", "label": "Rotate one at a time" },
+        { "value": "ticker", "label": "Scrolling ticker" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "interval",
+      "label": "Rotate every",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5,
+      "visible_if": "{{ section.settings.mode == 'rotate' }}"
+    },
+    {
+      "type": "range",
+      "id": "ticker_speed",
+      "label": "Ticker loop duration",
+      "info": "Higher is slower.",
+      "min": 15,
+      "max": 90,
+      "step": 5,
+      "unit": "s",
+      "default": 40,
+      "visible_if": "{{ section.settings.mode == 'ticker' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "dismissible",
+      "label": "Let visitors close the bar",
+      "info": "Stays closed for the browsing session; re-appears when you change the messages.",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "Free shipping on orders above ₹499"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "spark", "label": "Sparkle" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "tag", "label": "Offer tag" },
+            { "value": "chilli", "label": "Chilli" },
+            { "value": "shield", "label": "Shield / quality" }
+          ]
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label",
+          "info": "Shown after the text, e.g. \"Shop now\". Without a label the whole message is the link."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "blocks": [
+        { "type": "message", "settings": { "text": "Free shipping on orders above ₹499", "icon": "truck" } },
+        { "type": "message", "settings": { "text": "Small-batch, <strong>cool-ground</strong> every week", "icon": "leaf" } }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  }
+}
+{% endschema %}

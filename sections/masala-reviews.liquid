@@ -1,0 +1,129 @@
+{%- liquid
+  assign heading_id = 'ReviewsHeading-' | append: section.id
+  assign testimonials = section.settings.testimonials
+  if testimonials == blank
+    assign testimonials = shop.metaobjects.testimonial.values
+  endif
+
+  # Rating summary only from real (non-sample) reviews
+  assign real_count = 0
+  assign real_sum = 0
+  for t in testimonials
+    unless t.is_sample.value
+      assign real_count = real_count | plus: 1
+      assign r = t.rating.value | default: 5
+      assign real_sum = real_sum | plus: r
+    endunless
+  endfor
+  assign show_summary = false
+  if section.settings.show_summary and real_count >= section.settings.summary_min
+    assign show_summary = true
+    assign avg = real_sum | times: 1.0 | divided_by: real_count | round: 1
+  endif
+  assign apps = section.blocks | where: 'type', '@app'
+-%}
+{{ 'masala-content.css' | asset_url | stylesheet_tag }}
+<section class="masala-section masala-reviews color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <masala-carousel class="masala-container" data-label="{{ section.settings.heading | strip_html | escape }}" data-autoplay="{{ section.settings.autoplay }}" data-loop>
+    {%- liquid
+      capture aside
+        if show_summary
+          echo '<div class="masala-reviews__summary">'
+          echo '<span class="masala-reviews__avg">'
+          echo avg
+          echo '</span><span class="masala-reviews__meta"><span class="masala-rating" style="--rating: '
+          echo avg
+          echo ';"><span class="masala-rating__stars" aria-hidden="true">★★★★★</span></span><span>'
+          echo 'masala.reviews.based_on' | t: count: real_count
+          echo '</span></span></div>'
+        endif
+        echo '<div class="masala-carousel__nav">'
+        render 'masala-carousel-arrows'
+        echo '</div>'
+      endcapture
+      render 'masala-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, text: section.settings.text, id: heading_id, aside: aside
+    -%}
+
+    {%- for block in apps -%}
+      <div class="masala-reviews__app" {{ block.shopify_attributes }}>{% render block %}</div>
+    {%- endfor -%}
+
+    {%- if section.settings.show_testimonials and testimonials.size > 0 -%}
+      <div
+        class="masala-carousel__track"
+        data-carousel-track
+        tabindex="0"
+        role="region"
+        aria-labelledby="{{ heading_id }}"
+        style="--per-view-mobile: 1.1; --per-view-tablet: 2; --per-view-desktop: 3;"
+      >
+        <ul class="masala-carousel__list" role="list">
+          {%- for t in testimonials limit: section.settings.limit -%}
+            <li class="masala-carousel__slide masala-reviews__slide">{% render 'masala-testimonial-card', testimonial: t %}</li>
+          {%- endfor -%}
+        </ul>
+      </div>
+      <div class="masala-carousel__dots masala-reviews__dots" data-carousel-dots data-dot-label="{{ 'masala.carousel.go_to_page' | t }}"></div>
+    {%- endif -%}
+  </masala-carousel>
+</section>
+
+<script src="{{ 'masala-carousel.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* Reviews (sections/masala-reviews.liquid) — card styles in assets/masala-content.css */
+  .masala-reviews { overflow: hidden; }
+  .masala-reviews::after {
+    content: '“';
+    position: absolute;
+    top: 0.04em;
+    right: 4%;
+    font-family: var(--font-heading-family);
+    font-size: clamp(24rem, 30vw, 44rem);
+    line-height: 1;
+    color: rgba(var(--color-foreground), 0.06);
+    pointer-events: none;
+  }
+  .masala-reviews .masala-container { position: relative; z-index: 1; }
+  .masala-reviews__summary { display: flex; align-items: center; gap: 1.2rem; padding-right: 2rem; border-right: 1px solid rgba(var(--color-foreground), 0.15); }
+  .masala-reviews__avg { font-family: var(--font-heading-family); font-size: 4.8rem; line-height: 1; letter-spacing: -0.03em; }
+  .masala-reviews__meta { display: grid; gap: 0.2rem; font-size: 1.3rem; color: rgba(var(--color-foreground), 0.7); }
+  .masala-reviews__slide .masala-testimonial {
+    background: rgb(var(--color-background));
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.08), var(--masala-shadow-soft);
+    transition: transform var(--masala-dur) var(--masala-ease);
+  }
+  .masala-reviews__slide .masala-testimonial__quote p { font-family: var(--font-heading-family); font-size: 2rem; line-height: 1.45; }
+  @media (hover: hover) {
+    .masala-reviews__slide .masala-testimonial:hover { transform: translateY(-0.4rem); }
+  }
+  .masala-reviews__dots { margin-top: 0.8rem; }
+  .masala-reviews__app { margin-bottom: var(--masala-space-6); }
+  @media screen and (max-width: 749px) {
+    .masala-reviews__summary { border: 0; padding: 0; }
+    .masala-reviews .masala-carousel__nav { display: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Reviews",
+  "tag": "div",
+  "class": "masala-reviews-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Kitchen notes" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Loved in <em>kitchens</em> across India" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "checkbox", "id": "show_testimonials", "label": "Show testimonial metaobjects", "default": true },
+    { "type": "metaobject_list", "id": "testimonials", "label": "Testimonials", "metaobject_type": "testimonial", "limit": 12, "info": "Leave empty to show all. Entries marked Sample show a visible label." },
+    { "type": "range", "id": "limit", "label": "Maximum testimonials", "min": 3, "max": 12, "step": 1, "default": 9 },
+    { "type": "range", "id": "autoplay", "label": "Auto-advance every (0 = off)", "min": 0, "max": 10, "step": 1, "unit": "s", "default": 0 },
+    { "type": "checkbox", "id": "show_summary", "label": "Show average rating", "default": true, "info": "Calculated only from non-sample testimonials." },
+    { "type": "range", "id": "summary_min", "label": "Minimum reviews before showing the average", "min": 1, "max": 20, "step": 1, "default": 5 }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Reviews" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

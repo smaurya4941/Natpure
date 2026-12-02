@@ -1,10 +1,13 @@
 /**
- * Masala motion — scroll reveal.
- * Elements: [data-reveal] (optional value: fade | zoom | mask)
+ * Masala motion — scroll reveal + parallax.
+ *
+ * Reveal:   [data-reveal] (optional value: fade | zoom | mask)
  * Stagger:  [data-reveal-stagger] → each [data-reveal] child gets --reveal-index
+ * Parallax: [data-parallax="0.12"] → translateY by (distance from viewport centre × speed);
+ *           applied through the --parallax custom property so components decide what moves.
  *
  * Active only when <html> has .masala-motion (added in <head> when the theme's
- * "Reveal sections on scroll" setting is on and reduced motion is not requested).
+ * "Reveal content on scroll" setting is on and reduced motion is not requested).
  * Re-binds when sections are re-rendered in the Theme Editor.
  */
 (() => {
@@ -13,6 +16,7 @@
 
   const designMode = Boolean(window.Shopify && window.Shopify.designMode);
 
+  /* ---------- Reveal ---------- */
   const reveal = (el) => el.classList.add('is-revealed');
 
   const observer =
@@ -29,6 +33,46 @@
         )
       : null;
 
+  /* ---------- Parallax ---------- */
+  const parallaxItems = new Set();
+  const inView = new Set();
+  let ticking = false;
+
+  const parallaxObserver =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) inView.add(entry.target);
+              else inView.delete(entry.target);
+            });
+            requestParallax();
+          },
+          { rootMargin: '20% 0px' }
+        )
+      : null;
+
+  const updateParallax = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    inView.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const speed = Number(el.dataset.parallax) || 0.1;
+      const offset = (rect.top + rect.height / 2 - vh / 2) * speed * -1;
+      el.style.setProperty('--parallax', `${offset.toFixed(1)}px`);
+    });
+  };
+
+  function requestParallax() {
+    if (ticking || inView.size === 0) return;
+    ticking = true;
+    requestAnimationFrame(updateParallax);
+  }
+
+  window.addEventListener('scroll', requestParallax, { passive: true });
+  window.addEventListener('resize', requestParallax, { passive: true });
+
+  /* ---------- Binding ---------- */
   const bind = (scope = document) => {
     scope.querySelectorAll('[data-reveal-stagger]').forEach((group) => {
       group.querySelectorAll('[data-reveal]').forEach((child, index) => {
@@ -41,6 +85,14 @@
       if (designMode || !observer) return reveal(el);
       observer.observe(el);
     });
+
+    if (parallaxObserver) {
+      scope.querySelectorAll('[data-parallax]').forEach((el) => {
+        if (parallaxItems.has(el)) return;
+        parallaxItems.add(el);
+        parallaxObserver.observe(el);
+      });
+    }
   };
 
   const init = () => {
@@ -55,4 +107,11 @@
   }
 
   document.addEventListener('shopify:section:load', (event) => bind(event.target));
+  document.addEventListener('shopify:section:unload', (event) => {
+    event.target.querySelectorAll('[data-parallax]').forEach((el) => {
+      parallaxItems.delete(el);
+      inView.delete(el);
+      if (parallaxObserver) parallaxObserver.unobserve(el);
+    });
+  });
 })();

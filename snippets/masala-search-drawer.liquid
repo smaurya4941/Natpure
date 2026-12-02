@@ -1,0 +1,108 @@
+{% doc %}
+  Search overlay (drops from the top). Rendered by sections/masala-header.liquid.
+  Before typing: popular searches + trending products (Theme settings → Search).
+  While typing: <masala-predictive-search> (assets/masala-search.js) renders
+  sections/masala-predictive-search.liquid via /search/suggest.
+  Without JS the form submits to /search.
+
+  @param {string} scheme - Color scheme id
+{% enddoc %}
+{%- liquid
+  assign popular = settings.search_popular | split: ','
+  assign trending = settings.search_collection
+-%}
+<masala-drawer id="SearchDrawer" data-side="top" class="masala-search-drawer">
+  <div class="masala-drawer__overlay" data-masala-close></div>
+  <div
+    class="masala-drawer__panel color-{{ scheme }}"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'masala.search.label' | t }}"
+    tabindex="-1"
+  >
+    <masala-predictive-search
+      class="masala-search"
+      data-enabled="{{ settings.predictive_search }}"
+      data-section-id="masala-predictive-search"
+      data-loading-text="{{ 'masala.search.loading' | t | escape }}"
+      data-error-text="{{ 'masala.search.error' | t | escape }}"
+    >
+      <div class="masala-search__bar">
+        <form action="{{ routes.search_url }}" method="get" role="search" class="masala-search__form" id="MasalaSearchForm">
+          <label for="MasalaSearchInput" class="masala-visually-hidden">{{ 'masala.search.label' | t }}</label>
+          {%- render 'masala-icon', name: 'search', class: 'masala-search__icon' -%}
+          <input
+            id="MasalaSearchInput"
+            class="masala-search__input"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'masala.search.placeholder' | t }}"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="MasalaSearchResults"
+            aria-haspopup="listbox"
+            data-autofocus
+          >
+          <input type="hidden" name="options[prefix]" value="last">
+          <button type="reset" class="masala-icon-btn masala-search__reset" data-search-reset hidden>
+            {%- render 'masala-icon', name: 'close' -%}
+            <span class="masala-visually-hidden">{{ 'masala.search.clear' | t }}</span>
+          </button>
+          <button type="submit" class="masala-btn masala-btn--sm masala-search__submit">
+            {{- 'masala.search.submit' | t -}}
+          </button>
+        </form>
+        <button type="button" class="masala-icon-btn masala-icon-btn--outline masala-close" data-masala-close>
+          {%- render 'masala-icon', name: 'close' -%}
+          <span class="masala-visually-hidden">{{ 'masala.general.close' | t }}</span>
+        </button>
+      </div>
+
+      <div class="masala-search__body">
+        {%- comment -%} Default state (before typing) {%- endcomment -%}
+        <div class="masala-search__default" data-search-default>
+          {%- if popular.size > 0 and settings.search_popular != blank -%}
+            <div class="masala-search__group">
+              <p class="masala-search__group-title">{{ 'masala.search.popular' | t }}</p>
+              <ul class="masala-chip-list" role="list">
+                {%- for term in popular -%}
+                  {%- assign term = term | strip -%}
+                  {%- if term != blank -%}
+                    <li>
+                      <a class="masala-search__chip" href="{{ routes.search_url }}?q={{ term | url_encode }}&options%5Bprefix%5D=last" data-search-term="{{ term | escape }}">
+                        {%- render 'masala-icon', name: 'search' -%}
+                        {{- term | escape -}}
+                      </a>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+
+          {%- if trending != blank and trending.products_count > 0 -%}
+            <div class="masala-search__group">
+              <p class="masala-search__group-title">{{ 'masala.search.trending' | t }}</p>
+              <ul class="masala-search__products masala-search__products--grid" role="list">
+                {%- for product in trending.products limit: 4 -%}
+                  <li>{% render 'masala-search-product', product: product %}</li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} Predictive results land here {%- endcomment -%}
+        <div id="MasalaSearchResults" class="masala-search__results" data-search-results hidden></div>
+        <p class="masala-visually-hidden" role="status" aria-live="polite" data-search-status></p>
+      </div>
+    </masala-predictive-search>
+  </div>
+</masala-drawer>

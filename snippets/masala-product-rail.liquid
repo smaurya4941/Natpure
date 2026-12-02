@@ -1,0 +1,47 @@
+{% doc %}
+  Product rail: a <masala-carousel> of product cards for a collection, with a
+  progress bar and arrows. Rendered inline for the first view and by
+  sections/masala-product-rail.liquid (Section Rendering API) for tabs / dishes
+  fetched on demand.
+
+  @param {object} collection - The collection
+  @param {string} section_id - Namespaces product-form ids
+  @param {number} [limit] - Products to show (default 8)
+  @param {number} [per_view] - Cards visible on desktop (default 4)
+  @param {string} [class] - Extra classes on the carousel
+
+  @example
+  {% render 'masala-product-rail', collection: collection, section_id: section.id, per_view: 3 %}
+{% enddoc %}
+{%- liquid
+  assign rail_limit = limit | default: 8
+  assign rail_per_view = per_view | default: 4
+  assign rail_desktop_vw = 100 | divided_by: rail_per_view
+-%}
+<masala-carousel class="masala-rail {{ class }}" data-product-rail>
+  <div
+    class="masala-carousel__track"
+    data-carousel-track
+    tabindex="0"
+    role="region"
+    aria-label="{{ collection.title | escape }}"
+    style="--per-view-mobile: 1.6; --per-view-tablet: 2.5; --per-view-desktop: {{ rail_per_view }};"
+  >
+    <ul class="masala-carousel__list" role="list">
+      {%- for product in collection.products limit: rail_limit -%}
+        <li class="masala-carousel__slide">
+          {%- liquid
+            assign card_sizes = '(min-width: 1200px) ' | append: rail_desktop_vw | append: 'vw, (min-width: 750px) 38vw, 62vw'
+            render 'masala-product-card', product: product, section_id: section_id, uid: '-rail', sizes: card_sizes
+          -%}
+        </li>
+      {%- else -%}
+        <li class="masala-carousel__slide"><p class="masala-muted">{{ 'masala.sections.choose_collection' | t }}</p></li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  <div class="masala-rail__foot">
+    <div class="masala-carousel__bar" aria-hidden="true"><span data-carousel-bar></span></div>
+    <div class="masala-carousel__nav">{% render 'masala-carousel-arrows', counter: false %}</div>
+  </div>
+</masala-carousel>

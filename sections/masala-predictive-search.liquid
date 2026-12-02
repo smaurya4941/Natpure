@@ -1,0 +1,133 @@
+{%- comment -%}
+  Predictive search results. Not placed on templates — rendered on demand by
+  assets/masala-search.js through the Section Rendering API:
+    /search/suggest?q=…&resources[type]=product,collection,page,article,query&section_id=masala-predictive-search
+  Every result is a role="option" inside the listbox #MasalaSearchListbox so the
+  combobox in snippets/masala-search-drawer.liquid can move through them with arrows.
+{%- endcomment -%}
+{%- liquid
+  assign ps = predictive_search
+  assign products = ps.resources.products
+  assign collections = ps.resources.collections
+  assign pages = ps.resources.pages
+  assign articles = ps.resources.articles
+  assign queries = ps.resources.queries
+
+  assign has_aside = false
+  if queries.size > 0 or collections.size > 0 or pages.size > 0 or articles.size > 0
+    assign has_aside = true
+  endif
+  assign total = products.size | plus: collections.size | plus: pages.size | plus: articles.size | plus: queries.size
+-%}
+{%- if ps.performed -%}
+  <div id="MasalaSearchListbox" role="listbox" aria-label="{{ 'masala.search.suggestions' | t }}" data-result-count="{{ total }}">
+    {%- if total > 0 -%}
+      <div class="masala-presults{% if has_aside %} has-aside{% endif %}">
+        {%- if has_aside -%}
+          <div class="masala-presults__aside">
+            {%- if queries.size > 0 -%}
+              <div class="masala-search__group" role="group" aria-labelledby="PresultsQueries">
+                <p class="masala-search__group-title" id="PresultsQueries">{{ 'masala.search.suggestions' | t }}</p>
+                <ul class="masala-presults__list" role="presentation">
+                  {%- for query in queries -%}
+                    <li role="presentation">
+                      <a class="masala-presults__link" href="{{ query.url }}" id="presult-q-{{ forloop.index }}" role="option" aria-selected="false">
+                        <span>{{ query.styled_text }}</span>
+                        {%- render 'masala-icon', name: 'search' -%}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            {%- if collections.size > 0 -%}
+              <div class="masala-search__group" role="group" aria-labelledby="PresultsCollections">
+                <p class="masala-search__group-title" id="PresultsCollections">{{ 'masala.search.collections' | t }}</p>
+                <ul class="masala-presults__list" role="presentation">
+                  {%- for collection in collections -%}
+                    <li role="presentation">
+                      <a class="masala-presults__link" href="{{ collection.url }}" id="presult-c-{{ forloop.index }}" role="option" aria-selected="false">
+                        <span>{{ collection.title | escape | highlight: ps.terms }}</span>
+                        {%- render 'masala-icon', name: 'arrow-right' -%}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            {%- if articles.size > 0 -%}
+              <div class="masala-search__group" role="group" aria-labelledby="PresultsArticles">
+                <p class="masala-search__group-title" id="PresultsArticles">{{ 'masala.search.articles' | t }}</p>
+                <ul class="masala-presults__list" role="presentation">
+                  {%- for article in articles -%}
+                    <li role="presentation">
+                      <a class="masala-presults__link" href="{{ article.url }}" id="presult-a-{{ forloop.index }}" role="option" aria-selected="false">
+                        <span>{{ article.title | escape | highlight: ps.terms }}</span>
+                        {%- render 'masala-icon', name: 'arrow-right' -%}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            {%- if pages.size > 0 -%}
+              <div class="masala-search__group" role="group" aria-labelledby="PresultsPages">
+                <p class="masala-search__group-title" id="PresultsPages">{{ 'masala.search.pages' | t }}</p>
+                <ul class="masala-presults__list" role="presentation">
+                  {%- for page in pages -%}
+                    <li role="presentation">
+                      <a class="masala-presults__link" href="{{ page.url }}" id="presult-p-{{ forloop.index }}" role="option" aria-selected="false">
+                        <span>{{ page.title | escape | highlight: ps.terms }}</span>
+                        {%- render 'masala-icon', name: 'arrow-right' -%}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="masala-search__group">
+          {%- if products.size > 0 -%}
+            <p class="masala-search__group-title" id="PresultsProducts">{{ 'masala.search.products' | t }}</p>
+            <ul class="masala-search__products masala-presults__products" role="group" aria-labelledby="PresultsProducts">
+              {%- for product in products -%}
+                <li role="presentation">
+                  {%- assign option_id = 'presult-pr-' | append: forloop.index -%}
+                  {%- render 'masala-search-product', product: product, terms: ps.terms, option_id: option_id, uid: 'ps' -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          <button type="submit" form="MasalaSearchForm" class="masala-presults__all" id="presult-all" role="option" aria-selected="false">
+            <span>{{ 'masala.search.view_all' | t: terms: ps.terms }}</span>
+            {%- render 'masala-icon', name: 'arrow-right' -%}
+          </button>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="masala-presults__empty">
+        <p class="masala-presults__empty-title">{{ 'masala.search.no_results' | t: terms: ps.terms }}</p>
+        <p class="masala-muted">{{ 'masala.search.no_results_hint' | t }}</p>
+        <div>
+          <button type="submit" form="MasalaSearchForm" class="masala-btn masala-btn--secondary masala-btn--sm" id="presult-all" role="option" aria-selected="false">
+            {{- 'masala.search.search_for' | t: terms: ps.terms -}}
+          </button>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+  <span hidden data-results-status>{{ 'masala.search.results' | t: count: total }}</span>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Predictive search",
+  "settings": []
+}
+{% endschema %}

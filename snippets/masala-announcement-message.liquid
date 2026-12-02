@@ -1,0 +1,32 @@
+{% doc %}
+  One announcement-bar message (used by sections/masala-announcement.liquid).
+
+  @param {object} block - Message block
+  @param {boolean} [tabbable] - true when this copy is hidden (ticker duplicate / inactive slide): link gets tabindex="-1"
+{% enddoc %}
+{%- liquid
+  assign icon = block.settings.icon
+  assign link = block.settings.link
+-%}
+{%- capture inner -%}
+  {%- if icon != 'none' and icon != blank -%}
+    {%- render 'masala-icon', name: icon -%}
+  {%- endif -%}
+  <span>{{ block.settings.text }}</span>
+  {%- if link != blank and block.settings.link_label != blank -%}
+    <span class="masala-announce__cta">{{ block.settings.link_label | escape }}</span>
+  {%- endif -%}
+{%- endcapture -%}
+{%- if link != blank -%}
+  <a
+    class="masala-announce__msg"
+    href="{{ link }}"
+    {% if tabbable %}
+      tabindex="-1"
+    {% endif %}
+  >
+    {{- inner -}}
+  </a>
+{%- else -%}
+  <p class="masala-announce__msg">{{ inner }}</p>
+{%- endif -%}

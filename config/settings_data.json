@@ -78,6 +78,22 @@
     "masala_card_show_sizes": true,
     "masala_card_quick_add": true,
     "masala_placeholder_art": true,
-    "masala_motion": true
+    "masala_motion": true,
+    "cart_type": "drawer",
+    "cart_scheme": "scheme-2",
+    "free_shipping_threshold": 499,
+    "cart_show_note": true,
+    "cart_upsell_collection": "bestsellers",
+    "cart_upsell_heading": "Goes well with",
+    "cart_empty_collection": "bestsellers",
+    "cart_show_login": true,
+    "cart_trust_text": "Secure checkout · UPI, cards & COD",
+    "predictive_search": true,
+    "search_popular": "Garam masala, Turmeric, Biryani, Chaat masala, Whole spices",
+    "search_collection": "bestsellers",
+    "whatsapp_float": true,
+    "whatsapp_label": "Chat with us",
+    "whatsapp_position": "right",
+    "whatsapp_message": "Hi! I have a question about your masalas."
   }
 }

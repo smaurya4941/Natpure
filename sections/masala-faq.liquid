@@ -1,0 +1,155 @@
+{%- liquid
+  assign heading_id = 'FaqHeading-' | append: section.id
+  assign qa_blocks = section.blocks | where: 'type', 'question'
+  assign faqs = shop.metaobjects.faq.values
+-%}
+{{ 'masala-content.css' | asset_url | stylesheet_tag }}
+<section class="masala-section masala-faq-sec color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <div class="masala-container masala-faq-sec__grid">
+    <div class="masala-faq-sec__intro">
+      {%- render 'masala-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, text: section.settings.text, id: heading_id -%}
+
+      {%- if section.settings.show_contact -%}
+        {%- capture wa_url -%}{%- render 'masala-whatsapp', variant: 'url' -%}{%- endcapture -%}
+        <div class="masala-faq-sec__help" data-reveal>
+          <span class="masala-faq-sec__help-icon">{% render 'masala-icon', name: 'chef' %}</span>
+          <div>
+            <p class="masala-faq-sec__help-title">{{ section.settings.contact_heading | escape }}</p>
+            <p class="masala-faq-sec__help-text">{{ section.settings.contact_text | escape }}</p>
+            <div class="masala-faq-sec__help-actions">
+              {%- if wa_url != blank -%}
+                <a class="masala-btn masala-btn--sm masala-faq-sec__wa" href="{{ wa_url }}" target="_blank" rel="noopener">
+                  {%- render 'masala-icon', name: 'whatsapp', class: 'masala-btn__arrow' -%}
+                  {{- 'masala.whatsapp.label' | t -}}
+                </a>
+              {%- endif -%}
+              <a class="masala-btn masala-btn--sm masala-btn--secondary" href="{{ section.settings.contact_link | default: '/pages/contact' }}">
+                {{- section.settings.contact_label | escape -}}
+              </a>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="masala-faq-sec__list" data-reveal>
+      {%- if section.settings.source == 'blocks' and qa_blocks.size > 0 -%}
+        <div class="masala-faq">
+          {%- for block in qa_blocks -%}
+            <details class="masala-faq__item"{% if forloop.first and section.settings.open_first %} open{% endif %} {{ block.shopify_attributes }}>
+              <summary class="masala-faq__q">
+                <span>{{ block.settings.question | escape }}</span>
+                <span class="masala-faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="masala-faq__a masala-rte">{{ block.settings.answer }}</div>
+            </details>
+          {%- endfor -%}
+        </div>
+        {%- if section.settings.schema -%}
+          <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              "mainEntity": [
+                {%- for block in qa_blocks -%}
+                  {
+                    "@type": "Question",
+                    "name": {{ block.settings.question | json }},
+                    "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | json }} }
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ]
+            }
+          </script>
+        {%- endif -%}
+      {%- else -%}
+        {%- render 'masala-faq', faqs: faqs, group: section.settings.group, schema: section.settings.schema, open_first: section.settings.open_first -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  /* FAQ (sections/masala-faq.liquid) — accordion styles in assets/masala-content.css */
+  .masala-faq-sec__grid { display: grid; gap: var(--masala-space-7); }
+  @media screen and (min-width: 990px) {
+    .masala-faq-sec__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--masala-space-9); align-items: start; }
+    .masala-faq-sec__intro { position: sticky; top: calc(var(--masala-header-height, 8rem) + 3.2rem); }
+  }
+  .masala-faq-sec__intro .masala-heading { margin-bottom: var(--masala-space-6); }
+  .masala-faq-sec__help {
+    display: grid;
+    grid-template-columns: 5.6rem minmax(0, 1fr);
+    gap: 1.6rem;
+    padding: 2.4rem;
+    border-radius: var(--masala-radius-lg);
+    background: rgba(var(--color-foreground), 0.05);
+  }
+  .masala-faq-sec__help-icon {
+    display: grid;
+    place-items: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    border-radius: 50%;
+    background: var(--masala-turmeric);
+    color: var(--masala-ink);
+  }
+  .masala-faq-sec__help-icon svg { width: 2.6rem; height: 2.6rem; }
+  .masala-faq-sec__help-title { margin: 0; font-family: var(--font-heading-family); font-size: 2.2rem; line-height: 1.2; }
+  .masala-faq-sec__help-text { margin: 0.4rem 0 1.6rem; color: rgba(var(--color-foreground), 0.72); }
+  .masala-faq-sec__help-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .masala-faq-sec__wa { --btn-bg: #1f7a4d; --btn-border: #1f7a4d; --btn-fg: #fff; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "FAQ",
+  "tag": "div",
+  "class": "masala-faq-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Good to know" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Questions, <em>answered</em>" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Questions from",
+      "default": "metaobjects",
+      "options": [{ "value": "metaobjects", "label": "FAQ metaobjects" }, { "value": "blocks", "label": "Blocks in this section" }]
+    },
+    {
+      "type": "select",
+      "id": "group",
+      "label": "Metaobject group",
+      "default": "",
+      "options": [
+        { "value": "", "label": "All" },
+        { "value": "Orders & delivery", "label": "Orders & delivery" },
+        { "value": "Products", "label": "Products" },
+        { "value": "Payments & returns", "label": "Payments & returns" }
+      ]
+    },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first question", "default": true },
+    { "type": "checkbox", "id": "schema", "label": "Add FAQ structured data", "info": "Use on one section per page.", "default": true },
+    { "type": "header", "content": "Help card" },
+    { "type": "checkbox", "id": "show_contact", "label": "Show help card", "default": true },
+    { "type": "text", "id": "contact_heading", "label": "Heading", "default": "Still curious?" },
+    { "type": "text", "id": "contact_text", "label": "Text", "default": "Our team replies within a working day." },
+    { "type": "text", "id": "contact_label", "label": "Button label", "default": "Contact us" },
+    { "type": "url", "id": "contact_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How should I store my spices?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Keep packs sealed in a cool, dry place away from sunlight.</p>" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "FAQ" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

@@ -1,0 +1,171 @@
+{%- liquid
+  assign items = section.blocks
+  assign rows = 1
+  if section.settings.two_rows
+    assign rows = 2
+  endif
+-%}
+{%- if items.size > 0 -%}
+  <section
+    class="masala-marquee masala-full color-{{ section.settings.color_scheme }} masala-marquee--{{ section.settings.size }}{% if section.settings.tilt %} masala-marquee--tilt{% endif %}"
+    aria-label="{{ section.settings.label | escape }}"
+    style="--marquee-speed: {{ section.settings.speed }}s;"
+  >
+    {%- comment -%} Screen readers get the words once, as a list {%- endcomment -%}
+    <ul class="masala-visually-hidden">
+      {%- for block in items -%}
+        <li>{{ block.settings.text | escape }}</li>
+      {%- endfor -%}
+    </ul>
+    {%- for row in (1..rows) -%}
+      {%- liquid
+        assign direction = section.settings.direction
+        if row == 2
+          if direction == 'left'
+            assign direction = 'right'
+          else
+            assign direction = 'left'
+          endif
+        endif
+      -%}
+      <div class="masala-marquee__row masala-marquee__row--{{ direction }}{% if row == 2 %} masala-marquee__row--alt{% endif %}" aria-hidden="true">
+        <div class="masala-marquee__track">
+          {%- for copy in (1..2) -%}
+            <div class="masala-marquee__group">
+              {%- for repeat in (1..2) -%}
+                {%- for block in items -%}
+                  {%- liquid
+                    assign outline = false
+                    if section.settings.alternate
+                      assign mod = forloop.index | modulo: 2
+                      if mod == 0
+                        assign outline = true
+                      endif
+                      if row == 2
+                        assign outline = true
+                        if mod == 0
+                          assign outline = false
+                        endif
+                      endif
+                    endif
+                  -%}
+                  <span class="masala-marquee__item"{% if copy == 1 and repeat == 1 and row == 1 %} {{ block.shopify_attributes }}{% endif %}>
+                    {%- if block.settings.image -%}
+                      {{ block.settings.image | image_url: width: 240 | image_tag: widths: '120, 240', sizes: '120px', loading: 'lazy', alt: '', class: 'masala-marquee__img' }}
+                    {%- endif -%}
+                    <span class="masala-marquee__word{% if outline %} masala-marquee__word--outline{% endif %}">{{ block.settings.text | escape }}</span>
+                    <span class="masala-marquee__sep">{% render 'masala-icon', name: section.settings.separator %}</span>
+                  </span>
+                {%- endfor -%}
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  /* Marquee (sections/masala-marquee.liquid) */
+  .masala-marquee {
+    --marquee-size: clamp(4rem, 2.4rem + 5vw, 9.6rem);
+    overflow: hidden;
+    padding-block: clamp(3.2rem, 5vw, 6.4rem);
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+  }
+  .masala-marquee--xl { --marquee-size: clamp(5.6rem, 3rem + 8vw, 14.4rem); }
+  .masala-marquee--md { --marquee-size: clamp(3.2rem, 2.2rem + 3vw, 6.4rem); }
+  .masala-marquee--tilt .masala-marquee__row { transform: rotate(-2deg) scale(1.04); }
+  .masala-marquee--tilt .masala-marquee__row--alt { transform: rotate(-2deg) scale(1.04); margin-top: 0.8rem; }
+  .masala-marquee__row { display: flex; overflow: hidden; }
+  .masala-marquee__row--alt { margin-top: 1.6rem; }
+  .masala-marquee__track {
+    display: flex;
+    flex: none;
+    width: max-content;
+    animation: masala-marquee var(--marquee-speed, 40s) linear infinite;
+  }
+  .masala-marquee__row--right .masala-marquee__track { animation-direction: reverse; }
+  .masala-marquee:hover .masala-marquee__track { animation-play-state: paused; }
+  .masala-marquee__group { display: flex; flex: none; align-items: center; }
+  .masala-marquee__item { display: inline-flex; align-items: center; gap: clamp(1.6rem, 2vw, 3.2rem); padding-right: clamp(1.6rem, 2vw, 3.2rem); }
+  .masala-marquee__word {
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: var(--marquee-size);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .masala-marquee__word--outline {
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(var(--color-foreground));
+  }
+  .masala-marquee__sep { display: grid; width: calc(var(--marquee-size) * 0.42); aspect-ratio: 1; color: var(--masala-accent-on-scheme); }
+  .masala-marquee__sep svg { width: 100%; height: 100%; animation: masala-marquee-spin 12s linear infinite; }
+  .masala-marquee__img {
+    width: calc(var(--marquee-size) * 1.1);
+    height: calc(var(--marquee-size) * 1.1);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  @keyframes masala-marquee { to { transform: translate3d(-50%, 0, 0); } }
+  @keyframes masala-marquee-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-marquee__track,
+    .masala-marquee__sep svg { animation: none; }
+    .masala-marquee__row--alt { display: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Marquee",
+  "tag": "div",
+  "class": "masala-marquee-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" },
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "What goes into our masalas" },
+    { "type": "select", "id": "size", "label": "Text size", "default": "lg", "options": [{ "value": "md", "label": "Medium" }, { "value": "lg", "label": "Large" }, { "value": "xl", "label": "Extra large" }] },
+    { "type": "range", "id": "speed", "label": "Loop duration", "info": "Higher is slower.", "min": 20, "max": 120, "step": 5, "default": 50, "unit": "s" },
+    { "type": "select", "id": "direction", "label": "Direction", "default": "left", "options": [{ "value": "left", "label": "Right to left" }, { "value": "right", "label": "Left to right" }] },
+    { "type": "checkbox", "id": "two_rows", "label": "Second row in the opposite direction", "default": true },
+    { "type": "checkbox", "id": "alternate", "label": "Alternate solid and outline words", "default": true },
+    { "type": "checkbox", "id": "tilt", "label": "Slight tilt", "default": false },
+    {
+      "type": "select",
+      "id": "separator",
+      "label": "Separator",
+      "default": "spark",
+      "options": [{ "value": "spark", "label": "Sparkle" }, { "value": "ornament", "label": "Ornament" }, { "value": "chilli", "label": "Chilli" }, { "value": "leaf", "label": "Leaf" }]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Word",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Turmeric" },
+        { "type": "image_picker", "id": "image", "label": "Round image (optional)" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Marquee",
+      "blocks": [
+        { "type": "item", "settings": { "text": "Turmeric" } },
+        { "type": "item", "settings": { "text": "Cardamom" } },
+        { "type": "item", "settings": { "text": "Kashmiri chilli" } },
+        { "type": "item", "settings": { "text": "Cumin" } },
+        { "type": "item", "settings": { "text": "Black pepper" } }
+      ]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

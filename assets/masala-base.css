@@ -554,3 +554,502 @@ html.masala-motion:not(.masala-motion-ready) [data-reveal] { animation: masala-r
 
 /* ---------- Chip list (shared) ---------- */
 .masala-chip-list { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+
+/* ==========================================================================
+   Drawers & modals  (<masala-drawer> in assets/masala-ui.js)
+   Closed drawers are visibility:hidden → nothing inside is focusable.
+   Sides: right (default) · left · top (search) · center (modal)
+   ========================================================================== */
+html.masala-scroll-lock body { padding-right: var(--masala-scrollbar-gap, 0); }
+
+masala-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear var(--masala-dur);
+}
+masala-drawer.is-open {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.masala-drawer__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--masala-ink-rgb), 0.5);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--masala-dur) var(--masala-ease);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+masala-drawer.is-open .masala-drawer__overlay { opacity: 1; }
+
+.masala-drawer__panel {
+  --drawer-pad: clamp(2rem, 4vw, 3.2rem);
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(48rem, 100vw);
+  max-width: 100%;
+  overflow: hidden;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  box-shadow: -24px 0 60px -30px rgba(var(--masala-ink-rgb), 0.5);
+  transform: translate3d(100%, 0, 0);
+  transition: transform var(--masala-dur) var(--masala-ease);
+  outline: none;
+}
+masala-drawer.is-open .masala-drawer__panel { transform: none; }
+
+masala-drawer[data-side='left'] .masala-drawer__panel {
+  right: auto;
+  left: 0;
+  box-shadow: 24px 0 60px -30px rgba(var(--masala-ink-rgb), 0.5);
+  transform: translate3d(-100%, 0, 0);
+}
+masala-drawer[data-side='top'] .masala-drawer__panel {
+  left: 0;
+  bottom: auto;
+  width: 100%;
+  max-height: min(88vh, 72rem);
+  box-shadow: 0 24px 60px -30px rgba(var(--masala-ink-rgb), 0.5);
+  border-radius: 0 0 var(--masala-radius-lg) var(--masala-radius-lg);
+  transform: translate3d(0, -100%, 0);
+}
+masala-drawer.is-open[data-side] .masala-drawer__panel { transform: none; }
+
+@media screen and (max-width: 749px) {
+  masala-drawer[data-side='top'] .masala-drawer__panel { max-height: 100dvh; height: 100dvh; border-radius: 0; }
+}
+
+.masala-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+  padding: 1.8rem var(--drawer-pad);
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+}
+.masala-drawer__title {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  font-size: 2.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.masala-drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--drawer-pad);
+  scrollbar-width: thin;
+}
+.masala-drawer__footer {
+  padding: 2rem var(--drawer-pad) calc(2rem + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(var(--color-foreground), 0.1);
+  background: rgb(var(--color-background));
+}
+
+/* Round icon button (close, steppers, header icons) */
+.masala-icon-btn {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--masala-dur-fast) var(--masala-ease), transform var(--masala-dur-fast) var(--masala-ease);
+}
+.masala-icon-btn svg { width: 2.2rem; height: 2.2rem; }
+@media (hover: hover) {
+  .masala-icon-btn:hover { background: rgba(var(--color-foreground), 0.08); }
+}
+.masala-icon-btn:active { transform: scale(0.94); }
+.masala-icon-btn--outline { box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.18); }
+
+/* Close button: icon rotates on hover */
+.masala-close svg { transition: transform var(--masala-dur) var(--masala-ease); }
+@media (hover: hover) {
+  .masala-close:hover svg { transform: rotate(90deg); }
+}
+
+/* Count bubble (cart) */
+.masala-count {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8rem;
+  height: 1.8rem;
+  padding: 0 0.5rem;
+  border-radius: var(--masala-radius-pill);
+  background: var(--masala-turmeric);
+  color: var(--masala-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+.masala-count[hidden] { display: none; }
+.masala-count.is-bumped { animation: masala-bump 500ms var(--masala-ease); }
+@keyframes masala-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* Social icon row */
+.masala-social { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.masala-social a { color: inherit; }
+.masala-social .masala-icon-btn { width: 4rem; height: 4rem; }
+.masala-social svg { width: 1.9rem; height: 1.9rem; }
+
+/* Generic form field (newsletter, search, cart note) */
+.masala-field {
+  width: 100%;
+  min-height: 5.2rem;
+  padding: 1.2rem 1.6rem;
+  border: 1px solid rgba(var(--color-foreground), 0.25);
+  border-radius: var(--masala-radius-input);
+  background: transparent;
+  color: rgb(var(--color-foreground));
+  font-size: 1.6rem;
+  transition: border-color var(--masala-dur-fast), box-shadow var(--masala-dur-fast);
+}
+.masala-field::placeholder { color: rgba(var(--color-foreground), 0.55); }
+.masala-field:focus { outline: none; border-color: rgb(var(--color-foreground)); box-shadow: 0 0 0 1px rgb(var(--color-foreground)); }
+textarea.masala-field { min-height: 8rem; resize: vertical; }
+
+@media (prefers-reduced-motion: reduce) {
+  masala-drawer,
+  .masala-drawer__overlay,
+  .masala-drawer__panel { transition: none; }
+  .masala-count.is-bumped { animation: none; }
+}
+
+/* ---------- Promo tile (snippets/masala-promo-tile.liquid) ---------- */
+.masala-promo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 30rem;
+  overflow: hidden;
+  border-radius: var(--masala-radius-md);
+  background: var(--masala-chilli);
+  color: var(--masala-ivory);
+  text-decoration: none;
+}
+.masala-promo--green { background: var(--masala-green); }
+.masala-promo__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--masala-dur-slow) var(--masala-ease);
+}
+.masala-promo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(var(--masala-ink-rgb), 0) 35%, rgba(var(--masala-ink-rgb), 0.72) 100%);
+}
+.masala-promo--art::before {
+  background:
+    radial-gradient(circle at 80% 10%, rgba(var(--masala-turmeric-rgb), 0.35), transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(var(--masala-ink-rgb), 0.35), transparent 60%);
+}
+.masala-promo__art {
+  position: absolute;
+  top: -3rem;
+  right: -3rem;
+  z-index: -1;
+  width: 18rem;
+  height: 18rem;
+  color: var(--masala-turmeric);
+  opacity: 0.85;
+  transition: transform var(--masala-dur-slow) var(--masala-ease);
+  --color-background: var(--masala-chilli-rgb);
+}
+.masala-promo--green .masala-promo__art { --color-background: var(--masala-green-rgb); }
+.masala-promo__art svg { width: 100%; height: 100%; }
+.masala-promo__body { display: grid; gap: 0.8rem; padding: 2.4rem; }
+.masala-promo__eyebrow {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: var(--masala-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--masala-turmeric);
+}
+.masala-promo__heading {
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  font-size: 2.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.masala-promo__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.masala-promo__cta svg { width: 1.6rem; height: 1.6rem; transition: transform var(--masala-dur) var(--masala-ease); }
+@media (hover: hover) {
+  a.masala-promo:hover .masala-promo__img { transform: scale(1.06); }
+  a.masala-promo:hover .masala-promo__art { transform: rotate(45deg) scale(1.1); }
+  a.masala-promo:hover .masala-promo__cta svg { transform: translateX(0.4rem); }
+}
+a.masala-promo:focus-visible { outline: 2px solid rgb(var(--color-foreground)); outline-offset: 3px; }
+
+/* ---------- Floating WhatsApp button (snippets/masala-whatsapp.liquid) ---------- */
+.masala-whatsapp {
+  position: fixed;
+  right: max(1.6rem, env(safe-area-inset-right));
+  bottom: max(1.6rem, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  height: 5.6rem;
+  padding: 0 0.4rem 0 0;
+  border-radius: var(--masala-radius-pill);
+  background: #1f7a4d;
+  color: #fff;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+  transition: transform var(--masala-dur) var(--masala-ease), box-shadow var(--masala-dur) var(--masala-ease);
+}
+.masala-whatsapp--left { right: auto; left: max(1.6rem, env(safe-area-inset-left)); }
+.masala-whatsapp__icon { display: grid; place-items: center; width: 5.6rem; height: 5.6rem; flex: none; }
+.masala-whatsapp__icon svg { width: 2.8rem; height: 2.8rem; }
+.masala-whatsapp__label {
+  max-width: 0;
+  overflow: hidden;
+  font-size: 1.4rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width var(--masala-dur) var(--masala-ease), opacity var(--masala-dur) var(--masala-ease), padding var(--masala-dur) var(--masala-ease);
+}
+@media (hover: hover) {
+  .masala-whatsapp:hover { transform: translateY(-0.3rem); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.5); }
+  .masala-whatsapp:hover .masala-whatsapp__label,
+  .masala-whatsapp:focus-visible .masala-whatsapp__label { max-width: 20rem; padding-right: 1.8rem; opacity: 1; }
+}
+.masala-whatsapp:focus-visible { outline: 2px solid #1f7a4d; outline-offset: 3px; }
+html.masala-scroll-lock .masala-whatsapp { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .masala-whatsapp,
+  .masala-whatsapp__label,
+  .masala-promo__img,
+  .masala-promo__art { transition: none; }
+}
+
+/* ==========================================================================
+   Section building blocks (Phase 5)
+   ========================================================================== */
+
+/* Heading aside (link / carousel controls) */
+.masala-heading__aside { display: flex; align-items: center; gap: 1.6rem; }
+
+/* ---------- Media fill (snippets/masala-media.liquid) ---------- */
+.masala-media-fill { position: absolute; inset: 0; overflow: hidden; }
+.masala-media-fill > picture,
+.masala-media-fill > img,
+.masala-media-fill > video,
+.masala-media-fill > svg,
+.masala-media-fill picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Carousel (assets/masala-carousel.js) ---------- */
+masala-carousel { display: block; }
+.masala-carousel__track {
+  --carousel-gap: var(--masala-space-4);
+  --per-view: var(--per-view-mobile, 1.25);
+  margin-inline: calc(-1 * var(--masala-gutter));
+  padding: 0.8rem var(--masala-gutter) 2.4rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--masala-gutter);
+  scrollbar-width: none;
+}
+.masala-carousel__track::-webkit-scrollbar { display: none; }
+.masala-carousel__track:focus-visible { outline-offset: -2px; }
+.masala-carousel__list {
+  display: flex;
+  gap: var(--carousel-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.masala-carousel__slide {
+  flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--carousel-gap)) / var(--per-view));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media screen and (min-width: 750px) {
+  .masala-carousel__track { --carousel-gap: var(--masala-space-5); --per-view: var(--per-view-tablet, 2.4); }
+}
+@media screen and (min-width: 1200px) {
+  .masala-carousel__track { --per-view: var(--per-view-desktop, 4); }
+}
+
+.masala-carousel__nav { display: inline-flex; align-items: center; gap: 1.2rem; }
+.masala-carousel__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 4.8rem;
+  height: 4.8rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(var(--color-foreground));
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.25);
+  cursor: pointer;
+  transition: background-color var(--masala-dur-fast), color var(--masala-dur-fast), box-shadow var(--masala-dur-fast), opacity var(--masala-dur-fast);
+}
+.masala-carousel__arrow svg { width: 2rem; height: 2rem; }
+@media (hover: hover) {
+  .masala-carousel__arrow:not(:disabled):hover { background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); box-shadow: none; }
+}
+.masala-carousel__arrow:disabled { opacity: 0.3; cursor: default; }
+masala-carousel:not(.is-scrollable) .masala-carousel__nav { visibility: hidden; }
+.masala-carousel__counter {
+  min-width: 6.4rem;
+  font-family: var(--font-heading-family);
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.masala-carousel__counter span:first-child { font-size: 2.2rem; }
+.masala-carousel__counter-sep { margin-inline: 0.4rem; opacity: 0.45; }
+
+.masala-carousel__bar {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(var(--color-foreground), 0.15);
+}
+.masala-carousel__bar span {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--color-foreground));
+  transform: scaleX(max(0.08, var(--progress, 0)));
+  transform-origin: left;
+  transition: transform 200ms linear;
+}
+
+.masala-carousel__dots { display: flex; justify-content: center; gap: 0.4rem; }
+.masala-carousel__dot {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.masala-carousel__dot::before {
+  content: '';
+  display: block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: auto;
+  border-radius: var(--masala-radius-pill);
+  background: rgba(var(--color-foreground), 0.25);
+  transition: width var(--masala-dur) var(--masala-ease), background-color var(--masala-dur-fast);
+}
+.masala-carousel__dot[aria-current='true']::before { width: 2rem; background: rgb(var(--color-foreground)); }
+
+/* ---------- Countdown (assets/masala-countdown.js) ---------- */
+masala-countdown { display: block; }
+.masala-countdown__timer { display: flex; gap: 0.8rem; }
+.masala-countdown__unit {
+  display: grid;
+  justify-items: center;
+  min-width: 6rem;
+  padding: 1rem 0.6rem 0.8rem;
+  border-radius: var(--masala-radius-sm);
+  background: rgba(var(--color-foreground), 0.08);
+}
+.masala-countdown__value {
+  font-family: var(--font-heading-family);
+  font-size: 2.8rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.masala-countdown__label { margin-top: 0.4rem; font-size: 1rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.masala-countdown__expired { margin: 0; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .masala-carousel__bar span,
+  .masala-carousel__dot::before { transition: none; }
+}
+.masala-carousel__flip { transform: scaleX(-1); }
+.masala-carousel__counter { margin: 0; }
+
+/* ---------- Product rail (snippets/masala-product-rail.liquid) ---------- */
+masala-carousel.masala-rail { animation: masala-rail-in 600ms var(--masala-ease); }
+@keyframes masala-rail-in { from { opacity: 0; transform: translateY(1.2rem); } }
+.masala-rail__foot { display: flex; align-items: center; gap: 2.4rem; }
+.masala-rail__foot .masala-carousel__bar { flex: 1; }
+.masala-rail__foot .masala-carousel__nav { gap: 0.8rem; }
+@media screen and (max-width: 749px) {
+  .masala-rail__foot .masala-carousel__nav { display: none; }
+}
+/* Panel waiting for a fetched rail */
+.masala-rail-loading { position: relative; min-height: 36rem; }
+.masala-rail-loading::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin: -1.6rem 0 0 -1.6rem;
+  border: 2px solid rgb(var(--color-foreground));
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: masala-spin 700ms linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  masala-carousel.masala-rail { animation: none; }
+}

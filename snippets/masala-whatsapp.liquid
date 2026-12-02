@@ -1,0 +1,45 @@
+{% doc %}
+  WhatsApp chat link built from Theme settings → WhatsApp & support.
+  Renders nothing when no number is set.
+
+  @param {string} [variant] - 'float' (fixed bottom corner button) | 'url' (outputs only the URL) | 'link' (inline link, default)
+  @param {string} [class] - Extra classes (link variant)
+
+  @example
+  {% render 'masala-whatsapp', variant: 'float' %}
+{% enddoc %}
+{%- liquid
+  assign digits = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign wa_url = blank
+  if digits != blank
+    assign wa_url = 'https://wa.me/' | append: digits
+    if settings.whatsapp_message != blank
+      assign message = settings.whatsapp_message | url_encode
+      assign wa_url = wa_url | append: '?text=' | append: message
+    endif
+  endif
+-%}
+{%- if wa_url != blank -%}
+  {%- case variant -%}
+    {%- when 'url' -%}
+      {{- wa_url -}}
+    {%- when 'float' -%}
+      <a
+        class="masala-whatsapp masala-whatsapp--{{ settings.whatsapp_position | default: 'right' }}"
+        href="{{ wa_url }}"
+        target="_blank"
+        rel="noopener"
+        aria-label="{{ 'masala.whatsapp.label' | t }} {{ 'masala.general.new_window' | t }}"
+      >
+        <span class="masala-whatsapp__icon">{% render 'masala-icon', name: 'whatsapp' %}</span>
+        {%- if settings.whatsapp_label != blank -%}
+          <span class="masala-whatsapp__label" aria-hidden="true">{{ settings.whatsapp_label | escape }}</span>
+        {%- endif -%}
+      </a>
+    {%- else -%}
+      <a class="{{ class }}" href="{{ wa_url }}" target="_blank" rel="noopener">
+        {%- render 'masala-icon', name: 'whatsapp' -%}
+        <span>{{ 'masala.whatsapp.label' | t }}</span>
+      </a>
+  {%- endcase -%}
+{%- endif -%}

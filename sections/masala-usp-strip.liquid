@@ -1,0 +1,204 @@
+{%- liquid
+  assign mode = section.settings.layout
+  assign count = section.blocks.size
+-%}
+{%- if count > 0 -%}
+  <section
+    class="masala-usp masala-full color-{{ section.settings.color_scheme }} masala-usp--{{ mode }}"
+    aria-label="{{ section.settings.label | escape }}"
+    style="--usp-speed: {{ section.settings.speed }}s; --usp-count: {{ count }};"
+  >
+    {%- if mode == 'ticker' -%}
+      <div class="masala-usp__viewport">
+        <div class="masala-usp__track">
+          {%- for copy in (1..2) -%}
+            <ul
+              class="masala-usp__group"
+              role="list"
+              {% if copy == 2 %}
+                aria-hidden="true"
+              {% endif %}
+            >
+              {%- for repeat in (1..2) -%}
+                {%- for block in section.blocks -%}
+                  <li
+                    class="masala-usp__chip"
+                    {% if repeat == 2 and copy == 1 %}
+                      aria-hidden="true"
+                    {% endif %}
+                    {% if copy == 1 and repeat == 1 %}
+                      {{ block.shopify_attributes }}
+                    {% endif %}
+                  >
+                    {%- unless block.settings.icon == 'none' -%}
+                      {%- render 'masala-icon', name: block.settings.icon, class: 'masala-usp__icon' -%}
+                    {%- endunless -%}
+                    <span>{{ block.settings.title | escape }}</span>
+                  </li>
+                {%- endfor -%}
+              {%- endfor -%}
+            </ul>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- else -%}
+      <div class="masala-container">
+        <ul class="masala-usp__row" role="list" data-reveal-stagger>
+          {%- for block in section.blocks -%}
+            <li class="masala-usp__item" data-reveal {{ block.shopify_attributes }}>
+              {%- unless block.settings.icon == 'none' -%}
+                <span class="masala-usp__badge">{% render 'masala-icon', name: block.settings.icon, class: 'masala-usp__icon' %}</span>
+              {%- endunless -%}
+              <span class="masala-usp__text">
+                <span class="masala-usp__title">{{ block.settings.title | escape }}</span>
+                {%- if block.settings.text != blank -%}
+                  <span class="masala-usp__sub">{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  /* USP strip (sections/masala-usp-strip.liquid) */
+  .masala-usp { background: rgb(var(--color-background)); color: rgb(var(--color-foreground)); }
+  .masala-usp--row { padding-block: clamp(2.8rem, 4vw, 4.4rem); }
+  .masala-usp__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.4rem 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media screen and (min-width: 990px) {
+    .masala-usp__row { grid-template-columns: repeat(var(--usp-count), minmax(0, 1fr)); gap: 0; }
+    .masala-usp__item { padding-inline: 2.4rem; }
+    .masala-usp__item + .masala-usp__item { border-left: 1px solid rgba(var(--color-foreground), 0.14); }
+    .masala-usp__item:first-child { padding-left: 0; }
+  }
+  .masala-usp__item { display: flex; align-items: center; gap: 1.4rem; }
+  .masala-usp__badge {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 5.2rem;
+    height: 5.2rem;
+    border-radius: 50%;
+    background: rgba(var(--color-foreground), 0.07);
+    color: var(--masala-accent-on-scheme);
+    transition: transform var(--masala-dur) var(--masala-ease), background-color var(--masala-dur);
+  }
+  .masala-usp__icon { width: 2.4rem; height: 2.4rem; flex: none; }
+  @media (hover: hover) {
+    .masala-usp__item:hover .masala-usp__badge { transform: rotate(-8deg) scale(1.06); background: rgba(var(--color-foreground), 0.12); }
+  }
+  .masala-usp__text { display: grid; gap: 0.2rem; min-width: 0; }
+  .masala-usp__title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+  .masala-usp__sub { font-size: 1.3rem; line-height: 1.4; color: rgba(var(--color-foreground), 0.7); }
+  @media screen and (max-width: 749px) {
+    .masala-usp__item { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .masala-usp__badge { width: 4.4rem; height: 4.4rem; }
+    .masala-usp__icon { width: 2rem; height: 2rem; }
+    .masala-usp__title { font-size: 1.4rem; }
+    .masala-usp__sub { font-size: 1.2rem; }
+  }
+
+  /* Ticker */
+  .masala-usp--ticker { padding-block: 1.6rem; }
+  .masala-usp__viewport { overflow: hidden; }
+  .masala-usp__track { display: flex; width: max-content; animation: masala-usp-ticker var(--usp-speed, 30s) linear infinite; }
+  .masala-usp--ticker:hover .masala-usp__track { animation-play-state: paused; }
+  .masala-usp__group { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
+  .masala-usp__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    padding-inline: 2.8rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .masala-usp__chip .masala-usp__icon { color: var(--masala-accent-on-scheme); }
+  @keyframes masala-usp-ticker { to { transform: translate3d(-50%, 0, 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .masala-usp__track { animation: none; flex-wrap: wrap; width: 100%; justify-content: center; }
+    .masala-usp__group[aria-hidden='true'],
+    .masala-usp__chip[aria-hidden='true'] { display: none; }
+    .masala-usp__badge { transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "USP strip",
+  "tag": "div",
+  "class": "masala-usp-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-2" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "default": "row",
+      "options": [
+        { "value": "row", "label": "Row with icons" },
+        { "value": "ticker", "label": "Scrolling ticker" }
+      ]
+    },
+    { "type": "range", "id": "speed", "label": "Ticker loop duration", "min": 15, "max": 80, "step": 5, "unit": "s", "default": 35, "visible_if": "{{ section.settings.layout == 'ticker' }}" },
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "Why our masalas" }
+  ],
+  "blocks": [
+    {
+      "type": "usp",
+      "name": "Point",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "leaf",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "spark", "label": "Sparkle" },
+            { "value": "jar", "label": "Jar" },
+            { "value": "flask", "label": "Lab flask" },
+            { "value": "chilli", "label": "Chilli" },
+            { "value": "check", "label": "Check" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "tag", "label": "Tag" },
+            { "value": "chef", "label": "Chef hat" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "pin", "label": "Location" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "No added colour" },
+        { "type": "text", "id": "text", "label": "Supporting line", "info": "Row layout only. Only state what is true for your products." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "USP strip",
+      "blocks": [
+        { "type": "usp", "settings": { "icon": "leaf", "title": "Single-origin spices", "text": "Sourced where they grow best" } },
+        { "type": "usp", "settings": { "icon": "jar", "title": "Small-batch ground", "text": "Packed the same week" } },
+        { "type": "usp", "settings": { "icon": "shield", "title": "Sealed for freshness", "text": "Resealable, light-proof packs" } },
+        { "type": "usp", "settings": { "icon": "truck", "title": "Free shipping", "text": "On orders above ₹499" } }
+      ]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

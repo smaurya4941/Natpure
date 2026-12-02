@@ -9,14 +9,101 @@
  */
 {
   "type": "header",
-  "name": "t:general.header",
+  "name": "Header",
   "sections": {
+    "announcement": {
+      "type": "masala-announcement",
+      "blocks": {
+        "msg-shipping": {
+          "type": "message",
+          "settings": {
+            "text": "Free shipping on orders above <strong>₹499</strong>",
+            "icon": "truck",
+            "link": "shopify://collections/all",
+            "link_label": "Shop now"
+          }
+        },
+        "msg-fresh": {
+          "type": "message",
+          "settings": {
+            "text": "Small-batch, cool-ground spices — packed fresh every week",
+            "icon": "leaf",
+            "link": "",
+            "link_label": ""
+          }
+        },
+        "msg-combos": {
+          "type": "message",
+          "settings": {
+            "text": "Gift-ready combo boxes for every kitchen",
+            "icon": "gift",
+            "link": "shopify://collections/combos-gifts",
+            "link_label": "Explore"
+          }
+        }
+      },
+      "block_order": ["msg-shipping", "msg-fresh", "msg-combos"],
+      "settings": {
+        "color_scheme": "scheme-6",
+        "mode": "rotate",
+        "interval": 5,
+        "ticker_speed": 40,
+        "dismissible": false
+      }
+    },
     "header": {
-      "type": "header",
-      "settings": {}
+      "type": "masala-header",
+      "blocks": {
+        "mega-shop": {
+          "type": "mega_menu",
+          "settings": {
+            "menu_item": "Shop All",
+            "tiles_heading": "Shop by category",
+            "collections": ["blended-masalas", "ground-spices", "whole-spices", "ready-to-cook", "combos-gifts", "bestsellers"],
+            "show_counts": true,
+            "promo_eyebrow": "Bestsellers",
+            "promo_heading": "The everyday spice rack, refilled",
+            "promo_link": "shopify://collections/bestsellers",
+            "promo_label": "Shop bestsellers",
+            "promo2_eyebrow": "Gifting",
+            "promo2_heading": "Combo boxes for every kitchen",
+            "promo2_link": "shopify://collections/combos-gifts",
+            "promo2_label": "Explore combos"
+          }
+        },
+        "mega-masalas": {
+          "type": "mega_menu",
+          "settings": {
+            "menu_item": "Masalas",
+            "tiles_heading": "Cooking tonight?",
+            "collections": ["dish-biryani", "dish-chole", "dish-paneer-tikka", "dish-dal"],
+            "show_counts": true,
+            "promo_eyebrow": "New arrivals",
+            "promo_heading": "Fresh from the grinder",
+            "promo_link": "shopify://collections/new-arrivals",
+            "promo_label": "See what's new"
+          }
+        }
+      },
+      "block_order": ["mega-shop", "mega-masalas"],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "menu_scheme": "scheme-2",
+        "menu": "main-menu",
+        "logo_position": "left",
+        "border": true,
+        "sticky": "scroll-up",
+        "transparent_home": false,
+        "transparent_text": "light",
+        "show_search": true,
+        "show_account": true,
+        "drawer_eyebrow": "Gifting",
+        "drawer_heading": "Combo boxes for every kitchen",
+        "drawer_link": "shopify://collections/combos-gifts",
+        "drawer_social": true,
+        "drawer_whatsapp": true
+      }
     }
   },
-  "order": [
-    "header"
-  ],
+  "order": ["announcement", "header"]
 }

@@ -25,6 +25,8 @@
   assign variant = product.selected_or_first_available_variant
   assign form_id = 'masala-qa-' | append: section_id | append: '-' | append: product.id | append: uid
   assign title_id = 'masala-title-' | append: section_id | append: '-' | append: product.id | append: uid
+  # Inline SVG ids must be unique per page, so the art id includes the section too
+  assign art_uid = section_id | append: uid
   assign img_loading = loading | default: 'lazy'
   assign img_sizes = sizes | default: '(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw'
 
@@ -93,7 +95,7 @@
         }}
       {%- endif -%}
     {%- elsif settings.masala_placeholder_art -%}
-      {% render 'masala-placeholder-art', product: product, uid: uid, class: 'masala-card__img--primary' %}
+      {% render 'masala-placeholder-art', product: product, uid: art_uid, class: 'masala-card__img--primary' %}
     {%- else -%}
       {{ 'product-1' | placeholder_svg_tag: 'masala-card__img--primary' }}
     {%- endif -%}

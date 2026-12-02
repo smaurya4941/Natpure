@@ -1,16 +1,477 @@
 {
   "sections": {
-    "styleguide": {
-      "type": "masala-styleguide",
+    "hero": {
+      "type": "masala-hero",
+      "blocks": {
+        "slide-1": {
+          "type": "slide",
+          "settings": {
+            "overlay": 45,
+            "color_scheme": "scheme-3",
+            "eyebrow": "Small-batch · Cool-ground · Sealed fresh",
+            "heading": "Bring every dish <em>alive</em>",
+            "text": "<p>Whole spices sourced at origin, slow-ground in small batches and packed the same week — so your kitchen smells the way it should.</p>",
+            "button_label": "Shop masalas",
+            "button_link": "shopify://collections/blended-masalas",
+            "button2_label": "Our process",
+            "button2_link": "shopify://collections/all",
+            "spotlight": "garam-masala",
+            "spotlight_label": "Bestseller"
+          }
+        },
+        "slide-2": {
+          "type": "slide",
+          "settings": {
+            "overlay": 45,
+            "color_scheme": "scheme-5",
+            "eyebrow": "Cooking tonight?",
+            "heading": "Biryani worth <em>waiting</em> for",
+            "text": "<p>Rose petals, mace and green cardamom — our Dum Biryani masala is ground for slow, sealed cooking.</p>",
+            "button_label": "Shop biryani masalas",
+            "button_link": "shopify://collections/dish-biryani",
+            "button2_label": "All dishes",
+            "button2_link": "shopify://collections/all",
+            "spotlight": "biryani-masala",
+            "spotlight_label": "For biryani"
+          }
+        },
+        "slide-3": {
+          "type": "slide",
+          "settings": {
+            "overlay": 45,
+            "color_scheme": "scheme-6",
+            "eyebrow": "Gift-ready",
+            "heading": "A spice rack, <em>beautifully</em> boxed",
+            "text": "<p>Curated combo boxes for housewarmings, festivals and every kitchen you love.</p>",
+            "button_label": "Explore combos",
+            "button_link": "shopify://collections/combos-gifts",
+            "button2_label": "",
+            "button2_link": "",
+            "spotlight": "starter-spice-kit",
+            "spotlight_label": "Gift pick"
+          }
+        }
+      },
+      "block_order": [
+        "slide-1",
+        "slide-2",
+        "slide-3"
+      ],
       "settings": {
-        "heading": "Masala design system",
-        "collection": "bestsellers",
+        "label": "Featured",
+        "height": "large",
+        "content_position": "center",
+        "text_align": "left",
+        "autoplay": true,
+        "autoplay_speed": 7,
+        "particles": "low",
+        "scroll_cue": true
+      }
+    },
+    "usp": {
+      "type": "masala-usp-strip",
+      "blocks": {
+        "u1": {
+          "type": "usp",
+          "settings": {
+            "icon": "leaf",
+            "title": "Single-origin spices",
+            "text": "Sourced where they grow best"
+          }
+        },
+        "u2": {
+          "type": "usp",
+          "settings": {
+            "icon": "jar",
+            "title": "Small-batch ground",
+            "text": "Packed the same week"
+          }
+        },
+        "u3": {
+          "type": "usp",
+          "settings": {
+            "icon": "shield",
+            "title": "Sealed for freshness",
+            "text": "Resealable, light-proof packs"
+          }
+        },
+        "u4": {
+          "type": "usp",
+          "settings": {
+            "icon": "truck",
+            "title": "Free shipping",
+            "text": "On orders above ₹499"
+          }
+        }
+      },
+      "block_order": [
+        "u1",
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "layout": "row",
+        "speed": 35,
+        "label": "Why our masalas"
+      }
+    },
+    "categories": {
+      "type": "masala-categories",
+      "blocks": {
+        "c1": {
+          "type": "collection",
+          "settings": {
+            "collection": "blended-masalas",
+            "title": "",
+            "tint": ""
+          }
+        },
+        "c2": {
+          "type": "collection",
+          "settings": {
+            "collection": "ground-spices",
+            "title": "",
+            "tint": ""
+          }
+        },
+        "c3": {
+          "type": "collection",
+          "settings": {
+            "collection": "whole-spices",
+            "title": "",
+            "tint": ""
+          }
+        },
+        "c4": {
+          "type": "collection",
+          "settings": {
+            "collection": "ready-to-cook",
+            "title": "",
+            "tint": ""
+          }
+        },
+        "c5": {
+          "type": "collection",
+          "settings": {
+            "collection": "combos-gifts",
+            "title": "",
+            "tint": ""
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "layout": "bento",
+        "columns": 4,
+        "show_count": true,
+        "eyebrow": "Shop by category",
+        "heading": "Find your <em>flavour</em>",
+        "text": "",
+        "heading_align": "left",
+        "link_label": "All collections",
+        "link_url": "/collections"
+      }
+    },
+    "bestsellers": {
+      "type": "masala-bestsellers",
+      "blocks": {
+        "t1": {
+          "type": "tab",
+          "settings": {
+            "collection": "bestsellers",
+            "label": "Bestsellers"
+          }
+        },
+        "t2": {
+          "type": "tab",
+          "settings": {
+            "collection": "blended-masalas",
+            "label": "Blends"
+          }
+        },
+        "t3": {
+          "type": "tab",
+          "settings": {
+            "collection": "ground-spices",
+            "label": "Ground"
+          }
+        },
+        "t4": {
+          "type": "tab",
+          "settings": {
+            "collection": "whole-spices",
+            "label": "Whole"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "eyebrow": "Most loved",
+        "heading": "Bestsellers from our <em>grinder</em>",
+        "text": "",
+        "heading_align": "left",
         "products_to_show": 8,
-        "intro_scheme": "scheme-1",
-        "paper_scheme": "scheme-2",
-        "cards_scheme": "scheme-1"
+        "per_view": 4
+      }
+    },
+    "dish": {
+      "type": "masala-shop-by-dish",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "eyebrow": "Shop by dish",
+        "heading": "What are you <em>cooking</em> today?",
+        "text": "<p>Pick a dish — we’ll show you exactly what goes into it.</p>",
+        "heading_align": "left",
+        "max_dishes": 7
+      }
+    },
+    "marquee": {
+      "type": "masala-marquee",
+      "blocks": {
+        "m1": {
+          "type": "item",
+          "settings": {
+            "text": "Turmeric"
+          }
+        },
+        "m2": {
+          "type": "item",
+          "settings": {
+            "text": "Green cardamom"
+          }
+        },
+        "m3": {
+          "type": "item",
+          "settings": {
+            "text": "Kashmiri chilli"
+          }
+        },
+        "m4": {
+          "type": "item",
+          "settings": {
+            "text": "Cumin"
+          }
+        },
+        "m5": {
+          "type": "item",
+          "settings": {
+            "text": "Black pepper"
+          }
+        },
+        "m6": {
+          "type": "item",
+          "settings": {
+            "text": "Cinnamon"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6"
+      ],
+      "settings": {
+        "color_scheme": "scheme-3",
+        "label": "What goes into our masalas",
+        "size": "lg",
+        "speed": 55,
+        "direction": "left",
+        "two_rows": true,
+        "alternate": true,
+        "tilt": false,
+        "separator": "spark"
+      }
+    },
+    "process": {
+      "type": "masala-process",
+      "settings": {
+        "color_scheme": "scheme-5",
+        "eyebrow": "From farm to jar",
+        "heading": "Four steps to <em>real</em> flavour",
+        "text": "<p>No shortcuts between the field and your kitchen.</p>",
+        "heading_align": "left",
+        "link_label": "",
+        "link_url": "",
+        "source": "metaobjects",
+        "video_title": "See how we grind"
+      }
+    },
+    "combos": {
+      "type": "masala-combos",
+      "blocks": {
+        "deal": {
+          "type": "deal",
+          "settings": {
+            "product": "festive-gift-box",
+            "color_scheme": "scheme-6",
+            "label": "Featured gift box",
+            "text": "Eight signature spices in a keepsake box — made for gifting.",
+            "ends": "",
+            "ends_label": ""
+          }
+        },
+        "combo-1": {
+          "type": "combo",
+          "settings": {
+            "product": "starter-spice-kit",
+            "inside": ""
+          }
+        },
+        "combo-2": {
+          "type": "combo",
+          "settings": {
+            "product": "biryani-lovers-box",
+            "inside": ""
+          }
+        }
+      },
+      "block_order": [
+        "deal",
+        "combo-1",
+        "combo-2"
+      ],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "eyebrow": "Better together",
+        "heading": "Combos that <em>save</em> more",
+        "text": "",
+        "link_label": "All combos",
+        "link_url": "shopify://collections/combos-gifts",
+        "add_label": "Add to cart"
+      }
+    },
+    "story": {
+      "type": "masala-story",
+      "blocks": {
+        "quote": {
+          "type": "quote",
+          "settings": {
+            "quote": "If it doesn’t smell right when you open the pack, it isn’t worth cooking with.",
+            "name": "Founder name",
+            "role": "Founder"
+          }
+        },
+        "stat-1": {
+          "type": "stat",
+          "settings": {
+            "value": "22",
+            "label": "Spices & blends"
+          }
+        },
+        "stat-2": {
+          "type": "stat",
+          "settings": {
+            "value": "7",
+            "label": "Dishes, perfected"
+          }
+        }
+      },
+      "block_order": [
+        "quote",
+        "stat-1",
+        "stat-2"
+      ],
+      "settings": {
+        "color_scheme": "scheme-1",
+        "media_position": "left",
+        "badge_text": "Small batch · Cool ground",
+        "eyebrow": "Our story",
+        "heading": "Spices the way our <em>grandmothers</em> chose them",
+        "text": "<p>We started with a simple frustration: store-bought masalas that smelled of nothing. So we went back to how it was done at home — whole spices, roasted where it matters, ground in small batches and used fresh.</p>",
+        "button_label": "Read our story",
+        "button_link": "shopify://pages/contact"
+      }
+    },
+    "recipes": {
+      "type": "masala-recipes",
+      "settings": {
+        "color_scheme": "scheme-2",
+        "card_scheme": "scheme-1",
+        "eyebrow": "From our kitchen",
+        "heading": "Recipes worth <em>slowing</em> down for",
+        "text": "",
+        "link_label": "",
+        "link_url": "",
+        "limit": 6,
+        "per_view": 3
+      }
+    },
+    "reviews": {
+      "type": "masala-reviews",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "eyebrow": "Kitchen notes",
+        "heading": "Loved in <em>kitchens</em> across India",
+        "text": "",
+        "show_testimonials": true,
+        "limit": 9,
+        "autoplay": 0,
+        "show_summary": true,
+        "summary_min": 5
+      }
+    },
+    "faq": {
+      "type": "masala-faq",
+      "settings": {
+        "color_scheme": "scheme-2",
+        "eyebrow": "Good to know",
+        "heading": "Questions, <em>answered</em>",
+        "text": "",
+        "source": "metaobjects",
+        "group": "",
+        "open_first": true,
+        "schema": true,
+        "show_contact": true,
+        "contact_heading": "Still curious?",
+        "contact_text": "Our team replies within a working day.",
+        "contact_label": "Contact us",
+        "contact_link": "shopify://pages/contact"
+      }
+    },
+    "newsletter": {
+      "type": "masala-newsletter",
+      "settings": {
+        "color_scheme": "scheme-3",
+        "badge": "",
+        "eyebrow": "Join the spice circle",
+        "heading": "Recipes, rituals & <em>first</em> dibs",
+        "text": "<p>One letter a fortnight: seasonal recipes, new blends before anyone else, and members-only offers.</p>",
+        "button_label": "Subscribe",
+        "consent": "<p>By subscribing you agree to receive marketing emails. Unsubscribe anytime.</p>"
       }
     }
   },
-  "order": ["styleguide"]
+  "order": [
+    "hero",
+    "usp",
+    "categories",
+    "marquee",
+    "bestsellers",
+    "dish",
+    "process",
+    "combos",
+    "story",
+    "recipes",
+    "reviews",
+    "faq",
+    "newsletter"
+  ]
 }

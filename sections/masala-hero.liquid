@@ -1,0 +1,583 @@
+{%- liquid
+  assign slides = section.blocks | where: 'type', 'slide'
+  assign slide_count = slides.size
+  assign autoplay = 0
+  if section.settings.autoplay and slide_count > 1
+    assign autoplay = section.settings.autoplay_speed
+  endif
+  assign heading_id = 'HeroHeading-' | append: section.id
+-%}
+<section
+  class="masala-hero masala-full masala-hero--{{ section.settings.height }} masala-hero--{{ section.settings.content_position }} masala-hero--align-{{ section.settings.text_align }}"
+  {% if slide_count > 1 %}
+    aria-roledescription="carousel"
+  {% endif %}
+  aria-label="{{ section.settings.label | default: shop.name | escape }}"
+>
+  <masala-slideshow
+    class="masala-hero__show"
+    data-autoplay="{{ autoplay }}"
+    data-count="{{ slide_count }}"
+    style="--hero-autoplay: {{ autoplay }}s;"
+  >
+    <div class="masala-hero__slides">
+      {%- for block in slides -%}
+        {%- liquid
+          assign s = block.settings
+          assign first = forloop.first
+          assign spot = s.spotlight
+          assign art_product = spot | default: collections.bestsellers.products.first
+          assign has_media = false
+          if s.image != blank or s.video != blank
+            assign has_media = true
+          endif
+        -%}
+        <div
+          class="masala-hero__slide color-{{ s.color_scheme }}{% if first %} is-active{% endif %}{% unless has_media %} masala-hero__slide--art{% endunless %}"
+          data-index="{{ forloop.index0 }}"
+          {% if slide_count > 1 %}
+            role="group"
+            aria-roledescription="slide"
+            aria-label="{{ forloop.index }} / {{ slide_count }}"
+          {% endif %}
+          {% unless first %}
+            aria-hidden="true" inert
+          {% endunless %}
+          style="--overlay: {{ s.overlay | divided_by: 100.0 }};"
+          {{ block.shopify_attributes }}
+        >
+          <div class="masala-hero__media" data-parallax="0.18" aria-hidden="true">
+            {%- if has_media -%}
+              <div class="masala-media-fill masala-hero__zoom">
+                {%- liquid
+                  assign img_loading = 'lazy'
+                  if first
+                    assign img_loading = 'eager'
+                  endif
+                  render 'masala-media', image: s.image, mobile_image: s.image_mobile, video: s.video, alt: '', loading: img_loading, priority: first
+                -%}
+              </div>
+            {%- else -%}
+              {%- comment -%} Branded art until photography exists {%- endcomment -%}
+              <div class="masala-hero__art">
+                <svg class="masala-hero__mandala" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+                  <g fill="none" stroke="currentColor" stroke-width="0.8">
+                    <circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="168" stroke-dasharray="2 6"/>
+                    <circle cx="200" cy="200" r="132"/><circle cx="200" cy="200" r="96" stroke-dasharray="1 4"/>
+                    {%- for i in (0..23) -%}
+                      {%- assign deg = i | times: 15 -%}
+                      <path d="M200 8 C214 60 214 96 200 132 C186 96 186 60 200 8z" transform="rotate({{ deg }} 200 200)"/>
+                    {%- endfor -%}
+                  </g>
+                </svg>
+                {%- if art_product and settings.masala_placeholder_art -%}
+                  <div class="masala-hero__bowl">
+                    {%- assign art_uid = 'hero' | append: forloop.index -%}
+                    {%- render 'masala-placeholder-art', product: art_product, uid: art_uid, variant: 'bowl' -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+          <div class="masala-hero__overlay" aria-hidden="true"></div>
+
+          <div class="masala-hero__content">
+            <div class="masala-hero__copy">
+              {%- if s.eyebrow != blank -%}
+                <p class="masala-eyebrow masala-hero__eyebrow">{{ s.eyebrow | escape }}</p>
+              {%- endif -%}
+              {%- if s.heading != blank -%}
+                {%- if first -%}
+                  <h1 class="masala-display masala-hero__heading" id="{{ heading_id }}">{{ s.heading }}</h1>
+                {%- else -%}
+                  <h2 class="masala-display masala-hero__heading">{{ s.heading }}</h2>
+                {%- endif -%}
+              {%- endif -%}
+              {%- if s.text != blank -%}
+                <div class="masala-lede masala-hero__text">{{ s.text }}</div>
+              {%- endif -%}
+              {%- if s.button_label != blank or s.button2_label != blank -%}
+                <div class="masala-hero__actions">
+                  {%- if s.button_label != blank -%}
+                    <a class="masala-btn masala-btn--lg masala-btn--accent" href="{{ s.button_link | default: routes.all_products_collection_url }}">
+                      <span>{{ s.button_label | escape }}</span>
+                      {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+                    </a>
+                  {%- endif -%}
+                  {%- if s.button2_label != blank -%}
+                    <a class="masala-btn masala-btn--lg masala-btn--secondary masala-hero__btn2" href="{{ s.button2_link | default: routes.collections_url }}">
+                      {{- s.button2_label | escape -}}
+                    </a>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+
+            {%- if spot != blank -%}
+              {%- assign spot_variant = spot.selected_or_first_available_variant -%}
+              <a class="masala-hero__spot" href="{{ spot.url }}">
+                <span class="masala-hero__spot-media">
+                  {%- if spot.featured_image -%}
+                    {{ spot.featured_image | image_url: width: 240 | image_tag: widths: '120, 180, 240', sizes: '96px', alt: '', loading: 'lazy' }}
+                  {%- elsif settings.masala_placeholder_art -%}
+                    {%- assign spot_uid = 'herospot' | append: forloop.index -%}
+                    {%- render 'masala-placeholder-art', product: spot, uid: spot_uid -%}
+                  {%- endif -%}
+                </span>
+                <span class="masala-hero__spot-text">
+                  <span class="masala-hero__spot-label">{{ s.spotlight_label | escape }}</span>
+                  <span class="masala-hero__spot-title">{{ spot.title | escape }}</span>
+                  <span class="masala-hero__spot-price">
+                    {{- spot_variant.price | money -}}
+                    {%- if spot_variant.compare_at_price > spot_variant.price %} <s>{{ spot_variant.compare_at_price | money }}</s>{% endif -%}
+                  </span>
+                </span>
+                <span class="masala-hero__spot-go" aria-hidden="true">{% render 'masala-icon', name: 'arrow-right' %}</span>
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.particles != 'off' -%}
+      <canvas class="masala-hero__particles" data-density="{{ section.settings.particles }}" aria-hidden="true"></canvas>
+    {%- endif -%}
+
+    {%- if slide_count > 1 -%}
+      <div class="masala-hero__controls">
+        <p class="masala-hero__counter" aria-hidden="true">
+          <span data-slide-current>01</span><span class="masala-hero__counter-sep">/</span
+          ><span>{% if slide_count < 10 %}0{% endif %}{{ slide_count }}</span>
+        </p>
+        <div class="masala-hero__bars" role="group" aria-label="{{ 'masala.carousel.choose' | t }}">
+          {%- for block in slides -%}
+            <button
+              type="button"
+              class="masala-hero__bar{% if forloop.first %} is-active{% endif %}"
+              data-slide-to="{{ forloop.index0 }}"
+              aria-label="{{ 'masala.carousel.go_to' | t: index: forloop.index, count: slide_count }}"
+              {% if forloop.first %}
+                aria-current="true"
+              {% endif %}
+            >
+              <span></span>
+            </button>
+          {%- endfor -%}
+        </div>
+        <div class="masala-hero__arrows">
+          {%- if autoplay > 0 -%}
+            <button
+              type="button"
+              class="masala-hero__arrow"
+              data-slide-toggle
+              aria-label="{{ 'masala.carousel.pause' | t }}"
+              data-pause-label="{{ 'masala.carousel.pause' | t }}"
+              data-play-label="{{ 'masala.carousel.play' | t }}"
+            >
+              <svg class="masala-hero__pause-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6.5 4.5v11M13.5 4.5v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <svg class="masala-hero__play-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6.5 4.5v11l9-5.5z" fill="currentColor"/></svg>
+            </button>
+          {%- endif -%}
+          <button type="button" class="masala-hero__arrow" data-slide-prev aria-label="{{ 'masala.carousel.previous' | t }}">
+            {%- render 'masala-icon', name: 'chevron-left' -%}
+          </button>
+          <button type="button" class="masala-hero__arrow" data-slide-next aria-label="{{ 'masala.carousel.next' | t }}">
+            {%- render 'masala-icon', name: 'chevron-right' -%}
+          </button>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.scroll_cue -%}
+      <a class="masala-hero__cue" href="#shopify-section-{{ section.id }}-end" aria-label="{{ 'masala.hero.scroll' | t }}">
+        <span></span>
+      </a>
+    {%- endif -%}
+  </masala-slideshow>
+  <span id="shopify-section-{{ section.id }}-end"></span>
+</section>
+
+<script src="{{ 'masala-hero.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  /* ==========================================================================
+     Hero  (sections/masala-hero.liquid · assets/masala-hero.js)
+     ========================================================================== */
+  .masala-hero { position: relative; overflow: hidden; background: var(--masala-ink); }
+  .masala-hero__show { position: relative; display: block; }
+  .masala-hero__slides { display: grid; }
+  .masala-hero__slide {
+    grid-area: 1 / 1;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: var(--hero-h, 76svh);
+    overflow: hidden;
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 900ms var(--masala-ease), visibility 0s linear 900ms;
+  }
+  .masala-hero__slide.is-active { opacity: 1; visibility: visible; transition-delay: 0s; z-index: 1; }
+  .masala-hero--medium { --hero-h: 64svh; }
+  .masala-hero--large { --hero-h: 82svh; }
+  .masala-hero--full { --hero-h: 100svh; }
+  @media screen and (max-width: 749px) {
+    .masala-hero--medium { --hero-h: 72svh; }
+    .masala-hero--large,
+    .masala-hero--full { --hero-h: 88svh; }
+  }
+
+  /* Media + Ken Burns */
+  .masala-hero__media {
+    position: absolute;
+    inset: -6% 0;
+    z-index: -2;
+    transform: translate3d(0, var(--parallax, 0px), 0);
+    will-change: transform;
+  }
+  .masala-hero__zoom { transform: scale(1.1); transition: transform 7s var(--masala-ease); }
+  .masala-hero__slide.is-active .masala-hero__zoom { transform: scale(1); }
+  .masala-hero__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(var(--masala-ink-rgb), calc(var(--overlay) * 1.1)) 0%, rgba(var(--masala-ink-rgb), calc(var(--overlay) * 0.35)) 60%, transparent 100%),
+      linear-gradient(0deg, rgba(var(--masala-ink-rgb), calc(var(--overlay) * 0.9)) 0%, transparent 45%);
+    pointer-events: none;
+  }
+  .masala-hero--align-center .masala-hero__overlay {
+    background: radial-gradient(ellipse at center, rgba(var(--masala-ink-rgb), var(--overlay)) 0%, rgba(var(--masala-ink-rgb), calc(var(--overlay) * 0.5)) 100%);
+  }
+  .masala-hero__slide--art .masala-hero__overlay { display: none; }
+
+  /* Art fallback */
+  .masala-hero__art {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 78% 42%, rgba(var(--masala-turmeric-rgb), 0.32), transparent 42%),
+      radial-gradient(circle at 10% 100%, rgba(var(--masala-ink-rgb), 0.55), transparent 55%),
+      rgb(var(--color-background));
+  }
+  .masala-hero__mandala {
+    position: absolute;
+    top: 50%;
+    right: -12%;
+    width: min(120vh, 92vw);
+    height: auto;
+    color: var(--masala-turmeric);
+    opacity: 0.28;
+    transform: translateY(-50%);
+    animation: masala-hero-spin 140s linear infinite;
+  }
+  .masala-hero__bowl {
+    position: absolute;
+    top: 50%;
+    right: 6%;
+    width: min(62vh, 44vw);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(var(--masala-turmeric-rgb), 0.35);
+    transform: translateY(-46%);
+    animation: masala-hero-float 9s ease-in-out infinite;
+  }
+  .masala-hero__bowl svg { width: 100%; height: 100%; transform: scale(1.18); }
+  @keyframes masala-hero-spin { to { transform: translateY(-50%) rotate(360deg); } }
+  @keyframes masala-hero-float {
+    0%, 100% { transform: translateY(-46%) rotate(0deg); }
+    50% { transform: translateY(-50%) rotate(4deg); }
+  }
+  @media screen and (max-width: 749px) {
+    .masala-hero__mandala { top: 16%; right: -46%; width: 110vw; }
+    .masala-hero__bowl { top: 4%; right: -12%; width: 52vw; transform: none; animation: none; }
+    .masala-hero__art::after {
+      content: '';
+      position: absolute;
+      inset: 30% 0 0;
+      background: linear-gradient(180deg, transparent, rgb(var(--color-background)) 55%);
+    }
+  }
+
+  /* Content */
+  .masala-hero__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3.2rem;
+    width: 100%;
+    max-width: calc(var(--masala-container) + 2 * var(--masala-gutter));
+    margin-inline: auto;
+    padding: calc(var(--masala-space-9) + var(--hero-header-offset, 0px)) var(--masala-gutter) calc(var(--masala-space-9) + 4rem);
+  }
+  #MainContent > .shopify-section:first-child .masala-hero__content { --hero-header-offset: var(--masala-header-overlap, 0px); }
+  .masala-hero--bottom .masala-hero__content { justify-content: flex-end; }
+  .masala-hero__copy { display: grid; justify-items: start; gap: 2.4rem; max-width: 68rem; }
+  .masala-hero--align-center .masala-hero__copy { justify-items: center; margin-inline: auto; text-align: center; }
+  .masala-hero__heading { text-wrap: balance; }
+  .masala-hero__heading em { color: var(--masala-accent-on-scheme); }
+  .masala-hero__text { color: rgba(var(--color-foreground), 0.85); }
+  .masala-hero__text p { margin: 0; }
+  .masala-hero__actions { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 0.8rem; }
+  .masala-hero__btn2 { --btn-border: rgba(var(--color-foreground), 0.5); }
+
+  /* Staggered entrance of the active slide */
+  .masala-hero__copy > *,
+  .masala-hero__spot {
+    opacity: 0;
+    transform: translateY(2.4rem);
+    transition: opacity 900ms var(--masala-ease), transform 900ms var(--masala-ease);
+  }
+  .masala-hero__slide.is-active .masala-hero__copy > *,
+  .masala-hero__slide.is-active .masala-hero__spot { opacity: 1; transform: none; }
+  .masala-hero__slide.is-active .masala-hero__copy > :nth-child(2) { transition-delay: 120ms; }
+  .masala-hero__slide.is-active .masala-hero__copy > :nth-child(3) { transition-delay: 240ms; }
+  .masala-hero__slide.is-active .masala-hero__copy > :nth-child(4) { transition-delay: 360ms; }
+  .masala-hero__slide.is-active .masala-hero__spot { transition-delay: 520ms; }
+
+  /* Product spotlight */
+  .masala-hero__spot {
+    display: grid;
+    grid-template-columns: 7.2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.4rem;
+    align-self: flex-start;
+    max-width: 38rem;
+    padding: 1rem 1.6rem 1rem 1rem;
+    border-radius: var(--masala-radius-md);
+    background: rgba(var(--masala-ivory-rgb), 0.12);
+    box-shadow: inset 0 0 0 1px rgba(var(--masala-ivory-rgb), 0.22);
+    color: inherit;
+    text-decoration: none;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .masala-hero__spot-media { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--masala-radius-sm); background: rgba(var(--masala-ivory-rgb), 0.2); }
+  .masala-hero__spot-media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .masala-hero__spot-text { display: grid; gap: 0.2rem; min-width: 0; }
+  .masala-hero__spot-label { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--masala-accent-on-scheme); }
+  .masala-hero__spot-title { font-family: var(--font-heading-family); font-size: 1.8rem; line-height: 1.2; }
+  .masala-hero__spot-price { font-size: 1.4rem; font-weight: 600; }
+  .masala-hero__spot-price s { font-weight: 400; opacity: 0.6; }
+  .masala-hero__spot-go {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--masala-turmeric);
+    color: var(--masala-ink);
+    transition: transform var(--masala-dur) var(--masala-ease);
+  }
+  .masala-hero__spot-go svg { width: 1.8rem; height: 1.8rem; }
+  @media (hover: hover) {
+    .masala-hero__spot:hover .masala-hero__spot-go { transform: translateX(0.4rem) rotate(-45deg); }
+  }
+  @media screen and (min-width: 990px) {
+    .masala-hero__spot { position: absolute; right: var(--masala-gutter); bottom: calc(var(--masala-space-9) + 2rem); }
+    .masala-hero--align-center .masala-hero__spot { display: none; }
+  }
+  @media screen and (max-width: 749px) {
+    .masala-hero__content { padding-block: calc(var(--masala-space-8) + var(--hero-header-offset, 0px)) calc(var(--masala-space-8) + 5.6rem); justify-content: flex-end; }
+    .masala-hero__copy { gap: 1.8rem; }
+    .masala-hero__actions .masala-btn { flex: 1 1 auto; }
+    .masala-hero__spot { display: none; }
+  }
+
+  /* Particles */
+  .masala-hero__particles { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+
+  /* Controls */
+  .masala-hero__controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 2.4rem;
+    max-width: calc(var(--masala-container) + 2 * var(--masala-gutter));
+    margin-inline: auto;
+    padding: 0 var(--masala-gutter) 3.2rem;
+    color: var(--masala-ivory);
+  }
+  .masala-hero__counter { margin: 0; font-family: var(--font-heading-family); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .masala-hero__counter > span:first-child { font-size: 2.4rem; }
+  .masala-hero__counter-sep { margin-inline: 0.6rem; opacity: 0.5; }
+  .masala-hero__bars { display: flex; flex: 1; gap: 0.8rem; max-width: 36rem; }
+  .masala-hero__bar { flex: 1; height: 2.4rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .masala-hero__bar span { position: relative; display: block; height: 2px; overflow: hidden; background: rgba(var(--masala-ivory-rgb), 0.3); }
+  .masala-hero__bar span::after { content: ''; position: absolute; inset: 0; background: var(--masala-ivory); transform: scaleX(0); transform-origin: left; }
+  .masala-hero__bar.is-done span::after { transform: scaleX(1); }
+  .masala-hero__bar.is-active span::after { transform: scaleX(1); }
+  .masala-hero__show:not([data-autoplay='0']) .masala-hero__bar.is-active span::after {
+    animation: masala-hero-progress var(--hero-autoplay) linear forwards;
+  }
+  .masala-hero__show.is-paused .masala-hero__bar.is-active span::after { animation-play-state: paused; }
+  @keyframes masala-hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .masala-hero__arrows { display: flex; gap: 0.8rem; margin-left: auto; }
+  .masala-hero__arrow {
+    display: grid;
+    place-items: center;
+    width: 4.8rem;
+    height: 4.8rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(var(--masala-ivory-rgb), 0.1);
+    color: inherit;
+    box-shadow: inset 0 0 0 1px rgba(var(--masala-ivory-rgb), 0.35);
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background-color var(--masala-dur-fast), color var(--masala-dur-fast);
+  }
+  .masala-hero__arrow svg { width: 2rem; height: 2rem; }
+  @media (hover: hover) {
+    .masala-hero__arrow:hover { background: var(--masala-ivory); color: var(--masala-ink); }
+  }
+  .masala-hero__play-icon,
+  .is-paused .masala-hero__pause-icon { display: none; }
+  .is-paused .masala-hero__play-icon { display: block; }
+  @media screen and (max-width: 749px) {
+    .masala-hero__controls { gap: 1.6rem; padding-bottom: 2rem; }
+    .masala-hero__arrows [data-slide-prev],
+    .masala-hero__arrows [data-slide-next] { display: none; }
+  }
+
+  /* Scroll cue */
+  .masala-hero__cue {
+    position: absolute;
+    left: 50%;
+    bottom: 3.2rem;
+    z-index: 3;
+    display: block;
+    width: 2.6rem;
+    height: 4.2rem;
+    border-radius: 2rem;
+    box-shadow: inset 0 0 0 1.5px rgba(var(--masala-ivory-rgb), 0.7);
+    transform: translateX(-50%);
+  }
+  .masala-hero__cue span {
+    position: absolute;
+    top: 0.8rem;
+    left: 50%;
+    width: 3px;
+    height: 0.8rem;
+    border-radius: 2px;
+    background: var(--masala-ivory);
+    transform: translateX(-50%);
+    animation: masala-hero-cue 1.8s var(--masala-ease) infinite;
+  }
+  @keyframes masala-hero-cue { 0% { opacity: 0; transform: translate(-50%, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 1.4rem); } }
+  .masala-hero__show:has(.masala-hero__controls) .masala-hero__cue { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masala-hero__slide,
+    .masala-hero__zoom,
+    .masala-hero__copy > *,
+    .masala-hero__spot { transition: none; }
+    .masala-hero__zoom { transform: none; }
+    .masala-hero__mandala,
+    .masala-hero__bowl,
+    .masala-hero__cue span,
+    .masala-hero__bar span::after { animation: none !important; }
+    .masala-hero__media { transform: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero",
+  "tag": "div",
+  "class": "masala-hero-section",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "Featured" },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "default": "large",
+      "options": [
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" },
+        { "value": "full", "label": "Full screen" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "default": "center",
+      "options": [
+        { "value": "center", "label": "Middle" },
+        { "value": "bottom", "label": "Bottom" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Centre" }
+      ]
+    },
+    { "type": "header", "content": "Slideshow" },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto-rotate slides", "default": true },
+    { "type": "range", "id": "autoplay_speed", "label": "Change slides every", "min": 4, "max": 12, "step": 1, "unit": "s", "default": 7 },
+    { "type": "header", "content": "Effects" },
+    {
+      "type": "select",
+      "id": "particles",
+      "label": "Floating spice dust",
+      "info": "Lightweight canvas animation; paused off-screen and for reduced motion.",
+      "default": "low",
+      "options": [
+        { "value": "off", "label": "Off" },
+        { "value": "low", "label": "Subtle" },
+        { "value": "high", "label": "Rich" }
+      ]
+    },
+    { "type": "checkbox", "id": "scroll_cue", "label": "Show scroll cue (single slide)", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "2400 × 1400 px or larger. Set a focal point in the image editor." },
+        { "type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "Optional, portrait 1100 × 1600 px." },
+        { "type": "video", "id": "video", "label": "Background video", "info": "Optional; muted, looping. The image is used as poster." },
+        { "type": "range", "id": "overlay", "label": "Image overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 45 },
+        { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Small-batch · Cool-ground" },
+        { "type": "inline_richtext", "id": "heading", "label": "Heading", "info": "Italicise a word for the accent colour.", "default": "Bring every dish <em>alive</em>" },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Whole spices sourced at origin, slow-ground in small batches and sealed the same week.</p>" },
+        { "type": "text", "id": "button_label", "label": "Primary button", "default": "Shop masalas" },
+        { "type": "url", "id": "button_link", "label": "Primary link" },
+        { "type": "text", "id": "button2_label", "label": "Secondary button", "default": "Our process" },
+        { "type": "url", "id": "button2_link", "label": "Secondary link" },
+        { "type": "header", "content": "Product spotlight" },
+        { "type": "product", "id": "spotlight", "label": "Product", "info": "Floating product card; also tints the illustrated art when there is no image." },
+        { "type": "text", "id": "spotlight_label", "label": "Label", "default": "Bestseller" }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "Hero",
+      "blocks": [{ "type": "slide" }]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

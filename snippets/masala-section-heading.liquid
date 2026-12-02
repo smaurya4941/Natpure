@@ -1,0 +1,49 @@
+{% doc %}
+  Shared section heading: eyebrow, heading (inline rich text — wrap words in
+  <em> for the italic accent), supporting text, optional link and an optional
+  aside slot (e.g. carousel arrows) on the opposite side.
+
+  @param {string} [eyebrow] - Small uppercase label
+  @param {string} heading - Heading HTML (inline_richtext)
+  @param {string} [text] - Supporting text (richtext HTML or plain)
+  @param {string} [link_label] - Link text
+  @param {string} [link_url] - Link URL
+  @param {string} [align] - 'left' (default) | 'center'
+  @param {string} [size] - 'h2' (default) | 'h1' | 'display'
+  @param {string} [id] - id for the heading (aria-labelledby on the section)
+  @param {string} [aside] - Extra HTML rendered at the end (controls)
+  @param {string} [class] - Extra classes
+
+  @example
+  {% render 'masala-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, id: heading_id %}
+{% enddoc %}
+{%- liquid
+  assign h_size = size | default: 'h2'
+  assign h_class = 'masala-' | append: h_size
+-%}
+{%- if heading != blank or eyebrow != blank or text != blank -%}
+  <div class="masala-heading{% if align == 'center' %} masala-heading--center{% endif %} {{ class }}">
+    <div class="masala-heading__text">
+      {%- if eyebrow != blank -%}
+        <p class="masala-eyebrow" data-reveal="fade">{{ eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if heading != blank -%}
+        <h2 class="{{ h_class }}"{% if id != blank %} id="{{ id }}"{% endif %} data-reveal>{{ heading }}</h2>
+      {%- endif -%}
+      {%- if text != blank -%}
+        <div class="masala-lede masala-rte" data-reveal>{{ text }}</div>
+      {%- endif -%}
+    </div>
+    {%- if aside != blank or link_url != blank -%}
+      <div class="masala-heading__aside" data-reveal="fade">
+        {%- if link_url != blank and link_label != blank -%}
+          <a class="masala-btn masala-btn--link" href="{{ link_url }}">
+            {{- link_label | escape -}}
+            {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+          </a>
+        {%- endif -%}
+        {{- aside -}}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

@@ -1,0 +1,48 @@
+{% doc %}
+  Compact collection tile for menus (mega menu, mobile drawer): image (collection
+  image → first product image → illustrated placeholder), title and product count.
+
+  @param {object} collection - The collection
+  @param {boolean} [show_count] - Show "N products"
+  @param {string} [sizes] - <img sizes>
+  @param {string} [class] - Extra classes
+  @param {string} [context] - Unique context ('mega' | 'drawer') so inline SVG ids never collide
+
+  @example
+  {% render 'masala-collection-tile', collection: collection, show_count: true %}
+{% enddoc %}
+{%- liquid
+  assign tile_image = collection.featured_image
+  assign first_product = collection.products.first
+  if tile_image == blank and first_product
+    assign tile_image = first_product.featured_image
+  endif
+  assign tile_sizes = sizes | default: '160px'
+  assign art_uid = 'ct-' | append: context | append: '-' | append: collection.id
+-%}
+<a class="masala-ctile {{ class }}" href="{{ collection.url }}">
+  <span class="masala-ctile__media">
+    {%- if tile_image -%}
+      {{
+        tile_image
+        | image_url: width: 400
+        | image_tag:
+          widths: '160, 240, 320, 400',
+          sizes: tile_sizes,
+          loading: 'lazy',
+          alt: '',
+          class: 'masala-ctile__img'
+      }}
+    {%- elsif settings.masala_placeholder_art and first_product -%}
+      {%- render 'masala-placeholder-art', product: first_product, uid: art_uid, class: 'masala-ctile__img' -%}
+    {%- else -%}
+      <span class="masala-ctile__initial" aria-hidden="true">{{ collection.title | slice: 0 }}</span>
+    {%- endif -%}
+  </span>
+  <span class="masala-ctile__text">
+    <span class="masala-ctile__title">{{ collection.title | escape }}</span>
+    {%- if show_count -%}
+      <span class="masala-ctile__count">{{ 'masala.header.products_count' | t: count: collection.products_count }}</span>
+    {%- endif -%}
+  </span>
+</a>

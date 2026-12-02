@@ -60,7 +60,8 @@
       "bestseller": "Bestseller",
       "new": "New",
       "mrp_note": "MRP inclusive of all taxes",
-      "vegetarian": "Vegetarian"
+      "vegetarian": "Vegetarian",
+      "from": "From {{ price }}"
     },
     "heat": {
       "level_1": "Mild",
@@ -71,7 +72,35 @@
       "accessible": "Heat level: {{ label }} ({{ level }} of 5)"
     },
     "cart": {
-      "error": "Something went wrong. Please try again."
+      "error": "Something went wrong. Please try again.",
+      "title": "Your cart",
+      "close": "Close cart",
+      "empty_title": "Your spice rack is empty",
+      "empty_text": "Start with a bestseller — freshly ground, small-batch masalas.",
+      "start_shopping": "Start shopping",
+      "you_might_like": "You might like",
+      "free_shipping_remaining_html": "You’re <strong>{{ amount }}</strong> away from <strong>free shipping</strong>",
+      "free_shipping_unlocked_html": "Yay! You’ve unlocked <strong>free shipping</strong>",
+      "free_shipping_progress": "Free-shipping progress",
+      "quantity": "Quantity",
+      "increase": "Increase quantity for {{ title }}",
+      "decrease": "Decrease quantity for {{ title }}",
+      "remove": "Remove {{ title }}",
+      "subtotal": "Subtotal",
+      "savings": "You save",
+      "discount": "Discount",
+      "taxes_included": "Taxes included. Shipping calculated at checkout.",
+      "taxes_excluded": "Taxes and shipping calculated at checkout.",
+      "checkout": "Checkout",
+      "view_cart": "View cart",
+      "note": "Add an order note",
+      "note_placeholder": "Gift message, delivery instructions…",
+      "note_saved": "Note saved",
+      "login_html": "Have an account? <a href=\"{{ url }}\">Log in</a> to check out faster.",
+      "updating": "Updating your cart",
+      "updated": "Cart updated",
+      "each": "{{ price }} each",
+      "max_reached": "Only {{ quantity }} in stock"
     },
     "details": {
       "label": "{{ title }} details",
@@ -95,7 +124,10 @@
       "shop_count": {
         "one": "Shop {{ count }} masala",
         "other": "Shop {{ count }} masalas"
-      }
+      },
+      "for": "Everything for {{ dish }}",
+      "recipe": "Featured recipe",
+      "empty": "Add dishes in Content → Metaobjects to use this section."
     },
     "recipe": {
       "minutes": {
@@ -111,10 +143,125 @@
     "reviews": {
       "rating": "Rated {{ rating }} out of 5",
       "on_product": "on {{ product }}",
-      "sample": "Sample review"
+      "sample": "Sample review",
+      "based_on": {
+        "one": "Based on {{ count }} review",
+        "other": "Based on {{ count }} reviews"
+      }
     },
     "process": {
-      "step": "Step {{ number }}"
+      "step": "Step {{ number }}",
+      "play": "Play video: {{ title }}"
+    },
+    "general": {
+      "close": "Close",
+      "new_window": "(opens in a new window)",
+      "previous": "Previous",
+      "next": "Next",
+      "pause": "Pause",
+      "play": "Play",
+      "view_all": "View all",
+      "back_to_top": "Back to top",
+      "loading": "Loading"
+    },
+    "announcement": {
+      "label": "Announcements",
+      "dismiss": "Dismiss announcements",
+      "previous": "Previous announcement",
+      "next": "Next announcement"
+    },
+    "header": {
+      "main_nav": "Main",
+      "menu": "Menu",
+      "open_menu": "Open menu",
+      "close_menu": "Close menu",
+      "search": "Search",
+      "account": "Account",
+      "login": "Log in",
+      "my_account": "My account",
+      "cart": "Cart",
+      "cart_count": {
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
+      },
+      "shop_all": "Shop all {{ title }}",
+      "products_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      },
+      "help_title": "Need a hand?",
+      "help_text": "Chat with us on WhatsApp",
+      "submenu": "{{ title }} menu",
+      "back": "Back"
+    },
+    "search": {
+      "label": "Search the store",
+      "placeholder": "Search masalas & dishes…",
+      "submit": "Search",
+      "clear": "Clear search",
+      "popular": "Popular searches",
+      "trending": "Trending now",
+      "suggestions": "Suggestions",
+      "products": "Products",
+      "collections": "Collections",
+      "pages": "Pages",
+      "articles": "Recipes & stories",
+      "view_all": "View all results for “{{ terms }}”",
+      "search_for": "Search for “{{ terms }}”",
+      "no_results": "No results for “{{ terms }}”",
+      "no_results_hint": "Check the spelling, or try a dish or spice name.",
+      "error": "Suggestions are unavailable right now — press Enter to search.",
+      "results": {
+        "one": "{{ count }} result",
+        "other": "{{ count }} results"
+      },
+      "loading": "Searching…"
+    },
+    "footer": {
+      "newsletter_label": "Email address",
+      "newsletter_submit": "Subscribe",
+      "newsletter_success": "You’re on the list — check your inbox soon.",
+      "newsletter_error": "Please enter a valid email address.",
+      "payment": "We accept",
+      "policies": "Policies",
+      "fssai": "FSSAI Lic. No. {{ number }}",
+      "back_to_top": "Back to top",
+      "follow": "Follow us"
+    },
+    "whatsapp": {
+      "label": "Chat with us on WhatsApp"
+    },
+    "carousel": {
+      "previous": "Previous",
+      "next": "Next",
+      "choose": "Choose slide",
+      "go_to": "Go to slide {{ index }} of {{ count }}",
+      "go_to_page": "Go to page",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "label": "{{ title }} carousel"
+    },
+    "hero": {
+      "scroll": "Scroll to content"
+    },
+    "countdown": {
+      "days": "Days",
+      "hours": "Hrs",
+      "minutes": "Min",
+      "seconds": "Sec",
+      "ends": "Offer ends {{ date }}",
+      "expired": "This deal has ended — check back soon."
+    },
+    "sections": {
+      "choose_collection": "Choose a collection in the theme editor",
+      "view_all": "View all {{ title }}"
+    },
+    "combos": {
+      "off": "off",
+      "inside": "What’s inside"
+    },
+    "recipes": {
+      "empty": "Add recipes in Content → Metaobjects to use this section."
     }
   }
 }
