@@ -1,0 +1,39 @@
+/* ==========================================================================
+   Search page — sections/masala-search.liquid
+   Toolbar, facets, chips, grid and Load more come from masala-collection.css
+   ========================================================================== */
+.masala-searchpage__banner .masala-cbanner__title em { font-style: italic; color: var(--masala-chilli); }
+.masala-searchpage__banner { background: rgba(var(--masala-turmeric-rgb), 0.12); }
+.masala-searchpage__form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 68rem;
+  margin-top: 1.6rem;
+  padding: 0.6rem 0.6rem 0.6rem 2rem;
+  border-radius: var(--masala-radius-pill);
+  background: rgb(var(--color-background));
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.25), var(--masala-shadow-soft);
+}
+.masala-searchpage__form:focus-within { box-shadow: inset 0 0 0 2px rgb(var(--color-foreground)), var(--masala-shadow-soft); }
+.masala-searchpage__icon { display: grid; place-items: center; color: rgba(var(--color-foreground), 0.6); }
+.masala-searchpage__icon svg { width: 2.2rem; height: 2.2rem; }
+.masala-searchpage__input { flex: 1; min-width: 0; min-height: 4.6rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.7rem; outline: none; }
+.masala-searchpage__input::-webkit-search-cancel-button { display: none; }
+@media screen and (max-width: 749px) { .masala-searchpage__form .masala-btn { min-height: 4.6rem; padding: 0 2rem; } }
+
+.masala-searchpage__start { padding-block: clamp(4rem, 8vw, 10rem); }
+.masala-searchpage__suggest { padding-bottom: clamp(5rem, 8vw, 9rem); }
+.masala-searchpage__suggest .masala-grid { margin-top: 2.4rem; }
+
+/* Article / page result cards */
+.masala-sres { display: grid; height: 100%; overflow: hidden; border-radius: var(--masala-radius-md); background: rgba(var(--color-foreground), 0.04); box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.1); }
+.masala-sres__media { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: rgba(var(--color-foreground), 0.06); }
+.masala-sres__media img { width: 100%; height: 100%; object-fit: cover; }
+.masala-sres__body { display: grid; align-content: start; gap: 0.8rem; padding: 2rem; }
+.masala-sres__type { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--masala-chilli); }
+.masala-sres__title { margin: 0; font-family: var(--font-heading-family); font-size: 2.2rem; font-weight: var(--font-heading-weight); line-height: 1.2; }
+.masala-sres__title a { color: inherit; text-decoration: none; }
+.masala-sres__text { margin: 0; font-size: 1.45rem; color: rgba(var(--color-foreground), 0.72); }
+.masala-sres .masala-btn { justify-self: start; margin-top: 0.4rem; }

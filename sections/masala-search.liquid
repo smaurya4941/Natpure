@@ -1,0 +1,221 @@
+{%- comment -%}
+  Search results page. Same filter / sort / chips / Load more machinery as the collection
+  page (snippets/masala-facets.liquid · assets/masala-facets.js · assets/masala-collection.css).
+  Products render as cards; articles and pages as compact result cards.
+{%- endcomment -%}
+{%- liquid
+  assign sid = section.id
+  assign form_id = 'FacetsForm-' | append: sid
+  assign terms = search.terms
+  assign has_filters = false
+  if search.filters.size > 0
+    assign has_filters = true
+  endif
+  assign sort_by = search.sort_by | default: search.default_sort_by
+  assign active_filters = 0
+  for filter in search.filters
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_filters = active_filters | plus: 1
+      endif
+    else
+      assign active_filters = active_filters | plus: filter.active_values.size
+    endif
+  endfor
+-%}
+{{ 'masala-collection.css' | asset_url | stylesheet_tag }}
+{{ 'masala-search-page.css' | asset_url | stylesheet_tag }}
+
+<section class="masala-full masala-collection masala-searchpage color-{{ section.settings.color_scheme }}" data-section-id="{{ sid }}">
+  <header class="masala-cbanner masala-searchpage__banner">
+    <div class="masala-container masala-cbanner__inner">
+      {%- assign page_title = 'masala.search.page_title' | t -%}
+      {%- render 'masala-breadcrumbs', current: page_title, class: 'masala-cbanner__crumbs' -%}
+      <h1 class="masala-h1 masala-cbanner__title">
+        {%- if search.performed and terms != blank -%}
+          {{ 'masala.search.results_for' | t }} <em>“{{ terms | escape }}”</em>
+        {%- else -%}
+          {{ 'masala.search.page_title' | t }}
+        {%- endif -%}
+      </h1>
+      <form class="masala-searchpage__form" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="masala-visually-hidden" for="{{ sid }}-q">{{ 'masala.search.label' | t }}</label>
+        <span class="masala-searchpage__icon">{%- render 'masala-icon', name: 'search' -%}</span>
+        <input id="{{ sid }}-q" class="masala-searchpage__input" type="search" name="q" value="{{ terms | escape }}" placeholder="{{ 'masala.search.placeholder' | t }}" autocomplete="off">
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" class="masala-btn">{{ 'masala.search.submit' | t }}</button>
+      </form>
+    </div>
+  </header>
+
+  <masala-facets
+    class="masala-container masala-collection__main"
+    data-section-id="{{ sid }}"
+    data-form-id="{{ form_id }}"
+  >
+    {%- if search.performed and terms != blank -%}
+      {%- paginate search.results by section.settings.per_page -%}
+        <div class="masala-toolbar" data-facets-toolbar>
+          {%- if has_filters -%}
+            <button type="button" class="masala-btn masala-btn--secondary masala-btn--sm masala-toolbar__filters" data-facets-open aria-expanded="false" aria-controls="{{ form_id }}">
+              {%- render 'masala-icon', name: 'menu' -%}
+              <span>{{ 'masala.collection.filters' | t }}</span>
+              {%- if active_filters > 0 -%}<span class="masala-toolbar__badge" data-facets-active>{{ active_filters }}</span>{%- endif -%}
+            </button>
+          {%- endif -%}
+          <p class="masala-toolbar__count" data-facets-count aria-live="polite">{{ 'masala.search.results_count' | t: count: search.results_count }}</p>
+          {%- if search.sort_options.size > 0 and search.results_count > 1 -%}
+            <div class="masala-toolbar__sort">
+              <label for="{{ sid }}-sort">{{ 'masala.collection.sort' | t }}</label>
+              <span class="masala-select">
+                <select id="{{ sid }}-sort" name="sort_by" form="{{ form_id }}" data-facets-sort>
+                  {%- for option in search.sort_options -%}
+                    <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+                  {%- endfor -%}
+                </select>
+                {%- render 'masala-icon', name: 'chevron-down' -%}
+              </span>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="masala-collection__layout{% if has_filters %} has-filters{% endif %}">
+          {%- if has_filters -%}
+            <aside class="masala-facets" data-facets-panel aria-labelledby="{{ form_id }}-title">
+              <div class="masala-facets__overlay" data-facets-close></div>
+              <div class="masala-facets__sheet">
+                {%- render 'masala-facets', results: search, form_id: form_id, action: routes.search_url, terms: terms -%}
+              </div>
+            </aside>
+          {%- endif -%}
+
+          <div class="masala-collection__results" data-facets-results>
+            {%- if active_filters > 0 -%}
+              <ul class="masala-chips" role="list" aria-label="{{ 'masala.collection.active_filters' | t }}">
+                {%- for filter in search.filters -%}
+                  {%- if filter.type == 'price_range' -%}
+                    {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                      <li>
+                        <a class="masala-chip" href="{{ filter.url_to_remove }}" data-facets-link>
+                          <span>{{ filter.label | escape }}: {{ filter.min_value.value | default: 0 | money_without_trailing_zeros }} – {{ filter.max_value.value | default: filter.range_max | money_without_trailing_zeros }}</span>
+                          {%- render 'masala-icon', name: 'close' -%}
+                          <span class="masala-visually-hidden">{{ 'masala.collection.remove_filter' | t }}</span>
+                        </a>
+                      </li>
+                    {%- endif -%}
+                  {%- else -%}
+                    {%- for value in filter.active_values -%}
+                      <li>
+                        <a class="masala-chip" href="{{ value.url_to_remove }}" data-facets-link>
+                          <span>{{ value.label | escape }}</span>
+                          {%- render 'masala-icon', name: 'close' -%}
+                          <span class="masala-visually-hidden">{{ 'masala.collection.remove_filter' | t }}</span>
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                <li><a class="masala-chip masala-chip--clear" href="{{ routes.search_url }}?q={{ terms | url_encode }}&options%5Bprefix%5D=last" data-facets-link>{{ 'masala.collection.clear_all' | t }}</a></li>
+              </ul>
+            {%- endif -%}
+
+            {%- if search.results_count > 0 -%}
+              <ul class="masala-grid masala-collection__grid masala-searchpage__grid" role="list" style="--masala-grid-cols: 3;" data-facets-grid>
+                {%- for item in search.results -%}
+                  {%- if item.object_type == 'product' -%}
+                    {%- assign card_loading = 'lazy' -%}
+                    {%- if forloop.index <= 4 and paginate.current_page == 1 -%}{%- assign card_loading = 'eager' -%}{%- endif -%}
+                    <li class="masala-collection__item">
+                      {%- render 'masala-product-card', product: item, section_id: sid, uid: '-s', loading: card_loading -%}
+                    </li>
+                  {%- else -%}
+                    <li class="masala-collection__item masala-searchpage__textitem">
+                      <article class="masala-sres">
+                        {%- assign thumb = item.image | default: item.featured_image -%}
+                        {%- if thumb -%}
+                          <a class="masala-sres__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                            {{ thumb | image_url: width: 600 | image_tag: widths: '300, 450, 600', sizes: '(min-width: 990px) 25vw, 45vw', loading: 'lazy', alt: '' }}
+                          </a>
+                        {%- endif -%}
+                        <div class="masala-sres__body">
+                          <p class="masala-sres__type">{{ item.object_type | capitalize }}</p>
+                          <h2 class="masala-sres__title"><a href="{{ item.url }}">{{ item.title | escape }}</a></h2>
+                          {%- assign excerpt = item.excerpt_or_content | default: item.content | strip_html | truncate: 140 -%}
+                          {%- if excerpt != blank -%}<p class="masala-sres__text">{{ excerpt }}</p>{%- endif -%}
+                          <a class="masala-btn masala-btn--link" href="{{ item.url }}">{{ 'masala.search.read' | t }}{%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}</a>
+                        </div>
+                      </article>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+
+              <div class="masala-more" data-facets-more>
+                {%- assign shown = paginate.current_offset | plus: search.results.size -%}
+                <p class="masala-more__text">{{ 'masala.collection.showing' | t: shown: shown, total: search.results_count }}</p>
+                <div class="masala-more__bar" role="presentation"><span style="width: {{ shown | times: 100 | divided_by: search.results_count }}%"></span></div>
+                {%- if paginate.next -%}
+                  <a class="masala-btn masala-btn--secondary" href="{{ paginate.next.url }}" data-facets-loadmore>{{ 'masala.collection.load_more' | t }}</a>
+                {%- endif -%}
+              </div>
+            {%- else -%}
+              <div class="masala-empty">
+                <span class="masala-empty__art" aria-hidden="true">{%- render 'masala-icon', name: 'search' -%}</span>
+                <h2 class="masala-empty__title">{{ 'masala.search.no_results' | t: terms: terms }}</h2>
+                <p class="masala-muted">{{ 'masala.search.no_results_hint' | t }}</p>
+                {%- if active_filters > 0 -%}
+                  <a class="masala-btn" href="{{ routes.search_url }}?q={{ terms | url_encode }}&options%5Bprefix%5D=last" data-facets-link>{{ 'masala.collection.clear_all' | t }}</a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endpaginate -%}
+    {%- else -%}
+      <div class="masala-empty masala-searchpage__start" data-facets-results>
+        <span class="masala-empty__art" aria-hidden="true">{%- render 'masala-icon', name: 'search' -%}</span>
+        <h2 class="masala-empty__title">{{ 'masala.search.start_title' | t }}</h2>
+        <p class="masala-muted">{{ 'masala.search.start_text' | t }}</p>
+      </div>
+    {%- endif -%}
+
+    <div class="masala-visually-hidden" role="status" data-facets-status></div>
+  </masala-facets>
+
+  {%- comment -%} Suggestions when there is nothing to show {%- endcomment -%}
+  {%- assign suggest = section.settings.suggest_collection -%}
+  {%- assign show_suggest = false -%}
+  {%- if suggest != blank and suggest.products_count > 0 -%}
+    {%- if terms == blank or search.results_count == 0 -%}{%- assign show_suggest = true -%}{%- endif -%}
+  {%- endif -%}
+  {%- if show_suggest -%}
+    <div class="masala-container masala-searchpage__suggest">
+      {%- render 'masala-section-heading', eyebrow: section.settings.suggest_eyebrow, heading: section.settings.suggest_heading -%}
+      <ul class="masala-grid" role="list" style="--masala-grid-cols: 4;">
+        {%- for product in suggest.products limit: 4 -%}
+          <li>{% render 'masala-product-card', product: product, section_id: sid, uid: '-sug' %}</li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</section>
+
+<script src="{{ 'masala-facets.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Search page",
+  "tag": "div",
+  "class": "masala-search-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "range", "id": "per_page", "label": "Results per load", "min": 8, "max": 48, "step": 4, "default": 12 },
+    { "type": "header", "content": "When there are no results" },
+    { "type": "collection", "id": "suggest_collection", "label": "Suggested products collection" },
+    { "type": "text", "id": "suggest_eyebrow", "label": "Eyebrow", "default": "Popular right now" },
+    { "type": "inline_richtext", "id": "suggest_heading", "label": "Heading", "default": "Try one of our <em>bestsellers</em>" }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

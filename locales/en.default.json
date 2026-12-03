@@ -217,7 +217,16 @@
         "one": "{{ count }} result",
         "other": "{{ count }} results"
       },
-      "loading": "Searching…"
+      "loading": "Searching…",
+      "page_title": "Search",
+      "results_for": "Results for",
+      "results_count": {
+        "one": "{{ count }} result",
+        "other": "{{ count }} results"
+      },
+      "read": "Read more",
+      "start_title": "What are you cooking today?",
+      "start_text": "Search for a masala, a spice, a dish or a recipe."
     },
     "footer": {
       "newsletter_label": "Email address",
