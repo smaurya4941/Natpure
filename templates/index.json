@@ -461,7 +461,99 @@
         "text": "<p>One letter a fortnight: seasonal recipes, new blends before anyone else, and members-only offers.</p>",
         "button_label": "Subscribe",
         "consent": "<p>By subscribing you agree to receive marketing emails. Unsubscribe anytime.</p>",
-        "image": "shopify://shop_images/masala-demo-newsletter.jpg"
+        "image": "shopify://shop_images/masala-demo-newsletter.jpg",
+        "layout": "compact"
+      }
+    },
+    "reels": {
+      "type": "masala-reels",
+      "blocks": {
+        "reel-1": {
+          "type": "reel",
+          "settings": {
+            "caption": "Tadka that wakes up the kitchen",
+            "handle": "Tempering",
+            "product": "garam-masala",
+            "video": "shopify://files/videos/masala-demo-reel-1.mp4"
+          }
+        },
+        "reel-2": {
+          "type": "reel",
+          "settings": {
+            "caption": "Slow-simmered, deeply spiced",
+            "handle": "Sunday curry",
+            "product": "kitchen-king-masala",
+            "video": "shopify://files/videos/masala-demo-reel-2.mp4"
+          }
+        },
+        "reel-3": {
+          "type": "reel",
+          "settings": {
+            "caption": "Straight from the spice bazaar",
+            "handle": "Sourcing",
+            "product": "black-pepper",
+            "video": "shopify://files/videos/masala-demo-reel-3.mp4"
+          }
+        },
+        "reel-4": {
+          "type": "reel",
+          "settings": {
+            "caption": "Red, rich and properly spicy",
+            "handle": "Weeknight",
+            "product": "kashmiri-red-chilli-powder",
+            "video": "shopify://files/videos/masala-demo-reel-4.mp4"
+          }
+        },
+        "reel-5": {
+          "type": "reel",
+          "settings": {
+            "caption": "Sun-dried, hand-picked",
+            "handle": "At origin",
+            "product": "turmeric-powder",
+            "video": "shopify://files/videos/masala-demo-reel-5.mp4"
+          }
+        },
+        "reel-6": {
+          "type": "reel",
+          "settings": {
+            "caption": "Cinnamon, star anise and more",
+            "handle": "Whole spices",
+            "product": "cinnamon-sticks",
+            "video": "shopify://files/videos/masala-demo-reel-6.mp4"
+          }
+        },
+        "reel-7": {
+          "type": "reel",
+          "settings": {
+            "caption": "Fiery, slow-cooked curries",
+            "handle": "Recipe",
+            "product": "kolhapuri-masala",
+            "video": "shopify://files/videos/masala-demo-reel-7.mp4"
+          }
+        }
+      },
+      "block_order": [
+        "reel-1",
+        "reel-2",
+        "reel-3",
+        "reel-4",
+        "reel-5",
+        "reel-6",
+        "reel-7"
+      ],
+      "settings": {
+        "color_scheme": "scheme-6",
+        "eyebrow": "Straight from the kitchen",
+        "heading": "Watch the <em>masala</em> magic",
+        "text": "",
+        "link_label": "",
+        "link_url": "",
+        "per_view": 5,
+        "autoplay": true,
+        "show_product": true,
+        "viewer": true,
+        "viewer_scheme": "scheme-2",
+        "add_label": "Add to cart"
       }
     }
   },
@@ -471,6 +563,7 @@
     "categories",
     "marquee",
     "bestsellers",
+    "reels",
     "dish",
     "process",
     "combos",

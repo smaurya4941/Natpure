@@ -20,7 +20,7 @@
         {%- if s.image_2 != blank -%}
           {{ s.image_2 | image_url: width: 800 | image_tag: widths: '300, 500, 800', sizes: '(min-width: 990px) 20vw, 45vw', loading: 'lazy', alt: s.image_2.alt | default: '' }}
         {%- elsif settings.masala_placeholder_art and art_b -%}
-          {%- render 'masala-placeholder-art', product: art_b, bg: '#651E24', uid: 'story-b', variant: 'bowl' -%}
+          {%- render 'masala-placeholder-art', product: art_b, bg: '#7D0F28', uid: 'story-b', variant: 'bowl' -%}
         {%- endif -%}
       </div>
       {%- if s.badge_text != blank -%}

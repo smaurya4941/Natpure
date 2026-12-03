@@ -3,7 +3,7 @@
   assign form_id = 'Newsletter-' | append: section.id
   assign s = section.settings
 -%}
-<section class="masala-news-band masala-full color-{{ s.color_scheme }}{% if s.image != blank %} has-image{% endif %}" aria-labelledby="{{ heading_id }}">
+<section class="masala-news-band masala-news-band--{{ s.layout }} masala-full color-{{ s.color_scheme }}{% if s.image != blank %} has-image{% endif %}" aria-labelledby="{{ heading_id }}">
   <div class="masala-news-band__bg" aria-hidden="true" data-parallax="0.08" data-parallax-max="40">
     {%- if s.image != blank -%}
       <div class="masala-media-fill">{% render 'masala-media', image: s.image, mobile_image: s.image_mobile, alt: '', sizes: '(max-width: 749px) 250vw, 100vw' %}</div>
@@ -22,6 +22,7 @@
 
   <div class="masala-container masala-news-band__inner">
     <div class="masala-news-band__card" data-reveal>
+      <div class="masala-news-band__copy">
       {%- if s.badge != blank -%}
         <span class="masala-news-band__badge">{% render 'masala-icon', name: 'gift' %}{{ s.badge | escape }}</span>
       {%- endif -%}
@@ -32,6 +33,8 @@
       {%- if s.text != blank -%}
         <div class="masala-lede masala-rte">{{ s.text }}</div>
       {%- endif -%}
+      </div>
+      <div class="masala-news-band__action">
 
       {%- form 'customer', id: form_id, class: 'masala-news-band__form' -%}
         <input type="hidden" name="contact[tags]" value="newsletter,homepage">
@@ -72,6 +75,7 @@
       {%- if s.consent != blank -%}
         <div class="masala-news-band__consent">{{ s.consent }}</div>
       {%- endif -%}
+      </div>
     </div>
   </div>
 </section>
@@ -108,12 +112,41 @@
     max-width: 72rem;
     text-align: center;
   }
+  .masala-news-band__copy,
+  .masala-news-band__action { display: grid; justify-items: center; gap: 2rem; width: 100%; }
   .masala-news-band.has-image .masala-news-band__card {
     padding: clamp(3.2rem, 5vw, 5.6rem);
     border-radius: var(--masala-radius-lg);
     background: rgba(var(--color-background), 0.86);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
+  }
+
+  /* Compact: one slim band — copy left, form right */
+  .masala-news-band--compact { padding-block: clamp(3.2rem, 4.5vw, 5.6rem); }
+  .masala-news-band--compact .masala-news-band__inner { display: block; }
+  .masala-news-band--compact .masala-news-band__card {
+    max-width: none;
+    gap: 2rem;
+    justify-items: stretch;
+    text-align: left;
+  }
+  .masala-news-band--compact .masala-news-band__copy,
+  .masala-news-band--compact .masala-news-band__action { justify-items: start; gap: 1rem; }
+  .masala-news-band--compact .masala-h2 { font-size: var(--masala-text-h3); line-height: 1.1; }
+  .masala-news-band--compact .masala-lede { margin: 0; font-size: 1.5rem; max-width: 52ch; opacity: 0.85; }
+  .masala-news-band--compact .masala-eyebrow { margin: 0; }
+  .masala-news-band--compact .masala-news-band__form { max-width: none; margin: 0; }
+  .masala-news-band--compact .masala-news-band__field input { min-height: 4.4rem; font-size: 1.5rem; }
+  .masala-news-band--compact .masala-news-band__consent { font-size: 1.15rem; }
+  .masala-news-band--compact .masala-news-band__pattern { width: max(60vw, 60rem); opacity: 0.1; left: 85%; }
+  .masala-news-band--compact.has-image .masala-news-band__card { padding: clamp(2.4rem, 3vw, 3.6rem); }
+  @media screen and (min-width: 990px) {
+    .masala-news-band--compact .masala-news-band__card {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      align-items: center;
+      gap: 6.4rem;
+    }
   }
   .masala-news-band__card .masala-h2 em { color: var(--masala-accent-on-scheme); }
   .masala-news-band__card .masala-lede { margin-inline: auto; }
@@ -178,6 +211,7 @@
   "class": "masala-news-section",
   "settings": [
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" },
+    { "type": "select", "id": "layout", "label": "Layout", "options": [{ "value": "compact", "label": "Compact band" }, { "value": "large", "label": "Large, centred" }], "default": "compact" },
     { "type": "image_picker", "id": "image", "label": "Background image" },
     { "type": "image_picker", "id": "image_mobile", "label": "Mobile background image" },
     { "type": "text", "id": "badge", "label": "Offer badge", "info": "Only state an offer that exists, e.g. a real welcome discount." },

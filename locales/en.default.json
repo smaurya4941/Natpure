@@ -238,7 +238,10 @@
       "policies": "Policies",
       "fssai": "FSSAI Lic. No. {{ number }}",
       "back_to_top": "Back to top",
-      "follow": "Follow us"
+      "follow": "Follow us",
+      "get_it_on": "Get it on",
+      "download_on": "Download on the",
+      "connect_empty": "Add social profiles in Theme settings, or app links in this block."
     },
     "whatsapp": {
       "label": "Chat with us on WhatsApp"
@@ -344,6 +347,15 @@
       "inside": "What’s inside",
       "gift_message": "Gift message",
       "gift_message_placeholder": "Add a short note for the card (optional)"
+    },
+    "reels": {
+      "mute": "Mute reel",
+      "unmute": "Play with sound",
+      "watch": "Watch reel: {{ title }}",
+      "add_video": "Add a video to this reel",
+      "view_product": "View product",
+      "previous": "Previous reel",
+      "next": "Next reel"
     }
   }
 }

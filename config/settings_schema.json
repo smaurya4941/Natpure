@@ -70,7 +70,7 @@
             "type": "color",
             "id": "button",
             "label": "Primary button",
-            "default": "#651E24"
+            "default": "#7D0F28"
           },
           {
             "type": "color",
@@ -82,7 +82,7 @@
             "type": "color",
             "id": "secondary_button_label",
             "label": "Secondary button & links",
-            "default": "#651E24"
+            "default": "#7D0F28"
           }
         ],
         "role": {
@@ -110,7 +110,7 @@
         "type": "color",
         "id": "masala_color_chilli",
         "label": "Chilli red",
-        "default": "#651E24"
+        "default": "#7D0F28"
       },
       {
         "type": "color",

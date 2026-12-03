@@ -221,6 +221,14 @@ metaobject ordering helper; live preview `/pages/contact?view=data-model`; guide
 
 ---
 
+## Homepage refresh (before Phase 7) ✅
+- **Brand:** name is **Supernic** (set in Admin → Settings → General → Store name; the theme reads `shop.name` everywhere). Brand red `#7D0F28` = `masala_color_chilli` + scheme-1 buttons + scheme-3 background.
+- **Video reels** — `sections/masala-reels.liquid` + `masala-reels.js`/`masala-reels.css`: 4–7 vertical reels per row (blocks: Shopify video, cover, caption, label, tagged product), muted autoplay only while on screen, per-reel sound toggle, `<dialog>` viewer with sound, prev/next and Add to cart. Demo clips: `dummy-data/setup-reels.mjs` (Pexels licence).
+- **Newsletter:** new `layout` setting; homepage uses the slim "Compact band".
+- **Footer redesign:** light scheme, "Social & apps" block (social icons + Google Play / App Store buttons that render only when a link is set), illustrated spice-farm landscape (`snippets/masala-footer-scene.liquid`, or a custom image), bottom bar on the green ground.
+
+---
+
 ## Phase 7 — Content pages (1 week)
 
 | Page | Build |
@@ -289,7 +297,7 @@ metaobject ordering helper; live preview `/pages/contact?view=data-model`; guide
 
 | Token | Value | Use |
 |---|---|---|
-| Chilli red | `#651E24` | Hero, dark sections |
+| Brand red (chilli) | `#7D0F28` | Hero, dark sections |
 | Turmeric gold | `#D99B24` | Accents, badges |
 | Warm ivory | `#F7F0E4` | Light sections |
 | Heritage green | `#263D2B` | Ingredient / origin sections |

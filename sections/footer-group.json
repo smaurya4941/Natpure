@@ -18,16 +18,22 @@
           "type": "brand",
           "settings": {
             "text": "<p>Small-batch masalas, cool-ground from whole spices and packed fresh — so every dish tastes the way it should.</p>",
-            "show_social": true
+            "show_social": false
           }
         },
         "menu-shop": {
           "type": "menu",
-          "settings": { "heading": "Shop", "menu": "main-menu" }
+          "settings": {
+            "heading": "Shop",
+            "menu": "main-menu"
+          }
         },
         "menu-help": {
           "type": "menu",
-          "settings": { "heading": "Help", "menu": "footer" }
+          "settings": {
+            "heading": "Help",
+            "menu": "footer"
+          }
         },
         "contact": {
           "type": "contact",
@@ -48,20 +54,39 @@
             "button_label": "Subscribe",
             "consent": "<p>By subscribing you agree to receive marketing emails.</p>"
           }
+        },
+        "connect": {
+          "type": "connect",
+          "settings": {
+            "heading": "Follow the harvest",
+            "show_social": true,
+            "play_url": "",
+            "appstore_url": ""
+          }
         }
       },
-      "block_order": ["newsletter", "brand", "menu-shop", "menu-help", "contact"],
+      "block_order": [
+        "newsletter",
+        "brand",
+        "menu-shop",
+        "menu-help",
+        "contact",
+        "connect"
+      ],
       "settings": {
-        "color_scheme": "scheme-6",
-        "show_wordmark": true,
+        "color_scheme": "scheme-1",
+        "show_wordmark": false,
         "wordmark_text": "",
         "badge_text": "",
         "show_payment": true,
         "copyright": "",
         "show_policies": true,
-        "show_powered_by": false
+        "show_powered_by": false,
+        "scene": "illustration"
       }
     }
   },
-  "order": ["footer"]
+  "order": [
+    "footer"
+  ]
 }

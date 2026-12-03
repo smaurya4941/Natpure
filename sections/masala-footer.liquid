@@ -9,8 +9,10 @@
   if section.settings.show_payment and shop.enabled_payment_types.size > 0
     assign show_payment = true
   endif
+  # Light footer: turmeric accents lack contrast on pale backgrounds → use brand red
+  assign footer_brightness = section.settings.color_scheme.settings.background | color_brightness
 -%}
-<div class="masala-footer masala-full color-{{ section.settings.color_scheme }}">
+<div class="masala-footer masala-full color-{{ section.settings.color_scheme }}{% if footer_brightness > 170 %} masala-footer--light{% endif %}">
   <div class="masala-container">
     {%- if section.blocks.size > 0 -%}
       <div class="masala-footer__grid">
@@ -180,6 +182,55 @@
                 </div>
               </div>
 
+            {%- when 'connect' -%}
+              {%- liquid
+                capture social_html
+                  if block.settings.show_social
+                    render 'masala-social-links', outline: true, class: 'masala-footer__social masala-footer__social--center'
+                  endif
+                endcapture
+                assign has_apps = false
+                if block.settings.play_url != blank or block.settings.appstore_url != blank
+                  assign has_apps = true
+                endif
+              -%}
+              {%- if social_html != blank or has_apps or request.design_mode -%}
+                <div class="masala-footer__block masala-footer__block--connect" {{ block.shopify_attributes }}>
+                  {%- if block.settings.heading != blank -%}
+                    <p class="masala-footer__connect-heading">
+                      <span class="masala-footer__connect-line" aria-hidden="true"></span>
+                      {{- block.settings.heading | escape -}}
+                      <span class="masala-footer__connect-line" aria-hidden="true"></span>
+                    </p>
+                  {%- endif -%}
+                  {{ social_html }}
+                  {%- if has_apps -%}
+                    <ul class="masala-footer__apps" role="list">
+                      {%- if block.settings.play_url != blank -%}
+                        <li>
+                          <a class="masala-footer__app" href="{{ block.settings.play_url | escape }}" target="_blank" rel="noopener">
+                            <svg class="masala-footer__app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5v17l14-8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m5 3.5 9.5 9.5M5 20.5l9.5-8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                            <span><small>{{ 'masala.footer.get_it_on' | t }}</small>Google Play</span>
+                            <span class="masala-visually-hidden">{{ 'masala.general.new_window' | t }}</span>
+                          </a>
+                        </li>
+                      {%- endif -%}
+                      {%- if block.settings.appstore_url != blank -%}
+                        <li>
+                          <a class="masala-footer__app" href="{{ block.settings.appstore_url | escape }}" target="_blank" rel="noopener">
+                            <svg class="masala-footer__app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                            <span><small>{{ 'masala.footer.download_on' | t }}</small>App Store</span>
+                            <span class="masala-visually-hidden">{{ 'masala.general.new_window' | t }}</span>
+                          </a>
+                        </li>
+                      {%- endif -%}
+                    </ul>
+                  {%- elsif request.design_mode and social_html == blank -%}
+                    <p class="masala-footer__about">{{ 'masala.footer.connect_empty' | t }}</p>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
             {%- when 'text' -%}
               <div class="masala-footer__block masala-footer__block--text" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
@@ -244,26 +295,41 @@
       </div>
     {%- endif -%}
 
-    <div class="masala-footer__bottom">
-      <p class="masala-footer__copy">
-        &copy; {{ year }}
-        {{ shop.name | link_to: routes.root_url }}
-        {%- if section.settings.copyright != blank %} · {{ section.settings.copyright | escape }}{% endif -%}
-        {%- if section.settings.show_powered_by %} · {{ powered_by_link }}{% endif -%}
-      </p>
+  </div>
 
-      {%- if section.settings.show_policies and shop.policies.size > 0 -%}
-        <ul class="masala-footer__policies" role="list" aria-label="{{ 'masala.footer.policies' | t }}">
-          {%- for policy in shop.policies -%}
-            <li><a class="masala-footer__link" href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
-          {%- endfor -%}
-        </ul>
+  {%- if section.settings.scene != 'none' -%}
+    <div class="masala-footer__scene masala-footer__scene--{{ section.settings.scene }}">
+      {%- if section.settings.scene == 'image' and section.settings.scene_image != blank -%}
+        {%- render 'masala-media', image: section.settings.scene_image, mobile_image: section.settings.scene_image_mobile, alt: '', sizes: '100vw' -%}
+      {%- else -%}
+        {%- render 'masala-footer-scene' -%}
       {%- endif -%}
+    </div>
+  {%- endif -%}
 
-      <a class="masala-footer__top" href="#MainContent">
-        <span>{{ 'masala.footer.back_to_top' | t }}</span>
-        <span class="masala-footer__top-icon">{% render 'masala-icon', name: 'arrow-up' %}</span>
-      </a>
+  <div class="masala-footer__base">
+    <div class="masala-container">
+      <div class="masala-footer__bottom">
+        <p class="masala-footer__copy">
+          &copy; {{ year }}
+          {{ shop.name | link_to: routes.root_url }}
+          {%- if section.settings.copyright != blank %} · {{ section.settings.copyright | escape }}{% endif -%}
+          {%- if section.settings.show_powered_by %} · {{ powered_by_link }}{% endif -%}
+        </p>
+
+        {%- if section.settings.show_policies and shop.policies.size > 0 -%}
+          <ul class="masala-footer__policies" role="list" aria-label="{{ 'masala.footer.policies' | t }}">
+            {%- for policy in shop.policies -%}
+              <li><a class="masala-footer__link" href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        <a class="masala-footer__top" href="#MainContent">
+          <span>{{ 'masala.footer.back_to_top' | t }}</span>
+          <span class="masala-footer__top-icon">{% render 'masala-icon', name: 'arrow-up' %}</span>
+        </a>
+      </div>
     </div>
   </div>
 </div>
@@ -276,7 +342,9 @@
     position: relative;
     overflow: hidden;
     padding-top: clamp(5.6rem, 8vw, 9.6rem);
-    background: rgb(var(--color-background));
+    background:
+      radial-gradient(ellipse 60% 50% at 85% 100%, rgba(var(--masala-turmeric-rgb), 0.16), transparent 70%),
+      rgb(var(--color-background));
     color: rgb(var(--color-foreground));
     font-size: 1.5rem;
   }
@@ -294,11 +362,12 @@
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 4rem 3.2rem;
-    padding-bottom: clamp(4rem, 6vw, 7.2rem);
+    padding-bottom: clamp(2.4rem, 3vw, 4rem);
   }
   .masala-footer__block { grid-column: span 12; min-width: 0; }
   @media screen and (min-width: 750px) {
     .masala-footer__block { grid-column: span 6; }
+    .masala-footer__block--connect { grid-column: span 12; }
     .masala-footer__block--menu { grid-column: span 3; }
     .masala-footer__block--newsletter { grid-column: span 12; }
   }
@@ -306,6 +375,7 @@
     .masala-footer__block--brand { grid-column: span 4; padding-right: 3.2rem; }
     .masala-footer__block--menu { grid-column: span 2; }
     .masala-footer__block--contact { grid-column: span 4; }
+    .masala-footer__block--connect { grid-column: span 12; }
     .masala-footer__block--newsletter {
       grid-column: span 12;
       display: grid;
@@ -491,6 +561,153 @@
   .masala-footer__payment-list { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
   .masala-footer__payment-icon { width: 3.8rem; height: 2.4rem; }
 
+  /* Social & apps block: centred */
+  .masala-footer__block--connect {
+    display: grid;
+    justify-items: center;
+    gap: 2rem;
+    padding-top: 1.2rem;
+    text-align: center;
+  }
+  .masala-footer__connect-heading {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    width: min(100%, 56rem);
+    margin: 0;
+    font-family: var(--font-heading-family);
+    font-size: 2rem;
+    font-style: italic;
+    color: rgb(var(--color-foreground));
+  }
+  .masala-footer__connect-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(var(--color-foreground), 0.25)); }
+  .masala-footer__connect-line:last-child { transform: scaleX(-1); }
+  .masala-footer__social--center { margin: 0; justify-content: center; }
+  .masala-footer__social--center .masala-icon-btn {
+    width: 4.6rem;
+    height: 4.6rem;
+    transition: background-color var(--masala-dur-fast), color var(--masala-dur-fast), transform var(--masala-dur) var(--masala-ease);
+  }
+  @media (hover: hover) {
+    .masala-footer__social--center .masala-icon-btn:hover { background: var(--masala-chilli); color: var(--masala-ivory); box-shadow: none; transform: translateY(-3px); }
+  }
+  .masala-footer__apps { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.6rem; margin: 0; padding: 0; list-style: none; }
+  .masala-footer__app {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.2rem;
+    min-height: 5.6rem;
+    padding: 0.8rem 2.2rem 0.8rem 1.6rem;
+    border-radius: 1.2rem;
+    background: var(--masala-chilli);
+    color: var(--masala-ivory);
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.05;
+    text-align: left;
+    text-decoration: none;
+    box-shadow: 0 14px 28px -18px rgba(var(--masala-chilli-rgb), 0.9);
+    transition: transform var(--masala-dur) var(--masala-ease), box-shadow var(--masala-dur) var(--masala-ease);
+  }
+  .masala-footer__app small { display: block; margin-bottom: 0.2rem; font-size: 1.05rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
+  .masala-footer__app-icon { width: 2.8rem; height: 2.8rem; flex: none; }
+  @media (hover: hover) {
+    .masala-footer__app:hover { transform: translateY(-3px); box-shadow: 0 20px 34px -18px rgba(var(--masala-chilli-rgb), 1); }
+  }
+  .masala-footer__app:focus-visible { outline: 3px solid var(--masala-turmeric); outline-offset: 3px; }
+
+  /* Landscape scene (snippets/masala-footer-scene.liquid) */
+  .masala-footer__scene {
+    position: relative;
+    height: clamp(19rem, 24vw, 38rem);
+    margin-top: clamp(-9rem, -6vw, -2rem);
+    pointer-events: none;
+  }
+  .masala-footer.masala-footer--light { --masala-accent-on-scheme: var(--masala-chilli); }
+  .masala-footer__scene .masala-scene,
+  .masala-footer__scene .masala-media-fill,
+  .masala-footer__scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
+  .masala-scene .s-halo { fill: var(--masala-turmeric); opacity: 0.16; }
+  .masala-scene .s-sun { fill: var(--masala-turmeric); opacity: 0.9; }
+  .masala-scene__birds { stroke: rgba(var(--masala-ink-rgb), 0.5); }
+  .masala-scene .s-far { fill: color-mix(in srgb, var(--masala-turmeric) 62%, #fff4d8); }
+  .masala-scene .s-furrow { stroke: rgba(var(--masala-ink-rgb), 0.07); }
+  .masala-scene .s-mid { fill: #a9b04c; }
+  .masala-scene .s-near { fill: #6f8a3c; }
+  .masala-scene .s-ground { fill: var(--masala-green); }
+  .masala-scene .s-grass { fill: #4f6b2c; }
+  .masala-scene .s-stem,
+  .masala-scene .s-stalk { stroke: #3d6428; }
+  .masala-scene .s-leaf { fill: #3f6a2a; }
+  .masala-scene .s-leaf2 { fill: #527f34; }
+  .masala-scene .s-chilli { fill: #c62f2a; }
+  .masala-scene .s-chilli2 { fill: #e2602f; stroke: #e2602f; }
+  .masala-scene .s-trunk { fill: #6b4532; }
+  .masala-scene .s-canopy { fill: #3c5e2a; }
+  .masala-scene .s-canopy2 { fill: #4e7434; }
+  .masala-scene .s-canopy-hi { fill: #6a943f; opacity: 0.7; }
+  .masala-scene .s-wall { fill: #f6e8cf; }
+  .masala-scene .s-wall-shade { fill: rgba(var(--masala-ink-rgb), 0.1); }
+  .masala-scene .s-roof { fill: var(--masala-chilli); }
+  .masala-scene .s-chimney { fill: #b4603e; }
+  .masala-scene .s-chimney-cap { fill: #8b452e; }
+  .masala-scene .s-door { fill: #6b4532; }
+  .masala-scene .s-window { fill: #3a2a20; }
+  .masala-scene .s-window-bar { stroke: #f6e8cf; }
+  .masala-scene .s-sign { fill: var(--masala-green); }
+  .masala-scene .s-sign-mark { fill: var(--masala-turmeric); }
+  .masala-scene__smoke { fill: rgba(var(--masala-ink-rgb), 0.14); }
+  .masala-scene .s-stone { fill: #9b9086; }
+  .masala-scene .s-stone-ring { stroke: #7a7067; }
+  .masala-scene .s-stone-hub { fill: #5d544c; }
+  .masala-scene .s-stone-base { fill: #857a6f; }
+  .masala-scene .s-shadow { fill: rgba(var(--masala-ink-rgb), 0.18); }
+  .masala-scene .s-sack { fill: #cda56b; }
+  .masala-scene .s-sack--alt { fill: #b98f55; }
+  .masala-scene .s-sack-tie { fill: #8c6a3c; }
+  .masala-scene .s-sack-seam { stroke: #8c6a3c; }
+  .masala-scene .s-turmeric { fill: var(--masala-turmeric); }
+  .masala-scene .s-mat { fill: #e8d4a9; }
+  .masala-scene .s-mat-line { stroke: rgba(140, 100, 50, 0.35); }
+  .masala-scene .s-skin { fill: #8a593b; }
+  .masala-scene .s-hair { fill: #2a1c15; }
+  .masala-scene .s-bindi { fill: #c62f2a; }
+  .masala-scene .s-saree { fill: var(--masala-turmeric); }
+  .masala-scene .s-saree-border,
+  .masala-scene .s-pallu { fill: var(--masala-chilli); }
+  .masala-scene .s-pallu-border { fill: var(--masala-turmeric); }
+  .masala-scene .s-blouse { fill: var(--masala-green); }
+  .masala-scene .s-basket { fill: #b07a3e; }
+  .masala-scene .s-basket-weave { stroke: #7f5527; }
+
+  html.masala-motion .masala-scene__smoke circle { animation: masala-smoke 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  html.masala-motion .masala-scene__smoke circle:nth-child(2) { animation-delay: -2s; }
+  html.masala-motion .masala-scene__smoke circle:nth-child(3) { animation-delay: -4s; }
+  @keyframes masala-smoke {
+    0% { transform: translate(0, 10px) scale(0.6); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(14px, -26px) scale(1.25); opacity: 0; }
+  }
+  html.masala-motion .masala-scene__wheel { animation: masala-spin 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes masala-spin { to { transform: rotate(360deg); } }
+  html.masala-motion .masala-scene__birds { animation: masala-birds 14s ease-in-out infinite alternate; }
+  @keyframes masala-birds { to { transform: translate(60px, -14px); } }
+  html.masala-motion .masala-scene__farmer { animation: masala-bob 2.4s ease-in-out infinite; }
+  @keyframes masala-bob { 50% { transform: translateY(-1.5px); } }
+  html.masala-motion .masala-scene__crop > g { animation: masala-sway 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: bottom; }
+  html.masala-motion .masala-scene__crop > g:nth-child(3n) { animation-delay: -1.6s; }
+  html.masala-motion .masala-scene__crop > g:nth-child(3n + 1) { animation-delay: -3.2s; }
+  @keyframes masala-sway { from { rotate: -2deg; } to { rotate: 2deg; } }
+
+  /* Base bar sits on the scene's ground colour */
+  .masala-footer__base {
+    --color-foreground: var(--masala-ivory-rgb);
+    position: relative;
+    margin-top: -1px;
+    background: var(--masala-green);
+    color: rgb(var(--color-foreground));
+  }
+
   /* Bottom bar */
   .masala-footer__bottom {
     display: flex;
@@ -498,8 +715,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.6rem 3.2rem;
-    padding: 2.4rem 0 calc(2.4rem + env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(var(--color-foreground), 0.15);
+    padding: 1.6rem 0 calc(2rem + env(safe-area-inset-bottom));
     font-size: 1.3rem;
     color: rgba(var(--color-foreground), 0.7);
   }
@@ -531,6 +747,11 @@
     .masala-footer__bottom { flex-direction: column; align-items: flex-start; padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
   }
   @media (prefers-reduced-motion: reduce) {
+    .masala-scene *,
+    .masala-scene__birds,
+    .masala-scene__farmer { animation: none !important; }
+    .masala-footer__app,
+    .masala-footer__social--center .masala-icon-btn,
     .masala-footer__top-icon,
     .masala-footer__link,
     .masala-footer__toggle { transition: none; }
@@ -547,13 +768,37 @@
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "Color scheme",
-      "default": "scheme-6"
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "scene",
+      "label": "Bottom landscape",
+      "options": [
+        { "value": "illustration", "label": "Spice farm illustration" },
+        { "value": "image", "label": "Custom image" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "illustration"
+    },
+    {
+      "type": "image_picker",
+      "id": "scene_image",
+      "label": "Landscape image",
+      "info": "Wide image, about 2400 × 500 px. Its bottom edge meets the bottom bar.",
+      "visible_if": "{{ section.settings.scene == 'image' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "scene_image_mobile",
+      "label": "Landscape image (mobile)",
+      "visible_if": "{{ section.settings.scene == 'image' }}"
     },
     {
       "type": "checkbox",
       "id": "show_wordmark",
       "label": "Show large brand wordmark",
-      "default": true
+      "default": false
     },
     {
       "type": "text",
@@ -737,6 +982,44 @@
       ]
     },
     {
+      "type": "connect",
+      "name": "Social & apps",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Follow the harvest"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "label": "Show social links",
+          "default": true,
+          "info": "Profiles are set in Theme settings → Social media."
+        },
+        {
+          "type": "header",
+          "content": "App download buttons"
+        },
+        {
+          "type": "paragraph",
+          "content": "Buttons appear only when a link is added. Leave empty if you have no app."
+        },
+        {
+          "type": "url",
+          "id": "play_url",
+          "label": "Google Play link"
+        },
+        {
+          "type": "url",
+          "id": "appstore_url",
+          "label": "App Store link"
+        }
+      ]
+    },
+    {
       "type": "text",
       "name": "Text",
       "settings": [
@@ -762,6 +1045,8 @@
         { "type": "brand" },
         { "type": "menu", "settings": { "heading": "Shop", "menu": "main-menu" } },
         { "type": "menu", "settings": { "heading": "Help", "menu": "footer" } },
+        { "type": "contact" },
+        { "type": "connect" },
         { "type": "newsletter" }
       ]
     }

@@ -1,0 +1,268 @@
+{%- liquid
+  assign heading_id = 'ReelsHeading-' | append: section.id
+  assign s = section.settings
+  assign reel_count = 0
+  for block in section.blocks
+    if block.settings.video != blank or block.settings.image != blank
+      assign reel_count = reel_count | plus: 1
+    endif
+  endfor
+-%}
+{%- if reel_count > 0 or request.design_mode -%}
+  {{ 'masala-reels.css' | asset_url | stylesheet_tag }}
+  <section
+    class="masala-section masala-reels color-{{ s.color_scheme }}"
+    aria-labelledby="{{ heading_id }}"
+  >
+    <masala-reels
+      class="masala-reels__inner"
+      data-autoplay="{{ s.autoplay }}"
+      data-label-mute="{{ 'masala.reels.mute' | t | escape }}"
+      data-label-unmute="{{ 'masala.reels.unmute' | t | escape }}"
+    >
+      <masala-carousel class="masala-container" data-label="{{ s.heading | strip_html | escape }}">
+        {%- liquid
+          capture nav
+            echo '<div class="masala-carousel__nav">'
+            render 'masala-carousel-arrows', counter: false
+            echo '</div>'
+          endcapture
+          render 'masala-section-heading', eyebrow: s.eyebrow, heading: s.heading, text: s.text, link_label: s.link_label, link_url: s.link_url, id: heading_id, aside: nav
+        -%}
+
+        <div
+          class="masala-carousel__track masala-reels__track"
+          data-carousel-track
+          tabindex="0"
+          role="region"
+          aria-labelledby="{{ heading_id }}"
+          style="--per-view-mobile: 1.65; --per-view-tablet: 3.2; --per-view-desktop: {{ s.per_view }};"
+        >
+          <ul class="masala-carousel__list" role="list">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign video = block.settings.video
+                assign poster = block.settings.image | default: video.preview_image
+                assign product = block.settings.product
+                assign caption = block.settings.caption
+                assign reel_label = caption | default: s.heading | strip_html
+                if video == blank and poster == blank and request.design_mode == false
+                  continue
+                endif
+                assign card_src = ''
+                assign hd_src = ''
+                if video != blank
+                  assign mp4s = video.sources | where: 'mime_type', 'video/mp4' | sort: 'width'
+                  for source in mp4s
+                    if card_src == blank or source.width <= 480
+                      assign card_src = source.url
+                    endif
+                    if hd_src == blank or source.width <= 1080
+                      assign hd_src = source.url
+                    endif
+                  endfor
+                endif
+                assign variant = product.selected_or_first_available_variant
+              -%}
+              <li class="masala-carousel__slide masala-reels__slide" data-reveal style="--reveal-index: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
+                <article class="masala-reel{% if card_src == blank %} masala-reel--still{% endif %}" data-reel>
+                  <div class="masala-reel__media">
+                    {%- if card_src != blank -%}
+                      <video
+                        class="masala-reel__video"
+                        data-reel-video
+                        data-hd-src="{{ hd_src }}"
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        {% if poster %}
+                          poster="{{ poster | image_url: width: 540 }}"
+                        {% endif %}
+                        aria-hidden="true"
+                      >
+                        <source src="{{ card_src }}" type="video/mp4">
+                      </video>
+                    {%- elsif poster -%}
+                      {{
+                        poster
+                        | image_url: width: 720
+                        | image_tag: widths: '360, 540, 720', sizes: '(min-width: 990px) 20vw, (min-width: 750px) 30vw, 60vw', loading: 'lazy', alt: '', class: 'masala-reel__still'
+                      }}
+                    {%- else -%}
+                      <div class="masala-reel__empty">
+                        {%- render 'masala-icon', name: 'chilli' -%}
+                        <span>{{ 'masala.reels.add_video' | t }}</span>
+                      </div>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if card_src != blank -%}
+                    <span class="masala-reel__progress" aria-hidden="true"><span data-reel-progress></span></span>
+                    <button type="button" class="masala-reel__mute" data-reel-mute aria-pressed="false" aria-label="{{ 'masala.reels.unmute' | t | escape }}">
+                      <svg class="masala-reel__sound masala-reel__sound--off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+                      <svg class="masala-reel__sound masala-reel__sound--on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+                    </button>
+                    {%- if s.viewer -%}
+                      <button type="button" class="masala-reel__open" data-reel-open aria-label="{{ 'masala.reels.watch' | t: title: reel_label | escape }}">
+                        <span class="masala-reel__play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+                      </button>
+                    {%- endif -%}
+                  {%- endif -%}
+
+                  <div class="masala-reel__overlay">
+                    {%- if block.settings.handle != blank or caption != blank -%}
+                      <div class="masala-reel__copy">
+                        {%- if block.settings.handle != blank -%}
+                          <p class="masala-reel__handle">{{ block.settings.handle | escape }}</p>
+                        {%- endif -%}
+                        {%- if caption != blank -%}
+                          <h3 class="masala-reel__caption">{{ caption | escape }}</h3>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                    {%- if s.show_product and product != blank -%}
+                      <a class="masala-reel__product" href="{{ product.url }}">
+                        {%- if product.featured_image -%}
+                          {{
+                            product.featured_image
+                            | image_url: width: 120
+                            | image_tag: widths: '60, 120', sizes: '44px', loading: 'lazy', alt: '', class: 'masala-reel__product-img'
+                          }}
+                        {%- endif -%}
+                        <span class="masala-reel__product-text">
+                          <span class="masala-reel__product-title">{{ product.title | escape }}</span>
+                          <span class="masala-reel__product-price">{{ product.price | money }}</span>
+                        </span>
+                        {%- render 'masala-icon', name: 'arrow-right', class: 'masala-reel__product-arrow' -%}
+                      </a>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if card_src != blank and s.viewer -%}
+                    <template data-reel-panel>
+                      {%- if block.settings.handle != blank -%}
+                        <p class="masala-reel-viewer__handle">{{ block.settings.handle | escape }}</p>
+                      {%- endif -%}
+                      {%- if caption != blank -%}
+                        <h2 class="masala-reel-viewer__caption">{{ caption | escape }}</h2>
+                      {%- endif -%}
+                      {%- if product != blank -%}
+                        <div class="masala-reel-viewer__product">
+                          <a class="masala-reel-viewer__product-link" href="{{ product.url }}">
+                            {%- if product.featured_image -%}
+                              {{
+                                product.featured_image
+                                | image_url: width: 160
+                                | image_tag: widths: '80, 160', sizes: '64px', loading: 'eager', alt: ''
+                              }}
+                            {%- endif -%}
+                            <span>
+                              <span class="masala-reel-viewer__product-title">{{ product.title | escape }}</span>
+                              <span class="masala-reel-viewer__product-price">
+                                {{ variant.price | default: product.price | money }}
+                                {%- unless product.has_only_default_variant %} · {{ variant.title | escape }}{% endunless -%}
+                              </span>
+                            </span>
+                          </a>
+                          {%- if variant.available -%}
+                            <button type="button" class="masala-btn masala-btn--accent masala-reel-viewer__add" data-reel-add="{{ variant.id }}">
+                              <span>{{ s.add_label | default: 'Add to cart' | escape }}</span>
+                              {%- render 'masala-icon', name: 'bag', class: 'masala-btn__arrow' -%}
+                            </button>
+                          {%- else -%}
+                            <a class="masala-btn masala-btn--secondary masala-reel-viewer__add" href="{{ product.url }}">{{ 'masala.reels.view_product' | t }}</a>
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+                    </template>
+                  {%- endif -%}
+                </article>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      </masala-carousel>
+
+      {%- if s.viewer -%}
+        <dialog class="masala-reel-viewer color-{{ s.viewer_scheme }}" data-reel-viewer aria-label="{{ s.heading | strip_html | escape }}">
+          <div class="masala-reel-viewer__frame">
+            <div class="masala-reel-viewer__stage">
+              <video class="masala-reel-viewer__video" data-viewer-video playsinline loop controls preload="none"></video>
+              <span class="masala-reel__progress masala-reel-viewer__progress" aria-hidden="true"><span data-viewer-progress></span></span>
+            </div>
+            <div class="masala-reel-viewer__panel">
+              <div class="masala-reel-viewer__info" data-viewer-panel aria-live="polite"></div>
+              <div class="masala-reel-viewer__nav">
+                <button type="button" class="masala-carousel__arrow" data-viewer-prev aria-label="{{ 'masala.reels.previous' | t }}">
+                  {%- render 'masala-icon', name: 'arrow-right', class: 'masala-carousel__flip' -%}
+                </button>
+                <p class="masala-reel-viewer__count" aria-hidden="true"><span data-viewer-current>1</span> / <span data-viewer-total>1</span></p>
+                <button type="button" class="masala-carousel__arrow" data-viewer-next aria-label="{{ 'masala.reels.next' | t }}">
+                  {%- render 'masala-icon', name: 'arrow-right' -%}
+                </button>
+              </div>
+            </div>
+            <button type="button" class="masala-reel-viewer__close" data-viewer-close aria-label="{{ 'masala.general.close' | t }}">
+              {%- render 'masala-icon', name: 'close' -%}
+            </button>
+          </div>
+        </dialog>
+      {%- endif -%}
+    </masala-reels>
+  </section>
+
+  <script src="{{ 'masala-carousel.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'masala-reels.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Video reels",
+  "tag": "div",
+  "class": "masala-reels-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-6" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Straight from the kitchen" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Watch the <em>masala</em> magic" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Follow us" },
+    { "type": "url", "id": "link_url", "label": "Link", "info": "E.g. your Instagram profile." },
+    { "type": "range", "id": "per_view", "label": "Reels visible (desktop)", "min": 4, "max": 7, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "autoplay", "label": "Play reels automatically (muted)", "default": true, "info": "Reels play only while on screen. Visitors who prefer reduced motion see a play button instead." },
+    { "type": "checkbox", "id": "show_product", "label": "Show tagged product on each reel", "default": true },
+    { "type": "header", "content": "Full-screen viewer" },
+    { "type": "checkbox", "id": "viewer", "label": "Open reels in a viewer with sound", "default": true },
+    { "type": "color_scheme", "id": "viewer_scheme", "label": "Viewer color scheme", "default": "scheme-2", "visible_if": "{{ section.settings.viewer }}" },
+    { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to cart", "visible_if": "{{ section.settings.viewer }}" }
+  ],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Reel",
+      "settings": [
+        { "type": "video", "id": "video", "label": "Video", "info": "Upload a vertical (9:16) video, 10–30 seconds. It plays muted and looped." },
+        { "type": "image_picker", "id": "image", "label": "Cover image", "info": "Optional. Defaults to the video's first frame." },
+        { "type": "text", "id": "caption", "label": "Caption", "default": "Fresh from the grinder" },
+        { "type": "text", "id": "handle", "label": "Small label", "info": "E.g. a recipe name or your social handle." },
+        { "type": "product", "id": "product", "label": "Tagged product" }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "Video reels",
+      "blocks": [
+        { "type": "reel" },
+        { "type": "reel" },
+        { "type": "reel" },
+        { "type": "reel" },
+        { "type": "reel" },
+        { "type": "reel" }
+      ]
+    }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}
