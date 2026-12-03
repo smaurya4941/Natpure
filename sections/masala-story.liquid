@@ -49,17 +49,19 @@
         <figure class="masala-story__quote" data-reveal {{ block.shopify_attributes }}>
           {%- render 'masala-icon', name: 'quote', class: 'masala-story__quote-mark' -%}
           <blockquote><p>{{ block.settings.quote | escape }}</p></blockquote>
-          <figcaption>
-            {%- if block.settings.avatar -%}
-              {{ block.settings.avatar | image_url: width: 120 | image_tag: widths: '60, 120', sizes: '56px', loading: 'lazy', alt: '', class: 'masala-story__avatar' }}
-            {%- else -%}
-              <span class="masala-story__avatar masala-story__avatar--initial" aria-hidden="true">{{ block.settings.name | slice: 0 }}</span>
-            {%- endif -%}
-            <span>
-              <strong>{{ block.settings.name | escape }}</strong>
-              {%- if block.settings.role != blank %}<span>{{ block.settings.role | escape }}</span>{% endif -%}
-            </span>
-          </figcaption>
+          {%- if block.settings.name != blank or block.settings.role != blank -%}
+            <figcaption>
+              {%- if block.settings.avatar -%}
+                {{ block.settings.avatar | image_url: width: 120 | image_tag: widths: '60, 120', sizes: '56px', loading: 'lazy', alt: '', class: 'masala-story__avatar' }}
+              {%- elsif block.settings.name != blank -%}
+                <span class="masala-story__avatar masala-story__avatar--initial" aria-hidden="true">{{ block.settings.name | slice: 0 }}</span>
+              {%- endif -%}
+              <span>
+                {%- if block.settings.name != blank -%}<strong>{{ block.settings.name | escape }}</strong>{%- endif -%}
+                {%- if block.settings.role != blank %}<span>{{ block.settings.role | escape }}</span>{% endif -%}
+              </span>
+            </figcaption>
+          {%- endif -%}
         </figure>
       {%- endfor -%}
 
@@ -214,7 +216,7 @@
       "limit": 1,
       "settings": [
         { "type": "textarea", "id": "quote", "label": "Quote", "default": "If it doesn’t smell right when you open the pack, it isn’t worth cooking with." },
-        { "type": "text", "id": "name", "label": "Name", "default": "Founder name" },
+        { "type": "text", "id": "name", "label": "Name", "info": "Leave empty to show only the role." },
         { "type": "text", "id": "role", "label": "Role", "default": "Founder" },
         { "type": "image_picker", "id": "avatar", "label": "Photo" }
       ]

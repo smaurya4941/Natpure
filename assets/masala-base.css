@@ -499,11 +499,13 @@ html.masala-motion [data-reveal] {
 html.masala-motion [data-reveal='fade'] { transform: none; }
 html.masala-motion [data-reveal='zoom'] { transform: scale(1.08); }
 html.masala-motion [data-reveal='mask'] { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); }
-html.masala-motion [data-reveal].is-revealed { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+html.masala-motion [data-reveal].is-revealed { opacity: 1; transform: none; clip-path: none; }
+/* Mask reveals finish just outside the box so drop shadows are not cut off */
+html.masala-motion [data-reveal='mask'].is-revealed { clip-path: inset(-6rem -6rem -6rem -6rem); }
 
 /* Failsafe: if the script never loads, show everything after 3s */
 html.masala-motion:not(.masala-motion-ready) [data-reveal] { animation: masala-reveal-failsafe 0s 3s forwards; }
-@keyframes masala-reveal-failsafe { to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes masala-reveal-failsafe { to { opacity: 1; transform: none; clip-path: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   html.masala-motion [data-reveal] { opacity: 1; transform: none; clip-path: none; transition: none; }
@@ -1095,3 +1097,9 @@ masala-carousel.masala-rail { animation: masala-rail-in 600ms var(--masala-ease)
 .masala-qty__input::-webkit-outer-spin-button,
 .masala-qty__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .masala-qty__input:focus-visible { outline: 2px solid rgb(var(--color-foreground)); outline-offset: -2px; border-radius: 0.4rem; }
+
+/* Custom elements are inline by default; these wrap block content */
+masala-disclosure,
+masala-dish-switcher,
+masala-product-form,
+masala-recommendations { display: block; }

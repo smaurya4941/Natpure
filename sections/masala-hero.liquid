@@ -54,7 +54,7 @@
                   if first
                     assign img_loading = 'eager'
                   endif
-                  render 'masala-media', image: s.image, mobile_image: s.image_mobile, video: s.video, alt: '', loading: img_loading, priority: first
+                  render 'masala-media', image: s.image, mobile_image: s.image_mobile, video: s.video, alt: '', loading: img_loading, priority: first, sizes: '(max-width: 749px) 250vw, 100vw'
                 -%}
               </div>
             {%- else -%}

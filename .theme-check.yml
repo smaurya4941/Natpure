@@ -1,1 +1,7 @@
 extends: theme-check:recommended
+
+# Shopify CLI 5.2.0 added UnusedDocParam; it reports @param values that ARE used
+# (inside {% liquid %} tags and even plain {% if %}, e.g. Skeleton's own snippets/image.liquid).
+# Re-enable once the check stops reporting false positives.
+UnusedDocParam:
+  enabled: false

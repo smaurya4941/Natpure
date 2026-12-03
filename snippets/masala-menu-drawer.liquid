@@ -102,7 +102,8 @@
                                         {%- endfor -%}
                                         <li>
                                           <a class="masala-mnav__sublink masala-mnav__sublink--all" href="{{ child.url }}">
-                                            {{- 'masala.header.shop_all' | t: title: child.title -}}
+                                            {%- assign shop_all_down = child.title | downcase -%}
+                                            {%- assign shop_all_start = shop_all_down | slice: 0, 4 -%}{%- if shop_all_down contains 'shop all' -%}{{- child.title | escape -}}{%- elsif shop_all_start == 'shop' -%}{{- 'masala.header.view_all' | t -}}{%- else -%}{{- 'masala.header.shop_all' | t: title: child.title -}}{%- endif -%}
                                           </a>
                                         </li>
                                       </ul>
@@ -125,7 +126,8 @@
                         {%- endif -%}
 
                         <a class="masala-mnav__all" href="{{ link.url }}">
-                          {{- 'masala.header.shop_all' | t: title: link.title -}}
+                          {%- assign shop_all_down = link.title | downcase -%}
+                          {%- assign shop_all_start = shop_all_down | slice: 0, 4 -%}{%- if shop_all_down contains 'shop all' -%}{{- link.title | escape -}}{%- elsif shop_all_start == 'shop' -%}{{- 'masala.header.view_all' | t -}}{%- else -%}{{- 'masala.header.shop_all' | t: title: link.title -}}{%- endif -%}
                           {%- render 'masala-icon', name: 'arrow-right' -%}
                         </a>
                       </div>

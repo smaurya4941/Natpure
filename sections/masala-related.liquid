@@ -38,6 +38,7 @@
 <script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
 
 {% stylesheet %}
+  masala-recommendations { display: block; }
   .masala-related[hidden] { display: none; }
   .masala-related__skeleton { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; min-height: 24rem; }
   .masala-related__skeleton span { border-radius: var(--masala-radius-md); background: rgba(var(--color-foreground), 0.06); animation: masala-pulse 1.4s ease-in-out infinite; }

@@ -100,6 +100,21 @@
   const init = () => {
     bind();
     root.classList.add('masala-motion-ready');
+
+    // Content injected later (recommendations, filtered grids, tab panels, cart
+    // re-renders) must be bound too, otherwise its [data-reveal] stays invisible.
+    if ('MutationObserver' in window) {
+      new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (node.nodeType !== 1) return;
+            if (node.matches('[data-reveal], [data-parallax]') || node.querySelector('[data-reveal], [data-parallax]')) {
+              bind(node.parentElement || node);
+            }
+          });
+        });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
   };
 
   if (document.readyState === 'loading') {

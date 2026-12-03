@@ -160,7 +160,8 @@
                       {%- endfor -%}
                       <li class="masala-dropdown__all">
                         <a class="masala-dropdown__link" href="{{ link.url }}">
-                          {{- 'masala.header.shop_all' | t: title: link.title -}}
+                          {%- assign shop_all_down = link.title | downcase -%}
+                          {%- assign shop_all_start = shop_all_down | slice: 0, 4 -%}{%- if shop_all_down contains 'shop all' -%}{{- link.title | escape -}}{%- elsif shop_all_start == 'shop' -%}{{- 'masala.header.view_all' | t -}}{%- else -%}{{- 'masala.header.shop_all' | t: title: link.title -}}{%- endif -%}
                           {%- render 'masala-icon', name: 'arrow-right' -%}
                         </a>
                       </li>
@@ -221,7 +222,8 @@
                             </div>
                           {%- endfor -%}
                           <a class="masala-mega__all masala-btn masala-btn--link" href="{{ link.url }}">
-                            {{- 'masala.header.shop_all' | t: title: link.title -}}
+                            {%- assign shop_all_down = link.title | downcase -%}
+                            {%- assign shop_all_start = shop_all_down | slice: 0, 4 -%}{%- if shop_all_down contains 'shop all' -%}{{- link.title | escape -}}{%- elsif shop_all_start == 'shop' -%}{{- 'masala.header.view_all' | t -}}{%- else -%}{{- 'masala.header.shop_all' | t: title: link.title -}}{%- endif -%}
                             {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
                           </a>
                         </div>
@@ -252,7 +254,8 @@
                           </ul>
                           {%- if link.links.size == 0 -%}
                             <a class="masala-mega__all masala-btn masala-btn--link" href="{{ link.url }}">
-                              {{- 'masala.header.shop_all' | t: title: link.title -}}
+                              {%- assign shop_all_down = link.title | downcase -%}
+                              {%- assign shop_all_start = shop_all_down | slice: 0, 4 -%}{%- if shop_all_down contains 'shop all' -%}{{- link.title | escape -}}{%- elsif shop_all_start == 'shop' -%}{{- 'masala.header.view_all' | t -}}{%- else -%}{{- 'masala.header.shop_all' | t: title: link.title -}}{%- endif -%}
                               {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
                             </a>
                           {%- endif -%}

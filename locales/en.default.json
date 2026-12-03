@@ -187,6 +187,7 @@
         "other": "{{ count }} items"
       },
       "shop_all": "Shop all {{ title }}",
+      "view_all": "View all",
       "products_count": {
         "one": "{{ count }} product",
         "other": "{{ count }} products"
