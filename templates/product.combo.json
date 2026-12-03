@@ -1,0 +1,29 @@
+{
+  "sections": {
+    "main": {
+      "type": "masala-product",
+      "blocks": {
+        "title": { "type": "title" },
+        "price": { "type": "price" },
+        "inside": { "type": "inside" },
+        "buy": { "type": "buy_buttons", "settings": { "show_gift_message": true } },
+        "shipping": { "type": "free_shipping" },
+        "delivery": { "type": "delivery" },
+        "trust": { "type": "trust" },
+        "details": { "type": "details" },
+        "share": { "type": "share" }
+      },
+      "block_order": ["title", "price", "inside", "buy", "shipping", "delivery", "trust", "details", "share"],
+      "settings": {}
+    },
+    "recipes": {
+      "type": "masala-product-recipes",
+      "settings": { "color_scheme": "scheme-2", "card_scheme": "scheme-1" }
+    },
+    "related": {
+      "type": "masala-related",
+      "settings": {}
+    }
+  },
+  "order": ["main", "recipes", "related"]
+}

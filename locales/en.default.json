@@ -262,6 +262,51 @@
     },
     "recipes": {
       "empty": "Add recipes in Content → Metaobjects to use this section."
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumb",
+      "home": "Home"
+    },
+    "pdp": {
+      "gallery_label": "{{ title }} gallery",
+      "slide": "Image {{ index }} of {{ total }}",
+      "zoom": "Zoom image",
+      "close": "Close",
+      "previous": "Previous image",
+      "next": "Next image",
+      "view_image": "View image {{ index }}",
+      "size": "Pack size",
+      "bundle": "Buy more, save more",
+      "bundle_pack": "Pack of {{ count }}",
+      "bundle_one": "Single",
+      "bundle_save": "Save {{ percent }}%",
+      "bundle_note": "Discount is applied at checkout.",
+      "best_value": "Best value",
+      "quantity": "Quantity",
+      "add": "Add to cart",
+      "buy_now": "Buy it now",
+      "unavailable": "Unavailable",
+      "pincode_label": "Check delivery at your pincode",
+      "pincode_placeholder": "Enter 6-digit pincode",
+      "pincode_check": "Check",
+      "pincode_invalid": "Please enter a valid 6-digit pincode.",
+      "pincode_change": "Change",
+      "share": "Share",
+      "share_copied": "Link copied",
+      "sticky_from": "Selected",
+      "tax_note": "Inclusive of all taxes",
+      "per_unit": "{{ price }} / {{ unit }}",
+      "skip_to_info": "Skip to product details",
+      "added_status": "{{ title }} added to cart",
+      "pairs_title": "Complete the dish",
+      "pairs_add_all": "Add all to cart",
+      "pairs_total": "Total for {{ n }} items",
+      "pairs_this": "This item",
+      "related": "You may also like",
+      "recipes_with": "Cook with this masala",
+      "inside": "What’s inside",
+      "gift_message": "Gift message",
+      "gift_message_placeholder": "Add a short note for the card (optional)"
     }
   }
 }

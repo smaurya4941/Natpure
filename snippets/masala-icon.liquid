@@ -3,7 +3,7 @@
 
   @param {string} name - arrow-right | arrow-up | chilli | plus | minus | bag | ornament | leaf | check | pin | clock | users | hourglass | jar | flask | download | quote | spark | chef |
     search | account | menu | close | chevron-down | chevron-left | chevron-right | trash | truck | gift | tag | shield | mail | phone |
-    instagram | facebook | youtube | x | linkedin | pinterest | whatsapp
+    instagram | facebook | youtube | x | linkedin | pinterest | whatsapp | share
   @param {string} [class] - Extra CSS classes
 
   @example
@@ -90,4 +90,6 @@
     <svg class="{{ class }}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.5a9.5 9.5 0 0 0-3.45 18.35c-.08-.75-.15-1.9.03-2.7l1.1-4.7s-.28-.56-.28-1.4c0-1.3.76-2.3 1.7-2.3.8 0 1.2.6 1.2 1.33 0 .8-.52 2-.78 3.1-.22.93.47 1.7 1.38 1.7 1.66 0 2.94-1.75 2.94-4.28 0-2.24-1.6-3.8-3.9-3.8-2.66 0-4.22 2-4.22 4.05 0 .8.3 1.66.7 2.13.07.1.08.17.06.27l-.26 1.07c-.04.17-.14.2-.32.12-1.17-.55-1.9-2.26-1.9-3.630 0-2.96 2.15-5.68 6.2-5.68 3.25 0 5.78 2.32 5.78 5.42 0 3.23-2.04 5.84-4.870 5.84-.95 0-1.85-.5-2.15-1.08l-.59 2.24c-.21.82-.78 1.84-1.17 2.46A9.5 9.5 0 1 0 12 2.5z"/></svg>
   {%- when 'whatsapp' -%}
     <svg class="{{ class }}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.05 2.75a9.2 9.2 0 0 0-7.9 13.9L2.9 21.250l4.7-1.230a9.2 9.2 0 1 0 4.45-17.270zm0 16.8a7.6 7.6 0 0 1-3.9-1.070l-.28-.17-2.8.73.75-2.720-.18-.29a7.6 7.6 0 1 1 6.41 3.520z"/><path d="M16.2 13.85c-.23-.11-1.35-.66-1.56-.74-.21-.08-.36-.11-.51.12-.15.22-.59.74-.72.89-.13.15-.27.17-.5.06a6.2 6.2 0 0 1-3.08-2.7c-.23-.4.23-.37.67-1.24.07-.15.04-.28-.02-.39l-.7-1.68c-.18-.44-.37-.38-.51-.39h-.43a.83.83 0 0 0-.6.28 2.5 2.5 0 0 0-.78 1.86c0 1.1.8 2.16.91 2.31.11.15 1.57 2.4 3.8 3.37 1.42.61 1.97.66 2.68.56.43-.07 1.35-.55 1.54-1.08.19-.53.19-.99.13-1.08-.05-.1-.2-.15-.43-.26z"/></svg>
+  {%- when 'share' -%}
+    <svg class="{{ class }}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="15" cy="4.5" r="2.25"/><circle cx="5" cy="10" r="2.25"/><circle cx="15" cy="15.5" r="2.25"/><path d="m7 8.9 6-3.3M7 11.1l6 3.3"/></svg>
 {%- endcase -%}

@@ -1053,3 +1053,45 @@ masala-carousel.masala-rail { animation: masala-rail-in 600ms var(--masala-ease)
 @media (prefers-reduced-motion: reduce) {
   masala-carousel.masala-rail { animation: none; }
 }
+
+
+/* ---------- Quantity stepper (cart drawer, cart page, product page) ---------- */
+.masala-qty {
+  display: inline-flex;
+  align-items: center;
+  height: 4rem;
+  border-radius: var(--masala-radius-pill);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-foreground), 0.22);
+}
+.masala-qty__btn {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.masala-qty__btn svg { width: 1.4rem; height: 1.4rem; }
+.masala-qty__btn:disabled { opacity: 0.3; cursor: not-allowed; }
+@media (hover: hover) {
+  .masala-qty__btn:not(:disabled):hover { background: rgba(var(--color-foreground), 0.08); }
+}
+.masala-qty__input {
+  width: 3.2rem;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.masala-qty__input::-webkit-outer-spin-button,
+.masala-qty__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.masala-qty__input:focus-visible { outline: 2px solid rgb(var(--color-foreground)); outline-offset: -2px; border-radius: 0.4rem; }

@@ -1,0 +1,71 @@
+{%- liquid
+  assign heading_id = 'RelatedHeading-' | append: section.id
+  assign url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&limit=' | append: section.settings.limit | append: '&intent=' | append: section.settings.intent
+-%}
+{%- comment -%} Loaded lazily via the Product Recommendations API (assets/masala-recommendations.js) {%- endcomment -%}
+<section class="masala-section masala-related color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+  <masala-recommendations class="masala-container" data-url="{{ url }}">
+    {%- if recommendations.performed and recommendations.products_count > 0 -%}
+      <masala-carousel data-label="{{ section.settings.heading | strip_html | escape }}">
+        {%- liquid
+          capture nav
+            echo '<div class="masala-carousel__nav">'
+            render 'masala-carousel-arrows'
+            echo '</div>'
+          endcapture
+          render 'masala-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, id: heading_id, aside: nav
+        -%}
+        <div class="masala-carousel__track" data-carousel-track tabindex="0" role="region" aria-labelledby="{{ heading_id }}" style="--per-view-mobile: 1.6; --per-view-tablet: 2.5; --per-view-desktop: {{ section.settings.per_view }};">
+          <ul class="masala-carousel__list" role="list">
+            {%- for item in recommendations.products -%}
+              <li class="masala-carousel__slide">
+                {%- render 'masala-product-card', product: item, section_id: section.id, uid: '-rec', sizes: '(min-width: 1200px) 25vw, (min-width: 750px) 38vw, 62vw' -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      </masala-carousel>
+    {%- else -%}
+      <div class="masala-related__skeleton" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    {%- endif -%}
+  </masala-recommendations>
+</section>
+
+<script src="{{ 'masala-recommendations.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-carousel.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  .masala-related[hidden] { display: none; }
+  .masala-related__skeleton { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; min-height: 24rem; }
+  .masala-related__skeleton span { border-radius: var(--masala-radius-md); background: rgba(var(--color-foreground), 0.06); animation: masala-pulse 1.4s ease-in-out infinite; }
+  @media screen and (max-width: 749px) {
+    .masala-related__skeleton { grid-template-columns: repeat(2, 1fr); }
+    .masala-related__skeleton span:nth-child(n + 3) { display: none; }
+  }
+  @keyframes masala-pulse { 50% { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .masala-related__skeleton span { animation: none; } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "div",
+  "class": "masala-related-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Keep exploring" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "You may also <em>like</em>" },
+    { "type": "select", "id": "intent", "label": "Recommendation type", "default": "related", "options": [
+      { "value": "related", "label": "Related" },
+      { "value": "complementary", "label": "Complementary (needs Search & Discovery setup)" }
+    ] },
+    { "type": "range", "id": "limit", "label": "Products", "min": 4, "max": 10, "step": 1, "default": 8 },
+    { "type": "range", "id": "per_view", "label": "Cards per view (desktop)", "min": 3, "max": 5, "step": 1, "default": 4 }
+  ],
+  "presets": [{ "name": "Related products" }],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

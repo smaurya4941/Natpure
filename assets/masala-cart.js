@@ -91,7 +91,7 @@
           body.set('sections_url', window.location.pathname);
         }
       } else {
-        const payload = { items: [{ quantity: 1, ...input }] };
+        const payload = Array.isArray(input.items) ? { items: input.items } : { items: [{ quantity: 1, ...input }] };
         if (sections.length) {
           payload.sections = sections.join(',');
           payload.sections_url = window.location.pathname;

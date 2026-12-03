@@ -1,0 +1,770 @@
+{%- comment -%}
+  Product page (main product section). Gallery + reorderable info blocks.
+  Variant / bundle / quantity logic lives in assets/masala-product.js (<masala-product>);
+  styles in assets/masala-pdp.css. Data: real product, variants, media and `spice.*` metafields.
+{%- endcomment -%}
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign mf = product.metafields.spice
+  assign sid = section.id
+  assign form_id = 'ProductForm-' | append: sid
+  assign scheme = section.settings.color_scheme
+
+  assign tagline = mf.tagline.value
+  if tagline == blank and product.description contains '<strong>'
+    assign tagline = product.description | split: '</strong>' | first | strip_html | strip | remove_last: '.'
+  endif
+
+  # Bundle block (if any) drives the pre-computed bundle prices in the variants JSON
+  assign bundle_block = nil
+  for block in section.blocks
+    if block.type == 'bundles'
+      assign bundle_block = block
+      break
+    endif
+  endfor
+  assign qty_a = bundle_block.settings.qty_a | default: 2
+  assign pct_a = bundle_block.settings.pct_a | default: 0
+  assign qty_b = bundle_block.settings.qty_b | default: 3
+  assign pct_b = bundle_block.settings.pct_b | default: 0
+
+  # Best-value size = lowest price per 100 g (only when weights are set and prices differ)
+  assign best_variant_id = 0
+  assign best_per100 = 0
+  assign max_per100 = 0
+  if product.variants.size > 1 and product.options.size == 1
+    for v in product.variants
+      if v.weight > 0
+        assign per100 = v.price | times: 100 | divided_by: v.weight
+        if best_per100 == 0 or per100 < best_per100
+          assign best_per100 = per100
+          assign best_variant_id = v.id
+        endif
+        if per100 > max_per100
+          assign max_per100 = per100
+        endif
+      endif
+    endfor
+    if best_per100 == max_per100
+      assign best_variant_id = 0
+    endif
+  endif
+
+  assign save_pct = 0
+  if current.compare_at_price > current.price
+    assign save_pct = current.compare_at_price | minus: current.price | times: 100 | divided_by: current.compare_at_price
+  endif
+  assign bundle_heading = bundle_block.settings.heading
+  if bundle_heading == blank
+    assign bundle_heading = 'masala.pdp.bundle' | t
+  endif
+
+  assign sticky = section.settings.sticky_bar
+  assign primary = product.featured_media
+-%}
+{{ 'masala-content.css' | asset_url | stylesheet_tag }}
+{{ 'masala-pdp.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="masala-section masala-section--tight masala-pdp color-{{ scheme }}"
+  data-section-id="{{ sid }}"
+  aria-label="{{ product.title | escape }}"
+>
+  <div class="masala-container">
+    {%- if section.settings.show_breadcrumbs -%}
+      {%- render 'masala-breadcrumbs', current: product.title, collection: collection, class: 'masala-pdp__crumbs' -%}
+    {%- endif -%}
+
+    <masala-product
+      class="masala-pdp__grid masala-pdp__grid--{{ section.settings.gallery_layout }}"
+      data-form-id="{{ form_id }}"
+      data-product-url="{{ product.url }}"
+      data-update-url="{{ section.settings.update_url }}"
+      data-unavailable-label="{{ 'masala.pdp.unavailable' | t | escape }}"
+      data-sold-out-label="{{ 'masala.product.sold_out' | t | escape }}"
+      data-add-label="{{ 'masala.pdp.add' | t | escape }}"
+      data-copied-label="{{ 'masala.pdp.share_copied' | t | escape }}"
+      data-sticky="{{ sticky }}"
+      data-save-text="{{ 'masala.product.save_percent' | t: percent: '[percent]' | escape }}"
+    >
+      {%- comment -%} ---------- Gallery ---------- {%- endcomment -%}
+      <div class="masala-pdp__media">
+        <masala-gallery class="masala-gallery" data-slide-label="{{ 'masala.pdp.slide' | t: index: '[index]', total: '[total]' | escape }}">
+          {%- if product.media.size > 1 -%}
+            <ul class="masala-gallery__thumbs" role="list" data-thumbs aria-label="{{ 'masala.pdp.gallery_label' | t: title: product.title | escape }}">
+              {%- for media in product.media -%}
+                <li>
+                  <button
+                    type="button"
+                    class="masala-gallery__thumb{% if forloop.first %} is-active{% endif %}"
+                    data-thumb="{{ media.id }}"
+                    aria-label="{{ 'masala.pdp.view_image' | t: index: forloop.index }}"
+                    aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                  >
+                    {{ media.preview_image | image_url: width: 160 | image_tag: widths: '80, 120, 160', sizes: '72px', loading: 'lazy', alt: '' }}
+                    {%- if media.media_type != 'image' -%}
+                      <span class="masala-gallery__play" aria-hidden="true"></span>
+                    {%- endif -%}
+                  </button>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          <div class="masala-gallery__stage">
+            <ul class="masala-gallery__track" data-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ 'masala.pdp.gallery_label' | t: title: product.title | escape }}">
+              {%- for media in product.media -%}
+                <li class="masala-gallery__slide" data-media-id="{{ media.id }}" data-full="{{ media.preview_image | image_url: width: 2000 }}" data-alt="{{ media.alt | default: product.title | escape }}" data-type="{{ media.media_type }}">
+                  {%- if media.media_type == 'image' -%}
+                    {%- liquid
+                      assign img_loading = 'lazy'
+                      assign img_priority = 'auto'
+                      if forloop.first
+                        assign img_loading = 'eager'
+                        assign img_priority = 'high'
+                      endif
+                    -%}
+                    <button type="button" class="masala-gallery__zoom" data-zoom aria-label="{{ 'masala.pdp.zoom' | t }}">
+                      {{
+                        media
+                        | image_url: width: 1400
+                        | image_tag:
+                          widths: '400, 600, 800, 1000, 1400',
+                          sizes: '(min-width: 990px) 48vw, 100vw',
+                          loading: img_loading,
+                          fetchpriority: img_priority,
+                          alt: media.alt | default: product.title
+                      }}
+                    </button>
+                  {%- else -%}
+                    {{ media | media_tag: image_size: '1400x', controls: true, loop: true, muted: true, preload: 'none' }}
+                  {%- endif -%}
+                </li>
+              {%- else -%}
+                <li class="masala-gallery__slide masala-gallery__slide--placeholder">
+                  {%- if settings.masala_placeholder_art -%}
+                    {% render 'masala-placeholder-art', product: product, uid: sid, class: 'masala-gallery__art' %}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'masala-gallery__art' }}
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+
+            <div class="masala-gallery__badges">
+              {%- if current.compare_at_price > current.price and product.available -%}
+                <span class="masala-badge masala-badge--sale" data-pdp-save-badge>{{ 'masala.product.save_percent' | t: percent: save_pct }}</span>
+              {%- else -%}
+                <span class="masala-badge masala-badge--sale" data-pdp-save-badge hidden></span>
+              {%- endif -%}
+              {%- if product.tags contains 'bestseller' -%}
+                <span class="masala-badge masala-badge--bestseller">{{ 'masala.product.bestseller' | t }}</span>
+              {%- elsif product.tags contains 'new' -%}
+                <span class="masala-badge masala-badge--new">{{ 'masala.product.new' | t }}</span>
+              {%- endif -%}
+            </div>
+
+            {%- if product.media.size > 1 -%}
+              <div class="masala-gallery__nav">
+                <button type="button" class="masala-gallery__arrow" data-prev aria-label="{{ 'masala.pdp.previous' | t }}">{% render 'masala-icon', name: 'chevron-left' %}</button>
+                <button type="button" class="masala-gallery__arrow" data-next aria-label="{{ 'masala.pdp.next' | t }}">{% render 'masala-icon', name: 'chevron-right' %}</button>
+              </div>
+              <p class="masala-gallery__count" data-count aria-hidden="true">1 / {{ product.media.size }}</p>
+            {%- endif -%}
+          </div>
+
+          <dialog class="masala-lightbox" data-lightbox aria-label="{{ product.title | escape }}">
+            <button type="button" class="masala-lightbox__close" data-lightbox-close aria-label="{{ 'masala.pdp.close' | t }}">{% render 'masala-icon', name: 'close' %}</button>
+            {%- if product.media.size > 1 -%}
+              <button type="button" class="masala-lightbox__arrow masala-lightbox__arrow--prev" data-lightbox-prev aria-label="{{ 'masala.pdp.previous' | t }}">{% render 'masala-icon', name: 'chevron-left' %}</button>
+              <button type="button" class="masala-lightbox__arrow masala-lightbox__arrow--next" data-lightbox-next aria-label="{{ 'masala.pdp.next' | t }}">{% render 'masala-icon', name: 'chevron-right' %}</button>
+            {%- endif -%}
+            <img class="masala-lightbox__img" alt="" width="1600" height="1600" data-lightbox-img>
+          </dialog>
+        </masala-gallery>
+      </div>
+
+      {%- comment -%} ---------- Info blocks ---------- {%- endcomment -%}
+      <div class="masala-pdp__info">
+        <div class="masala-pdp__info-inner">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'title' -%}
+                <div class="masala-pdp__block masala-pdp__title" {{ block.shopify_attributes }}>
+                  <div class="masala-pdp__kicker">
+                    {%- if block.settings.show_type and product.type != blank -%}
+                      <span class="masala-eyebrow">{{ product.type | escape }}</span>
+                    {%- endif -%}
+                    {%- if mf.veg.value == true -%}
+                      {% render 'masala-veg-mark', with_label: true %}
+                    {%- endif -%}
+                  </div>
+                  <h1 class="masala-h1 masala-pdp__name">{{ product.title | escape }}</h1>
+                  {%- if block.settings.show_tagline and tagline != blank -%}
+                    <p class="masala-pdp__tagline">{{ tagline | escape }}</p>
+                  {%- endif -%}
+                </div>
+
+              {%- when 'price' -%}
+                <div class="masala-pdp__block masala-pdp__price" {{ block.shopify_attributes }}>
+                  <p class="masala-price masala-price--xl" data-pdp-price>
+                    <span class="masala-visually-hidden">{{ 'masala.product.price' | t }}</span>
+                    <span data-pdp-price-current>{{ current.price | money }}</span>
+                    {%- if current.compare_at_price > current.price -%}
+                      <s class="masala-price__compare" data-pdp-price-compare>{{ current.compare_at_price | money }}</s>
+                    {%- else -%}
+                      <s class="masala-price__compare" data-pdp-price-compare hidden></s>
+                    {%- endif -%}
+                    {%- if current.compare_at_price > current.price -%}
+                      <span class="masala-pdp__save" data-pdp-price-save>{{ 'masala.product.save_percent' | t: percent: save_pct }}</span>
+                    {%- else -%}
+                      <span class="masala-pdp__save" data-pdp-price-save hidden></span>
+                    {%- endif -%}
+                  </p>
+                  {%- if block.settings.show_tax_note -%}
+                    <p class="masala-pdp__note">
+                      {{ 'masala.product.mrp_note' | t }}
+                      <span data-pdp-unit-price {% unless current.unit_price_measurement %}hidden{% endunless %}>
+                        {%- if current.unit_price_measurement -%}
+                          · {{ current.unit_price | unit_price_with_measurement: current.unit_price_measurement }}
+                        {%- endif -%}
+                      </span>
+                    </p>
+                  {%- endif -%}
+                </div>
+
+              {%- when 'heat' -%}
+                {%- capture heat_html -%}{% render 'masala-heat-meter', product: product, show_label: true %}{%- endcapture -%}
+                {%- if heat_html != blank or mf.origin != blank -%}
+                  <div class="masala-pdp__block masala-pdp__facts" {{ block.shopify_attributes }}>
+                    {%- if heat_html != blank -%}
+                      <div class="masala-pdp__fact">
+                        <span class="masala-pdp__fact-label">{{ 'masala.details.heat' | t }}</span>
+                        {{ heat_html }}
+                      </div>
+                    {%- endif -%}
+                    {%- if block.settings.show_origin and mf.origin != blank -%}
+                      <div class="masala-pdp__fact">
+                        <span class="masala-pdp__fact-label">{{ 'masala.details.origin' | t }}</span>
+                        <span class="masala-pdp__fact-value">{% render 'masala-icon', name: 'pin' %}{{ mf.origin.value | escape }}</span>
+                      </div>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'variant_picker' -%}
+                {%- unless product.has_only_default_variant -%}
+                  <div class="masala-pdp__block masala-pdp__options" data-options {{ block.shopify_attributes }}>
+                    {%- for option in product.options_with_values -%}
+                      {%- assign opt_index = forloop.index0 -%}
+                      {%- assign as_cards = false -%}
+                      {%- if product.options.size == 1 and block.settings.size_cards -%}
+                        {%- assign as_cards = true -%}
+                      {%- endif -%}
+                      <fieldset class="masala-opt" data-option-index="{{ opt_index }}">
+                        <legend class="masala-opt__legend">
+                          {{ option.name | escape }}
+                          <span class="masala-opt__value" data-option-value>{{ option.selected_value | escape }}</span>
+                        </legend>
+                        {%- if as_cards -%}
+                          <div class="masala-sizes">
+                            {%- for value in option.values -%}
+                              {%- assign v = product.variants[forloop.index0] -%}
+                              <label class="masala-size">
+                                <input
+                                  type="radio"
+                                  name="{{ sid }}-opt-{{ opt_index }}"
+                                  value="{{ value | escape }}"
+                                  {% if option.selected_value == value %}
+                                    checked
+                                  {% endif %}
+                                  {% unless v.available %}
+                                    class="is-unavailable"
+                                  {% endunless %}
+                                >
+                                <span class="masala-size__card">
+                                  {%- if v.id == best_variant_id -%}
+                                    <span class="masala-size__tag">{{ 'masala.pdp.best_value' | t }}</span>
+                                  {%- endif -%}
+                                  <span class="masala-size__name">{{ value | escape }}</span>
+                                  <span class="masala-size__price">
+                                    {{ v.price | money }}
+                                    {%- if v.compare_at_price > v.price -%}<s>{{ v.compare_at_price | money }}</s>{%- endif -%}
+                                  </span>
+                                  {%- if v.weight > 0 -%}
+                                    {%- assign p100 = v.price | times: 100 | divided_by: v.weight -%}
+                                    <span class="masala-size__unit">{%- assign p100_money = p100 | money -%}{{ 'masala.pdp.per_unit' | t: price: p100_money, unit: '100 g' }}</span>
+                                  {%- endif -%}
+                                  {%- unless v.available -%}
+                                    <span class="masala-size__unit">{{ 'masala.product.sold_out' | t }}</span>
+                                  {%- endunless -%}
+                                </span>
+                              </label>
+                            {%- endfor -%}
+                          </div>
+                        {%- else -%}
+                          <div class="masala-pills masala-pills--lg">
+                            {%- for value in option.values -%}
+                              <label class="masala-pill">
+                                <input
+                                  type="radio"
+                                  name="{{ sid }}-opt-{{ opt_index }}"
+                                  value="{{ value | escape }}"
+                                  {% if option.selected_value == value %}
+                                    checked
+                                  {% endif %}
+                                >
+                                <span>{{ value | escape }}</span>
+                              </label>
+                            {%- endfor -%}
+                          </div>
+                        {%- endif -%}
+                      </fieldset>
+                    {%- endfor -%}
+                  </div>
+                {%- endunless -%}
+
+              {%- when 'bundles' -%}
+                <fieldset class="masala-pdp__block masala-bundles" data-bundles {{ block.shopify_attributes }}>
+                  <legend class="masala-opt__legend">{{ bundle_heading | escape }}</legend>
+                  <div class="masala-bundles__grid">
+                    <label class="masala-bundle">
+                      <input type="radio" name="{{ sid }}-bundle" value="1" checked data-bundle-index="-1">
+                      <span class="masala-bundle__card">
+                        <span class="masala-bundle__name">{{ 'masala.pdp.bundle_one' | t }}</span>
+                        <span class="masala-bundle__price" data-bundle-price="-1">{{ current.price | money }}</span>
+                      </span>
+                    </label>
+                    <label class="masala-bundle">
+                      <input type="radio" name="{{ sid }}-bundle" value="{{ qty_a }}" data-bundle-index="0">
+                      <span class="masala-bundle__card">
+                        {%- if pct_a > 0 -%}<span class="masala-size__tag">{{ 'masala.pdp.bundle_save' | t: percent: pct_a }}</span>{%- endif -%}
+                        <span class="masala-bundle__name">{{ 'masala.pdp.bundle_pack' | t: count: qty_a }}</span>
+                        <span class="masala-bundle__price" data-bundle-price="0">{{ current.price | times: qty_a | money }}</span>
+                      </span>
+                    </label>
+                    <label class="masala-bundle">
+                      <input type="radio" name="{{ sid }}-bundle" value="{{ qty_b }}" data-bundle-index="1">
+                      <span class="masala-bundle__card">
+                        {%- if pct_b > 0 -%}<span class="masala-size__tag">{{ 'masala.pdp.bundle_save' | t: percent: pct_b }}</span>{%- endif -%}
+                        <span class="masala-bundle__name">{{ 'masala.pdp.bundle_pack' | t: count: qty_b }}</span>
+                        <span class="masala-bundle__price" data-bundle-price="1">{{ current.price | times: qty_b | money }}</span>
+                      </span>
+                    </label>
+                  </div>
+                  {%- if pct_a > 0 or pct_b > 0 -%}
+                    <p class="masala-pdp__note">{{ 'masala.pdp.bundle_note' | t }}</p>
+                  {%- endif -%}
+                </fieldset>
+
+              {%- when 'buy_buttons' -%}
+                <div class="masala-pdp__block masala-buy" {{ block.shopify_attributes }}>
+                  <masala-product-form data-source="product-page">
+                    {%- form 'product', product, id: form_id, novalidate: 'novalidate', class: 'masala-buy__form' -%}
+                      <input type="hidden" name="id" value="{{ current.id }}" data-pdp-id>
+                      {%- if block.settings.show_gift_message -%}
+                        <div class="masala-buy__gift">
+                          <label class="masala-opt__legend" for="{{ sid }}-gift">{{ 'masala.pdp.gift_message' | t }}</label>
+                          <textarea id="{{ sid }}-gift" class="masala-field" name="properties[Gift message]" rows="2" maxlength="200" placeholder="{{ 'masala.pdp.gift_message_placeholder' | t }}"></textarea>
+                        </div>
+                      {%- endif -%}
+                      <div class="masala-buy__row">
+                        {%- if block.settings.show_quantity -%}
+                          <div class="masala-qty masala-qty--lg">
+                            <button type="button" class="masala-qty__btn" data-pdp-step="-1" aria-label="{{ 'masala.cart.decrease' | t: title: product.title }}">{% render 'masala-icon', name: 'minus' %}</button>
+                            <input class="masala-qty__input" type="number" name="quantity" value="1" min="1" inputmode="numeric" data-pdp-qty aria-label="{{ 'masala.pdp.quantity' | t }}">
+                            <button type="button" class="masala-qty__btn" data-pdp-step="1" aria-label="{{ 'masala.cart.increase' | t: title: product.title }}">{% render 'masala-icon', name: 'plus' %}</button>
+                          </div>
+                        {%- else -%}
+                          <input type="hidden" name="quantity" value="1" data-pdp-qty>
+                        {%- endif -%}
+                        <button
+                          type="submit"
+                          name="add"
+                          class="masala-btn masala-btn--lg masala-buy__add"
+                          data-pdp-add
+                          {% unless current.available %}
+                            disabled
+                          {% endunless %}
+                        >
+                          <span class="masala-btn__label" data-pdp-add-label>
+                            {%- if current.available -%}
+                              {%- render 'masala-icon', name: 'bag', class: 'masala-btn__icon' -%}
+                              <span>{{ 'masala.pdp.add' | t }}</span>
+                            {%- else -%}
+                              {{ 'masala.product.sold_out' | t }}
+                            {%- endif -%}
+                          </span>
+                          <span class="masala-btn__added" aria-hidden="true">
+                            {%- render 'masala-icon', name: 'check', class: 'masala-btn__arrow' -%}
+                            {{- 'masala.product.added' | t -}}
+                          </span>
+                          <span class="masala-btn__spinner" aria-hidden="true"></span>
+                        </button>
+                      </div>
+                      {%- if block.settings.show_dynamic_checkout -%}
+                        <div class="masala-buy__dynamic" data-pdp-dynamic>{{ form | payment_button }}</div>
+                      {%- endif -%}
+                    {%- endform -%}
+                    <p class="masala-card__error masala-buy__error" role="alert" data-form-error hidden></p>
+                    <span class="masala-visually-hidden" role="status" data-form-status></span>
+                  </masala-product-form>
+                </div>
+
+              {%- when 'inside' -%}
+                {%- assign inside_html = mf.ingredients | metafield_tag -%}
+                {%- assign inside_items = inside_html | replace: '</li>', '|' | strip_html | split: '|' -%}
+                {%- if inside_items.size > 0 and inside_html != blank -%}
+                  <div class="masala-pdp__block masala-inside" {{ block.shopify_attributes }}>
+                    <p class="masala-opt__legend">{%- render 'masala-icon', name: 'gift' -%}{% if block.settings.heading != blank %}{{ block.settings.heading | escape }}{% else %}{{ 'masala.pdp.inside' | t }}{% endif %}</p>
+                    <ul class="masala-inside__list" role="list">
+                      {%- for item in inside_items -%}
+                        {%- assign label = item | strip -%}
+                        {%- if label != blank -%}
+                          <li class="masala-inside__item"><span class="masala-inside__tick">{% render 'masala-icon', name: 'check' %}</span><span>{{ label | escape }}</span></li>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </ul>
+                  </div>
+                {%- endif -%}
+
+              {%- when 'free_shipping' -%}
+                {%- assign threshold = settings.free_shipping_threshold | default: 0 | times: 100 -%}
+                {%- if threshold > 0 -%}
+                  <p class="masala-pdp__block masala-pdp__ship" {{ block.shopify_attributes }}>
+                    {%- render 'masala-icon', name: 'truck' -%}
+                    <span>{{ block.settings.text | default: 'Free shipping on orders above' }} <strong>{{ threshold | money_without_trailing_zeros }}</strong></span>
+                  </p>
+                {%- endif -%}
+
+              {%- when 'delivery' -%}
+                <masala-pincode
+                  class="masala-pdp__block masala-pincode"
+                  data-ok-message="{{ block.settings.message_ok | escape }}"
+                  data-invalid="{{ 'masala.pdp.pincode_invalid' | t | escape }}"
+                  data-change="{{ 'masala.pdp.pincode_change' | t | escape }}"
+                  {{ block.shopify_attributes }}
+                >
+                  <label class="masala-opt__legend" for="{{ sid }}-pin-{{ block.id }}">
+                    {%- render 'masala-icon', name: 'pin' -%}
+                    {%- assign pin_heading = block.settings.heading -%}
+                    {%- if pin_heading == blank -%}{%- assign pin_heading = 'masala.pdp.pincode_label' | t -%}{%- endif -%}
+                    {{ pin_heading | escape }}
+                  </label>
+                  <form class="masala-pincode__form" data-pincode-form novalidate>
+                    <input id="{{ sid }}-pin-{{ block.id }}" class="masala-field" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="{{ 'masala.pdp.pincode_placeholder' | t }}" data-pincode-input aria-describedby="{{ sid }}-pin-msg-{{ block.id }}">
+                    <button type="submit" class="masala-btn masala-btn--secondary masala-btn--sm">{{ 'masala.pdp.pincode_check' | t }}</button>
+                  </form>
+                  <p class="masala-pincode__msg" id="{{ sid }}-pin-msg-{{ block.id }}" data-pincode-msg role="status" aria-live="polite"></p>
+                </masala-pincode>
+
+              {%- when 'trust' -%}
+                <ul class="masala-pdp__block masala-trust" role="list" {{ block.shopify_attributes }}>
+                  {%- for i in (1..3) -%}
+                    {%- liquid
+                      assign text_key = 'text_' | append: i
+                      assign icon_key = 'icon_' | append: i
+                      assign text = block.settings[text_key]
+                      assign icon = block.settings[icon_key]
+                    -%}
+                    {%- if text != blank -%}
+                      <li class="masala-trust__item">
+                        <span class="masala-trust__icon">{% render 'masala-icon', name: icon %}</span>
+                        <span>{{ text | escape }}</span>
+                      </li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+
+              {%- when 'details' -%}
+                <div class="masala-pdp__block masala-pdp__details" {{ block.shopify_attributes }}>
+                  {%- render 'masala-product-details', product: product, id_prefix: sid -%}
+                </div>
+
+              {%- when 'text' -%}
+                <div class="masala-pdp__block masala-rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+
+              {%- when 'collapsible' -%}
+                <masala-disclosure class="masala-pdp__block masala-collapse" {{ block.shopify_attributes }}>
+                  <details>
+                    <summary>
+                      <span>{{ block.settings.heading | escape }}</span>
+                      {%- render 'masala-icon', name: 'chevron-down', class: 'masala-collapse__chev' -%}
+                    </summary>
+                    <div class="masala-collapse__body masala-rte">
+                      {{ block.settings.content }}
+                      {%- if block.settings.page != blank -%}{{ block.settings.page.content }}{%- endif -%}
+                    </div>
+                  </details>
+                </masala-disclosure>
+
+              {%- when 'share' -%}
+                <div class="masala-pdp__block masala-share" {{ block.shopify_attributes }}>
+                  <button type="button" class="masala-btn masala-btn--link" data-share data-title="{{ product.title | escape }}" data-url="{{ shop.url }}{{ product.url }}">
+                    {%- render 'masala-icon', name: 'share' -%}
+                    <span>{%- if block.settings.label != blank -%}{{ block.settings.label | escape }}{%- else -%}{{ 'masala.pdp.share' | t }}{%- endif -%}</span>
+                  </button>
+                  <span class="masala-visually-hidden" role="status" data-share-status></span>
+                </div>
+
+              {%- when '@app' -%}
+                <div class="masala-pdp__block" {{ block.shopify_attributes }}>{% render block %}</div>
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      </div>
+
+      {%- comment -%} Variants data for masala-product.js {%- endcomment -%}
+      <script type="application/json" data-product-json>
+        {
+          "id": {{ product.id }},
+          "title": {{ product.title | json }},
+          "bundleQty": [{{ qty_a }}, {{ qty_b }}],
+          "variants": [
+            {%- for v in product.variants -%}
+              {%- liquid
+                assign has_compare = false
+                assign save_v = 0
+                if v.compare_at_price > v.price
+                  assign has_compare = true
+                  assign save_v = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price
+                endif
+                assign base_compare = v.compare_at_price
+                if has_compare == false
+                  assign base_compare = v.price
+                endif
+                assign tot_a = v.price | times: qty_a
+                assign tot_b = v.price | times: qty_b
+                assign cmp_a = base_compare | times: qty_a
+                assign cmp_b = base_compare | times: qty_b
+                if pct_a > 0
+                  assign tot_a = tot_a | times: 100 | minus: tot_a | times: pct_a | divided_by: 100
+                  assign cmp_a = v.price | times: qty_a
+                endif
+                if pct_b > 0
+                  assign tot_b = tot_b | times: 100 | minus: tot_b | times: pct_b | divided_by: 100
+                  assign cmp_b = v.price | times: qty_b
+                endif
+              -%}
+              {
+                "id": {{ v.id }},
+                "title": {{ v.title | json }},
+                "options": {{ v.options | json }},
+                "available": {{ v.available | json }},
+                "price": {{ v.price | money | json }},
+                "compare": {% if has_compare %}{{ v.compare_at_price | money | json }}{% else %}null{% endif %},
+                "save": {{ save_v }},
+                "unit": {% if v.unit_price_measurement %}{{ v.unit_price | unit_price_with_measurement: v.unit_price_measurement | json }}{% else %}null{% endif %},
+                "media": {{ v.featured_media.id | default: 'null' }},
+                "image": {% if v.featured_media or product.featured_media %}{{ v.featured_media.preview_image | default: product.featured_media.preview_image | image_url: width: 160 | json }}{% else %}null{% endif %},
+                "bundles": [
+                  { "price": {{ tot_a | money | json }}, "compare": {% if pct_a > 0 or has_compare %}{{ cmp_a | money | json }}{% else %}null{% endif %} },
+                  { "price": {{ tot_b | money | json }}, "compare": {% if pct_b > 0 or has_compare %}{{ cmp_b | money | json }}{% else %}null{% endif %} }
+                ]
+              }{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ]
+        }
+      </script>
+    </masala-product>
+  </div>
+
+  {%- comment -%} ---------- Sticky add-to-cart bar ---------- {%- endcomment -%}
+  {%- if sticky != 'off' -%}
+    <div class="masala-sticky masala-sticky--{{ sticky }} color-{{ scheme }}" data-sticky-bar aria-hidden="true">
+      <div class="masala-sticky__inner">
+        <div class="masala-sticky__thumb">
+          {%- if primary -%}
+            {{ primary | image_url: width: 120 | image_tag: widths: '60, 120', sizes: '56px', loading: 'lazy', alt: '', data-sticky-image: '' }}
+          {%- endif -%}
+        </div>
+        <div class="masala-sticky__info">
+          <p class="masala-sticky__title">{{ product.title | escape }}</p>
+          <p class="masala-sticky__meta">
+            <span data-sticky-variant>{% unless product.has_only_default_variant %}{{ current.title | escape }}{% endunless %}</span>
+            <strong data-sticky-price>{{ current.price | money }}</strong>
+          </p>
+        </div>
+        <button type="button" class="masala-btn masala-sticky__btn" data-sticky-add tabindex="-1" {% unless current.available %}disabled{% endunless %}>
+          <span data-sticky-label>{% if current.available %}{{ 'masala.pdp.add' | t }}{% else %}{{ 'masala.product.sold_out' | t }}{% endif %}</span>
+        </button>
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+<script src="{{ 'masala-product.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-tabs.js' | asset_url }}" defer="defer"></script>
+<script type="application/ld+json">{{ product | structured_data }}</script>
+
+{% schema %}
+{
+  "name": "Product page",
+  "tag": "div",
+  "class": "masala-product-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "select", "id": "gallery_layout", "label": "Gallery layout", "default": "thumbs", "options": [
+      { "value": "thumbs", "label": "Thumbnails beside image" },
+      { "value": "stacked", "label": "Image with swipe only" }
+    ] },
+    { "type": "checkbox", "id": "show_breadcrumbs", "label": "Show breadcrumbs", "default": true },
+    { "type": "select", "id": "sticky_bar", "label": "Sticky add-to-cart bar", "default": "mobile", "options": [
+      { "value": "mobile", "label": "Mobile only" },
+      { "value": "all", "label": "All screens" },
+      { "value": "off", "label": "Off" }
+    ] },
+    { "type": "checkbox", "id": "update_url", "label": "Update URL when the variant changes", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_type", "label": "Show product type", "default": true },
+        { "type": "checkbox", "id": "show_tagline", "label": "Show tagline", "default": true }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_tax_note", "label": "Show “MRP inclusive of all taxes”", "default": true }
+      ]
+    },
+    {
+      "type": "heat",
+      "name": "Heat & origin",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_origin", "label": "Show origin", "default": true }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "size_cards", "label": "Show single-option variants as size cards", "default": true }
+      ]
+    },
+    {
+      "type": "bundles",
+      "name": "Quantity bundles",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Shows 1 / 2 / 3-pack choices. Discount % is only a label: create a matching automatic “buy X get Y% off” discount in Admin so it is really applied at checkout. Leave at 0 to show no saving." },
+        { "type": "text", "id": "heading", "label": "Heading", "placeholder": "Buy more, save more" },
+        { "type": "range", "id": "qty_a", "label": "Pack A quantity", "min": 2, "max": 6, "step": 1, "default": 2 },
+        { "type": "range", "id": "pct_a", "label": "Pack A discount %", "min": 0, "max": 40, "step": 1, "default": 0 },
+        { "type": "range", "id": "qty_b", "label": "Pack B quantity", "min": 3, "max": 12, "step": 1, "default": 3 },
+        { "type": "range", "id": "pct_b", "label": "Pack B discount %", "min": 0, "max": 40, "step": 1, "default": 0 }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_quantity", "label": "Show quantity selector", "default": true },
+        { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show express checkout buttons", "default": true },
+        { "type": "checkbox", "id": "show_gift_message", "label": "Show gift message field", "default": false, "info": "Saved as a line-item property. Useful for gift boxes." }
+      ]
+    },
+    {
+      "type": "inside",
+      "name": "What’s inside (combos)",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Lists the product’s “Ingredients” metafield (bulleted list) as the items in the box." },
+        { "type": "text", "id": "heading", "label": "Heading", "placeholder": "What’s inside" }
+      ]
+    },
+    {
+      "type": "free_shipping",
+      "name": "Free shipping line",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Free shipping on orders above", "info": "The amount comes from Theme settings → Cart → free shipping threshold." }
+      ]
+    },
+    {
+      "type": "delivery",
+      "name": "Pincode check",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Validates a 6-digit pincode and shows your message. It does not check real serviceability — connect a shipping app later." },
+        { "type": "text", "id": "heading", "label": "Heading", "placeholder": "Check delivery at your pincode" },
+        { "type": "textarea", "id": "message_ok", "label": "Message after a valid pincode", "default": "Delivery options and Cash on Delivery availability for your pincode are confirmed at checkout." }
+      ]
+    },
+    {
+      "type": "trust",
+      "name": "Trust chips",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Only add claims you can back up. Leave a text empty to hide it." },
+        { "type": "select", "id": "icon_1", "label": "Icon 1", "default": "leaf", "options": [{ "value": "leaf", "label": "Leaf" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "gift", "label": "Gift" }, { "value": "flask", "label": "Flask" }, { "value": "jar", "label": "Jar" }, { "value": "check", "label": "Check" }] },
+        { "type": "text", "id": "text_1", "label": "Text 1", "default": "Small-batch ground" },
+        { "type": "select", "id": "icon_2", "label": "Icon 2", "default": "jar", "options": [{ "value": "leaf", "label": "Leaf" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "gift", "label": "Gift" }, { "value": "flask", "label": "Flask" }, { "value": "jar", "label": "Jar" }, { "value": "check", "label": "Check" }] },
+        { "type": "text", "id": "text_2", "label": "Text 2", "default": "Packed to keep aroma" },
+        { "type": "select", "id": "icon_3", "label": "Icon 3", "default": "truck", "options": [{ "value": "leaf", "label": "Leaf" }, { "value": "shield", "label": "Shield" }, { "value": "truck", "label": "Truck" }, { "value": "gift", "label": "Gift" }, { "value": "flask", "label": "Flask" }, { "value": "jar", "label": "Jar" }, { "value": "check", "label": "Check" }] },
+        { "type": "text", "id": "text_3", "label": "Text 3", "default": "Ships across India" }
+      ]
+    },
+    {
+      "type": "details",
+      "name": "Details tabs",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Overview, ingredients, how to use, storage and lab report — filled from the product’s `spice.*` metafields." }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Add your own text.</p>" }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "name": "Collapsible row",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping & returns" },
+        { "type": "richtext", "id": "content", "label": "Content" },
+        { "type": "page", "id": "page", "label": "Or show content from a page" }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "placeholder": "Share" }
+      ]
+    },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "Product page",
+      "blocks": [
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "heat" },
+        { "type": "variant_picker" },
+        { "type": "buy_buttons" },
+        { "type": "free_shipping" },
+        { "type": "delivery" },
+        { "type": "trust" },
+        { "type": "details" },
+        { "type": "share" }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

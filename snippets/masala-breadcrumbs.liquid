@@ -1,0 +1,43 @@
+{% doc %}
+  Breadcrumb trail: Home › [Collection] › Current page. Includes BreadcrumbList JSON-LD.
+
+  @param {string} current - Label of the current page
+  @param {object} [collection] - Parent collection (omit to skip the middle crumb)
+  @param {string} [class] - Extra classes
+
+  @example
+  {% render 'masala-breadcrumbs', current: product.title, collection: collection %}
+{% enddoc %}
+<nav class="masala-crumbs {{ class }}" aria-label="{{ 'masala.breadcrumbs.label' | t }}">
+  <ol class="masala-crumbs__list" role="list">
+    <li><a href="{{ routes.root_url }}">{{ 'masala.breadcrumbs.home' | t }}</a></li>
+    {%- if collection != blank and collection.url != blank -%}
+      <li><a href="{{ collection.url }}">{{ collection.title | escape }}</a></li>
+    {%- endif -%}
+    <li><span aria-current="page">{{ current | escape }}</span></li>
+  </ol>
+</nav>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": {{ 'masala.breadcrumbs.home' | t | json }}, "item": {{ routes.root_url | prepend: shop.url | json }} }
+      {%- assign pos = 2 -%}
+      {%- if collection != blank and collection.url != blank -%}
+        , { "@type": "ListItem", "position": 2, "name": {{ collection.title | json }}, "item": {{ collection.url | prepend: shop.url | json }} }
+        {%- assign pos = 3 -%}
+      {%- endif -%}
+      , { "@type": "ListItem", "position": {{ pos }}, "name": {{ current | json }} }
+    ]
+  }
+</script>
+{% stylesheet %}
+  .masala-crumbs { font-size: 1.3rem; color: rgba(var(--color-foreground), 0.65); }
+  .masala-crumbs__list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0; margin: 0; padding: 0; list-style: none; }
+  .masala-crumbs__list li { display: inline-flex; align-items: center; }
+  .masala-crumbs__list li + li::before { content: '/'; margin: 0 0.9rem; opacity: 0.4; }
+  .masala-crumbs a { color: inherit; text-decoration: none; }
+  .masala-crumbs span[aria-current] { color: rgb(var(--color-foreground)); font-weight: 600; }
+  @media (hover: hover) { .masala-crumbs a:hover { color: rgb(var(--color-foreground)); text-decoration: underline; text-underline-offset: 0.25em; } }
+{% endstylesheet %}

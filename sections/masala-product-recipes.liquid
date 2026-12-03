@@ -1,0 +1,56 @@
+{%- liquid
+  assign heading_id = 'ProductRecipes-' | append: section.id
+  assign matches = ''
+  assign found = 0
+  for recipe in shop.metaobjects.recipe.values
+    if recipe.masalas.value contains product
+      assign found = found | plus: 1
+      if found <= section.settings.limit
+        assign matches = matches | append: recipe.system.handle | append: ','
+      endif
+    endif
+  endfor
+  assign handles = matches | split: ','
+-%}
+{%- if found > 0 -%}
+  {{ 'masala-content.css' | asset_url | stylesheet_tag }}
+  <section class="masala-section masala-product-recipes color-{{ section.settings.color_scheme }}" aria-labelledby="{{ heading_id }}">
+    <div class="masala-container">
+      {%- render 'masala-section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, id: heading_id -%}
+      <ul class="masala-product-recipes__grid" role="list">
+        {%- for handle in handles -%}
+          {%- for recipe in shop.metaobjects.recipe.values -%}
+            {%- if recipe.system.handle == handle -%}
+              <li class="color-{{ section.settings.card_scheme }} masala-product-recipes__item">
+                {%- render 'masala-recipe-card', recipe: recipe, sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 90vw' -%}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .masala-product-recipes__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 2.4rem; margin: 0; padding: 0; list-style: none; }
+  .masala-product-recipes__item { border-radius: var(--masala-radius-lg); background: transparent; }
+  .masala-product-recipes__item .masala-recipe { height: 100%; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Recipes using this masala",
+  "tag": "div",
+  "class": "masala-product-recipes-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "color_scheme", "id": "card_scheme", "label": "Card color scheme", "default": "scheme-2" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "From our kitchen" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Cook with <em>this masala</em>" },
+    { "type": "range", "id": "limit", "label": "Recipes", "min": 1, "max": 6, "step": 1, "default": 3 }
+  ],
+  "presets": [{ "name": "Recipes using this masala" }],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}
