@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Cart page — sections/masala-cart.liquid · assets/masala-cart-page.js
+   Line / totals / progress styles are shared with the drawer in masala-cart.css
+   ========================================================================== */
+masala-cart-page { display: block; }
+.masala-cartpage { padding-block: clamp(2.4rem, 4vw, 5.6rem) clamp(5rem, 8vw, 10rem); }
+.masala-cartpage__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem 2rem; margin-bottom: clamp(2.4rem, 3vw, 4rem); }
+.masala-cartpage__head h1 { margin: 0; }
+.masala-cartpage__count { margin: 0; font-size: 1.5rem; color: rgba(var(--color-foreground), 0.65); }
+
+.masala-cartpage__layout { display: grid; gap: 3.2rem; align-items: start; }
+@media screen and (min-width: 990px) {
+  .masala-cartpage__layout { grid-template-columns: minmax(0, 1fr) 42rem; gap: clamp(3.2rem, 4vw, 6.4rem); }
+}
+.masala-cartpage__items { min-width: 0; }
+.masala-cartpage__items .masala-ship { margin-bottom: 1.2rem; border-radius: var(--masala-radius-md); padding: 1.8rem 2rem 2.2rem; }
+.masala-cartpage__lines { border-top: 1px solid rgba(var(--color-foreground), 0.1); }
+@media screen and (min-width: 750px) {
+  .masala-cartpage__lines .masala-line { grid-template-columns: 14rem minmax(0, 1fr); gap: 2.4rem; padding: 2.8rem 0; }
+  .masala-cartpage__lines .masala-line__title { font-size: 2.2rem; }
+  .masala-cartpage__lines .masala-line__price { font-size: 1.7rem; }
+}
+.masala-cartpage__continue { margin-top: 2.4rem; }
+.masala-cartpage__continue svg { width: 1.8rem; height: 1.8rem; }
+
+.masala-cartpage__summary {
+  display: grid;
+  gap: 1.6rem;
+  padding: clamp(2.4rem, 3vw, 3.6rem);
+  border-radius: var(--masala-radius-lg);
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  box-shadow: var(--masala-shadow-soft);
+}
+@media screen and (min-width: 990px) { .masala-cartpage__summary { position: sticky; top: calc(var(--masala-header-height, 7rem) + 2.4rem); } }
+.masala-cartpage__summary-title { margin: 0; font-family: var(--font-heading-family); font-size: 2.6rem; font-weight: var(--font-heading-weight); letter-spacing: -0.01em; }
+
+.masala-cartpage__upsell { margin-top: clamp(4.8rem, 7vw, 9rem); padding-top: clamp(3.2rem, 5vw, 6rem); border-top: 1px solid rgba(var(--color-foreground), 0.12); }
+.masala-cartpage__upsell-grid { margin-top: 2.4rem; }
+@media screen and (min-width: 750px) and (max-width: 1199px) { .masala-cartpage__upsell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.masala-cartpage__empty { display: grid; justify-items: center; gap: 1.2rem; max-width: 120rem; margin-inline: auto; padding: clamp(2.4rem, 5vw, 6rem) 0; text-align: center; }
+.masala-cartpage__empty .masala-cart__empty-art { margin-bottom: 0.8rem; }
+.masala-cartpage__empty .masala-btn { margin-top: 1rem; }
+.masala-cartpage__empty .masala-cartpage__upsell-grid { width: 100%; margin-top: 4.8rem; text-align: left; }

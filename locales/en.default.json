@@ -100,7 +100,9 @@
       "updating": "Updating your cart",
       "updated": "Cart updated",
       "each": "{{ price }} each",
-      "max_reached": "Only {{ quantity }} in stock"
+      "max_reached": "Only {{ quantity }} in stock",
+      "continue": "Continue shopping",
+      "summary": "Order summary"
     },
     "details": {
       "label": "{{ title }} details",

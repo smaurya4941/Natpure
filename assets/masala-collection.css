@@ -190,3 +190,5 @@ masala-facets.is-loading .masala-collection__results { opacity: 0.45; pointer-ev
 @media (prefers-reduced-motion: reduce) {
   .masala-facets__sheet, .masala-facets__overlay, .masala-more__bar span { transition: none; }
 }
+.masala-toolbar__count { white-space: nowrap; }
+@media screen and (max-width: 749px) { .masala-toolbar { gap: 1rem; } .masala-toolbar__count { font-size: 1.3rem; } .masala-select select { padding-left: 1.2rem; max-width: 17rem; } }

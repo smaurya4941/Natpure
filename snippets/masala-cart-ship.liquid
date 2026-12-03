@@ -1,0 +1,49 @@
+{% doc %}
+  Free-shipping progress bar (threshold from Theme settings → Cart). Renders nothing when
+  no threshold is set or the cart currency differs from the shop currency.
+  Shared by the cart drawer and the cart page. Styles: assets/masala-cart.css.
+
+  @param {object} cart - The cart
+
+  @example
+  {% render 'masala-cart-ship', cart: cart %}
+{% enddoc %}
+{%- liquid
+  assign threshold = settings.free_shipping_threshold | default: 0 | times: 100
+  assign show_progress = false
+  if threshold > 0 and cart.currency.iso_code == shop.currency
+    assign show_progress = true
+    assign remaining = threshold | minus: cart.total_price
+    assign progress = cart.total_price | times: 100 | divided_by: threshold
+    if progress > 100
+      assign progress = 100
+    endif
+  endif
+-%}
+{%- if show_progress -%}
+  <div class="masala-ship{% if remaining <= 0 %} is-unlocked{% endif %}">
+    <p class="masala-ship__text">
+      {%- if remaining > 0 -%}
+        {%- assign remaining_money = remaining | money -%}
+        {{ 'masala.cart.free_shipping_remaining_html' | t: amount: remaining_money }}
+      {%- else -%}
+        {{ 'masala.cart.free_shipping_unlocked_html' | t }}
+      {%- endif -%}
+      {%- if settings.free_shipping_note != blank -%}
+        <span class="masala-ship__note">{{ settings.free_shipping_note | escape }}</span>
+      {%- endif -%}
+    </p>
+    <div
+      class="masala-ship__track"
+      role="progressbar"
+      aria-label="{{ 'masala.cart.free_shipping_progress' | t }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ progress }}"
+      style="--progress: {{ progress }}%;"
+    >
+      <span class="masala-ship__fill"></span>
+      <span class="masala-ship__truck">{% render 'masala-icon', name: 'truck' %}</span>
+    </div>
+  </div>
+{%- endif -%}

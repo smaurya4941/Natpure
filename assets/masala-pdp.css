@@ -388,3 +388,6 @@ html.masala-no-scroll { overflow: hidden; }
 .masala-inside__item { display: flex; align-items: center; gap: 1rem; font-size: 1.5rem; font-weight: 500; }
 .masala-inside__tick { display: grid; flex: none; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--masala-green); color: var(--masala-ivory); }
 .masala-inside__tick svg { width: 1.4rem; height: 1.4rem; }
+@media screen and (max-width: 749px) {
+  .masala-pdp__details .masala-facts { grid-template-columns: 1fr; }
+}

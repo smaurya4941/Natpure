@@ -1,0 +1,168 @@
+{%- comment -%}
+  Cart page (/cart). Same line items, free-shipping bar, note, discounts and upsell as the
+  cart drawer, laid out in two columns with a sticky order summary. Re-rendered through the
+  Section Rendering API by assets/masala-cart-page.js.
+{%- endcomment -%}
+{%- liquid
+  assign in_cart_ids = cart.items | map: 'product_id'
+  assign upsell = settings.cart_upsell_collection
+  assign scheme = section.settings.color_scheme
+-%}
+{{ 'masala-cart.css' | asset_url | stylesheet_tag }}
+{{ 'masala-cart-page.css' | asset_url | stylesheet_tag }}
+
+<section class="masala-full masala-cartpage color-{{ scheme }}" data-section-id="{{ section.id }}">
+  <masala-cart-page
+    class="masala-container masala-cartpage__inner"
+    data-section-id="{{ section.id }}"
+    data-cart-section="{{ section.id }}"
+    data-updated-text="{{ 'masala.cart.updated' | t | escape }}"
+  >
+    <div data-cart-page-inner>
+      <header class="masala-cartpage__head">
+        <h1 class="masala-h1">{{ 'masala.cart.title' | t }}</h1>
+        {%- if cart.item_count > 0 -%}
+          <p class="masala-cartpage__count">{{ 'masala.header.cart_count' | t: count: cart.item_count }}</p>
+        {%- endif -%}
+      </header>
+
+      {%- if cart.item_count > 0 -%}
+        <div class="masala-cartpage__layout">
+          <div class="masala-cartpage__items">
+            {%- render 'masala-cart-ship', cart: cart -%}
+            <form action="{{ routes.cart_url }}" method="post" id="CartPageForm" novalidate>
+              <ul class="masala-cart__lines masala-cartpage__lines" role="list">
+                {%- for item in cart.items -%}
+                  {%- render 'masala-cart-line', item: item, image_sizes: '(min-width: 750px) 140px, 96px' -%}
+                {%- endfor -%}
+              </ul>
+            </form>
+            <a class="masala-btn masala-btn--link masala-cartpage__continue" href="{{ settings.cart_empty_collection.url | default: routes.all_products_collection_url }}">
+              {%- render 'masala-icon', name: 'chevron-left' -%}
+              <span>{{ 'masala.cart.continue' | t }}</span>
+            </a>
+          </div>
+
+          <aside class="masala-cartpage__summary color-{{ section.settings.summary_scheme }}" aria-label="{{ 'masala.cart.summary' | t }}">
+            <h2 class="masala-cartpage__summary-title">{{ 'masala.cart.summary' | t }}</h2>
+
+            {%- if settings.cart_show_note -%}
+              <masala-disclosure class="masala-cart__note">
+                <details {% if cart.note != blank %}open{% endif %}>
+                  <summary>
+                    {%- render 'masala-icon', name: 'gift' -%}
+                    <span>{{ 'masala.cart.note' | t }}</span>
+                    {%- render 'masala-icon', name: 'chevron-down', class: 'masala-cart__note-chev' -%}
+                  </summary>
+                  <div class="masala-cart__note-body">
+                    <label for="CartPageNote" class="masala-visually-hidden">{{ 'masala.cart.note' | t }}</label>
+                    <textarea id="CartPageNote" class="masala-field" name="note" form="CartPageForm" rows="3" maxlength="500" placeholder="{{ 'masala.cart.note_placeholder' | t }}" data-cart-note>{{ cart.note }}</textarea>
+                  </div>
+                </details>
+              </masala-disclosure>
+            {%- endif -%}
+
+            <dl class="masala-cart__totals">
+              {%- for application in cart.cart_level_discount_applications -%}
+                <div class="masala-cart__row masala-cart__row--discount">
+                  <dt>{% render 'masala-icon', name: 'tag' %}{{ application.title | escape }}</dt>
+                  <dd>−{{ application.total_allocated_amount | money }}</dd>
+                </div>
+              {%- endfor -%}
+              {%- if cart.total_discount > 0 -%}
+                <div class="masala-cart__row masala-cart__row--savings">
+                  <dt>{{ 'masala.cart.savings' | t }}</dt>
+                  <dd>{{ cart.total_discount | money }}</dd>
+                </div>
+              {%- endif -%}
+              <div class="masala-cart__row masala-cart__row--total">
+                <dt>{{ 'masala.cart.subtotal' | t }}</dt>
+                <dd>{{ cart.total_price | money_with_currency }}</dd>
+              </div>
+            </dl>
+            <p class="masala-cart__taxes">
+              {%- if cart.taxes_included -%}
+                {{ 'masala.cart.taxes_included' | t }}
+              {%- else -%}
+                {{ 'masala.cart.taxes_excluded' | t }}
+              {%- endif -%}
+            </p>
+
+            <button type="submit" name="checkout" form="CartPageForm" class="masala-btn masala-btn--lg masala-btn--block masala-cart__checkout">
+              {%- render 'masala-icon', name: 'shield' -%}
+              <span>{{ 'masala.cart.checkout' | t }}</span>
+              <span class="masala-cart__checkout-sep" aria-hidden="true">·</span>
+              <span>{{ cart.total_price | money }}</span>
+            </button>
+
+            {%- if settings.cart_trust_text != blank -%}
+              <p class="masala-cart__trust">{{ settings.cart_trust_text | escape }}</p>
+            {%- endif -%}
+            {%- if settings.cart_show_login and shop.customer_accounts_enabled and customer == nil -%}
+              <p class="masala-cart__login">{{ 'masala.cart.login_html' | t: url: routes.account_login_url }}</p>
+            {%- endif -%}
+          </aside>
+        </div>
+
+        {%- comment -%} Upsell {%- endcomment -%}
+        {%- assign upsell_shown = 0 -%}
+        {%- if section.settings.show_upsell and upsell != blank and upsell.products_count > 0 -%}
+          {%- capture upsell_items -%}
+            {%- for product in upsell.products limit: 12 -%}
+              {%- if in_cart_ids contains product.id or product.available == false -%}{%- continue -%}{%- endif -%}
+              <li class="masala-cartpage__upsell-item">{% render 'masala-product-card', product: product, section_id: section.id, uid: '-up' %}</li>
+              {%- assign upsell_shown = upsell_shown | plus: 1 -%}
+              {%- if upsell_shown >= 4 -%}{%- break -%}{%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if upsell_shown > 0 -%}
+            <section class="masala-cartpage__upsell" aria-labelledby="CartUpsellHeading">
+              {%- render 'masala-section-heading', eyebrow: section.settings.upsell_eyebrow, heading: settings.cart_upsell_heading, id: 'CartUpsellHeading' -%}
+              <ul class="masala-grid masala-cartpage__upsell-grid" role="list" style="--masala-grid-cols: 4;">
+                {{ upsell_items }}
+              </ul>
+            </section>
+          {%- endif -%}
+        {%- endif -%}
+      {%- else -%}
+        <div class="masala-cartpage__empty">
+          <span class="masala-cart__empty-art" aria-hidden="true">{%- render 'masala-icon', name: 'jar' -%}</span>
+          <p class="masala-cart__empty-title">{{ 'masala.cart.empty_title' | t }}</p>
+          <p class="masala-muted">{{ 'masala.cart.empty_text' | t }}</p>
+          <a class="masala-btn masala-btn--lg" href="{{ settings.cart_empty_collection.url | default: routes.all_products_collection_url }}">
+            {{- 'masala.cart.start_shopping' | t -}}
+            {%- render 'masala-icon', name: 'arrow-right', class: 'masala-btn__arrow' -%}
+          </a>
+          {%- assign empty_collection = settings.cart_empty_collection -%}
+          {%- if empty_collection != blank and empty_collection.products_count > 0 -%}
+            <ul class="masala-grid masala-cartpage__upsell-grid" role="list" style="--masala-grid-cols: 4;">
+              {%- for product in empty_collection.products limit: 4 -%}
+                <li>{% render 'masala-product-card', product: product, section_id: section.id, uid: '-empty' %}</li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <p class="masala-visually-hidden" role="status" aria-live="polite" data-cart-status></p>
+    </div>
+  </masala-cart-page>
+</section>
+
+<script src="{{ 'masala-cart-page.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'masala-product-card.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "tag": "div",
+  "class": "masala-cart-section",
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-1" },
+    { "type": "color_scheme", "id": "summary_scheme", "label": "Order summary color scheme", "default": "scheme-2" },
+    { "type": "checkbox", "id": "show_upsell", "label": "Show upsell products", "default": true, "info": "Collection and heading come from Theme settings → Cart." },
+    { "type": "text", "id": "upsell_eyebrow", "label": "Upsell eyebrow", "default": "Before you go" }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}
