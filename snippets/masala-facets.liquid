@@ -1,0 +1,86 @@
+{% doc %}
+  Storefront filter form (Shopify Search & Discovery filters) shared by the collection and
+  search pages. One <form> that is a sticky sidebar on desktop and a slide-up sheet on mobile
+  (toggled by assets/masala-facets.js). Inputs submit through the Section Rendering API.
+
+  Filters come from the Shopify admin → Search & Discovery app; if none are configured the
+  caller should not render this snippet.
+
+  @param {object} results - `collection` or `search`
+  @param {string} form_id - id of the form (sort select outside the form uses `form="…"`)
+  @param {string} action - Form action URL
+  @param {string} [terms] - Search terms to keep as hidden `q`
+
+  @example
+  {% render 'masala-facets', results: collection, form_id: 'FacetsForm', action: collection.url %}
+{% enddoc %}
+{%- liquid
+  assign result_total = results.products_count
+  if results.results_count != blank
+    assign result_total = results.results_count
+  endif
+-%}
+<form id="{{ form_id }}" class="masala-facets__form" data-facets-form action="{{ action }}" method="get">
+  {%- if terms != blank -%}
+    <input type="hidden" name="q" value="{{ terms | escape }}">
+    <input type="hidden" name="options[prefix]" value="last">
+  {%- endif -%}
+
+  <div class="masala-facets__head">
+    <h2 class="masala-facets__title" id="{{ form_id }}-title">{{ 'masala.collection.filters' | t }}</h2>
+    <button type="button" class="masala-icon-btn masala-icon-btn--outline masala-facets__close" data-facets-close>
+      {%- render 'masala-icon', name: 'close' -%}
+      <span class="masala-visually-hidden">{{ 'masala.collection.close_filters' | t }}</span>
+    </button>
+  </div>
+
+  <div class="masala-facets__body" data-facets-body>
+    {%- for filter in results.filters -%}
+      {%- assign open_attr = '' -%}
+      {%- if forloop.index <= 4 or filter.active_values.size > 0 -%}{%- assign open_attr = 'open' -%}{%- endif -%}
+      <details class="masala-facet" id="{{ form_id }}-f{{ forloop.index }}" {{ open_attr }}>
+        <summary class="masala-facet__summary">
+          <span>{{ filter.label | escape }}</span>
+          {%- if filter.active_values.size > 0 -%}<span class="masala-facet__count">{{ filter.active_values.size }}</span>{%- endif -%}
+          {%- render 'masala-icon', name: 'chevron-down', class: 'masala-facet__chev' -%}
+        </summary>
+        <div class="masala-facet__content">
+          {%- case filter.type -%}
+            {%- when 'price_range' -%}
+              <div class="masala-price-range">
+                <label class="masala-price-range__field">
+                  <span>{{ 'masala.collection.price_from' | t }}</span>
+                  <input class="masala-field" type="number" inputmode="numeric" min="0" name="{{ filter.min_value.param_name }}" id="{{ form_id }}-min" value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' | split: '.' | first }}{% endif %}" placeholder="0" max="{{ filter.range_max | money_without_currency | replace: ',', '' | split: '.' | first }}">
+                </label>
+                <span class="masala-price-range__sep" aria-hidden="true">–</span>
+                <label class="masala-price-range__field">
+                  <span>{{ 'masala.collection.price_to' | t }}</span>
+                  <input class="masala-field" type="number" inputmode="numeric" min="0" name="{{ filter.max_value.param_name }}" id="{{ form_id }}-max" value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' | split: '.' | first }}{% endif %}" placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' | split: '.' | first }}" max="{{ filter.range_max | money_without_currency | replace: ',', '' | split: '.' | first }}">
+                </label>
+              </div>
+            {%- else -%}
+              <ul class="masala-facet__list" role="list">
+                {%- for value in filter.values -%}
+                  <li>
+                    <label class="masala-check{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                      <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                      <span class="masala-check__box" aria-hidden="true">{% render 'masala-icon', name: 'check' %}</span>
+                      <span class="masala-check__label">{{ value.label | escape }}</span>
+                      <span class="masala-check__count">{{ value.count }}</span>
+                    </label>
+                  </li>
+                {%- endfor -%}
+              </ul>
+          {%- endcase -%}
+        </div>
+      </details>
+    {%- endfor -%}
+  </div>
+
+  <div class="masala-facets__foot">
+    <a class="masala-btn masala-btn--secondary" href="{{ action }}{% if terms != blank %}?q={{ terms | url_encode }}{% endif %}" data-facets-clear>{{ 'masala.collection.clear_all' | t }}</a>
+    <button type="button" class="masala-btn" data-facets-close data-facets-apply>
+      {{- 'masala.collection.show_results' | t: count: result_total -}}
+    </button>
+  </div>
+</form>

@@ -267,6 +267,31 @@
       "label": "Breadcrumb",
       "home": "Home"
     },
+    "collection": {
+      "filters": "Filters",
+      "close_filters": "Close filters",
+      "price_from": "From",
+      "price_to": "To",
+      "clear_all": "Clear all",
+      "show_results": {
+        "one": "Show {{ count }} product",
+        "other": "Show {{ count }} products"
+      },
+      "products_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      },
+      "sort": "Sort by",
+      "active_filters": "Active filters",
+      "remove_filter": "Remove filter",
+      "read_more": "Read more",
+      "read_less": "Read less",
+      "showing": "Showing {{ shown }} of {{ total }}",
+      "load_more": "Load more",
+      "loading": "Updating products",
+      "empty_title": "No masalas match these filters",
+      "empty_text": "Try removing a filter or two to see more of the spice rack."
+    },
     "pdp": {
       "gallery_label": "{{ title }} gallery",
       "slide": "Image {{ index }} of {{ total }}",
