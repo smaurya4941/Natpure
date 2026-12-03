@@ -29,7 +29,7 @@ Live preview of everything: **`/pages/contact?view=data-model`** (template `page
 | `shelf_life` | Shelf life | Single line text | e.g. "12 months from packing" |
 | `storage` | Storage | Single line text | |
 | `veg` | Vegetarian | True or false | Shows the green vegetarian mark |
-| `pairs_with` | Pairs well with | Product (list) | For "Pairs well with" / "Complete the dish" (Phase 6) |
+| `pairs_with` | Pairs well with | Product (list) | Drives the "Complete the dish" section on the product page |
 | `lab_report` | Lab report | File | PDF or image; adds a "Lab report" tab with download |
 | `dishes` | Perfect for (dishes) | Metaobject (list) → Dish | "Perfect for" chips |
 

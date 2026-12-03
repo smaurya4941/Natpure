@@ -228,7 +228,6 @@
             const more = this.querySelector('[data-facets-more]');
             const nextMore = fresh.querySelector('[data-facets-more]');
             if (more && nextMore) more.replaceWith(nextMore);
-            window.history.replaceState({}, '', link.getAttribute('href'));
             if (firstNew) {
               const target = firstNew.querySelector('a');
               if (target) target.focus({ preventScroll: true });

@@ -19,8 +19,8 @@ Design references: [docs/design-references.md](docs/design-references.md) · Rul
 | 3 | Data model (metafields + metaobjects) | 2 days | ✅ Done |
 | 4 | Global UI (announcement, header, search, cart drawer, footer) | 1.5 weeks | ✅ Done |
 | 5 | Homepage (13 sections) | 2.5 weeks | ✅ Done |
-| 6 | Shopping pages (product, collection, cart, search) | 2 weeks | ⬜ Next |
-| 7 | Content pages (recipes, story, contact, FAQ, 404, password) | 1 week | ⬜ |
+| 6 | Shopping pages (product, collection, cart, search) | 2 weeks | ✅ Built, QA-clicked at 375 / 1440 — live push pending approval |
+| 7 | Content pages (recipes, story, contact, FAQ, 404, password) | 1 week | ⬜ Next |
 | 8 | Apps & integrations | 3 days | ⬜ |
 | 9 | QA, performance, accessibility | 1 week | ⬜ |
 | 10 | Real content swap & launch | 3–5 days + 2 weeks monitoring | ⬜ |
@@ -208,6 +208,14 @@ metaobject ordering helper; live preview `/pages/contact?view=data-model`; guide
 
 ### 6.4 Search page — `sections/masala-search.liquid`
 - Results grid (products + pages + articles), filters and sort reuse collection facets, empty state
+
+### Delivered (Phase 6)
+- **Shared snippets:** `masala-cart-line`, `masala-cart-ship`, `masala-breadcrumbs` (+ JSON-LD), `masala-facets`; cart CSS shared in `assets/masala-cart.css`.
+- **6.1 Product:** `masala-product` (gallery + lightbox, reorderable blocks, size cards, bundles, pincode UI, sticky bar, JSON-LD) · `masala-complete-dish` (`spice.pairs_with`, add-all) · `masala-related` (recommendations API) · `masala-product-recipes` · `product.combo.json` ("What's inside" + gift message; assigned to the 3 combo products).
+- **6.2 Collection:** `masala-collection` + `masala-facets.js` (filters, sort, chips, Load more, mobile sheet).
+- **6.3 Cart page:** `masala-cart` + `masala-cart-page.js`. **6.4 Search:** `masala-search` (shares filters with the collection page).
+- **6.5:** unused Skeleton sections removed (`product`, `collection`, `cart`, `search`, `custom-section`); the rest (blog, article, page, 404, password, list-collections) stay until Phase 7.
+- **Notes:** quantity bundles only show a saving when a % is set **and** a matching automatic discount exists in Admin · the pincode check validates format only (real serviceability = Phase 8) · filters beyond Availability/Price need to be enabled in Admin → Search & Discovery (Type, heat_level, best_for, veg) · reviews can be added through the product page's app block (Phase 8).
 
 **Exit:** full browse → product → cart → checkout path works on mobile and desktop with dummy data.
 
