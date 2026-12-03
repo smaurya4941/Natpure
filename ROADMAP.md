@@ -4,7 +4,7 @@ Fully custom Shopify (Online Store 2.0) theme for a premium Indian masala brand.
 **Priority: an attractive, fully customizable UI wired to real Shopify data.**
 Dummy data until real products, photography and brand assets are ready.
 
-Project: `d:\Masala-website` · Base: **Shopify Skeleton v1.0.0** · Store: `uemdmz-e8.myshopify.com`
+Project: `d:\Masala-website` · Base: **Shopify Skeleton v1.0.0** · Store: `natpure-tk1mna7j.myshopify.com`
 Design references: [docs/design-references.md](docs/design-references.md) · Rules: [CLAUDE.md](CLAUDE.md)
 
 ---
@@ -64,7 +64,7 @@ below the fold · no console errors · empty states handled (no image, no produc
 - [x] CLI logged in with the store-owner account; `shopify theme dev -e development` running
 - [x] Style guide reviewed at 375 / 1440 (headless Chrome, mobile emulation); fixes applied; no horizontal overflow
 - [x] GitHub: https://github.com/smaurya4941/Natpure (`main`; archive branch kept local)
-- [x] Review theme **Masala – Review** #195310289260 (unpublished) + `review` env
+- [x] Review theme **Masala – Review** #192924156189 (unpublished) + `review` env
 - [ ] Optional: connect GitHub repo to the store for auto-sync of `main`
 
 **Exit:** live preview works, review theme exists, repo on GitHub.

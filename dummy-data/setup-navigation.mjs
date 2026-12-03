@@ -4,7 +4,7 @@
 // Idempotent: replaces the items of the existing main menu.
 //
 // Needs CLI store auth with navigation scopes:
-//   shopify store auth -s uemdmz-e8.myshopify.com --scopes read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_files,write_files,read_online_store_navigation,write_online_store_navigation
+//   shopify store auth -s natpure-tk1mna7j.myshopify.com --scopes read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_files,write_files,read_online_store_navigation,write_online_store_navigation
 //
 // Usage: node dummy-data/setup-navigation.mjs [--dry-run]
 import { execFileSync } from 'node:child_process';
@@ -12,7 +12,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const STORE = process.env.SHOPIFY_STORE || 'uemdmz-e8.myshopify.com';
+const STORE = process.env.SHOPIFY_STORE || 'natpure-tk1mna7j.myshopify.com';
 const DRY = process.argv.includes('--dry-run');
 const tmp = mkdtempSync(join(tmpdir(), 'masala-nav-'));
 let callNo = 0;

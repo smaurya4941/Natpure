@@ -3,9 +3,9 @@
 
 # Local development preview:  shopify theme dev -e development
 [environments.development]
-store = "uemdmz-e8.myshopify.com"
+store = "natpure-tk1mna7j.myshopify.com"
 
 # Shareable review theme "Masala – Review" (unpublished):  shopify theme push -e review
 [environments.review]
-store = "uemdmz-e8.myshopify.com"
-theme = "195310289260"
+store = "natpure-tk1mna7j.myshopify.com"
+theme = "192924156189"

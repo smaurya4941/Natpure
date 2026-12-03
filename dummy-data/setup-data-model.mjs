@@ -5,7 +5,7 @@
 //   node dummy-data/setup-data-model.mjs --definitions-only
 //
 // Requires a one-time authorisation (opens the browser):
-//   shopify store auth -s uemdmz-e8.myshopify.com --scopes read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_files,write_files
+//   shopify store auth -s natpure-tk1mna7j.myshopify.com --scopes read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_files,write_files
 //
 // Idempotent: existing definitions are kept, metaobjects are upserted by handle,
 // metafields are overwritten with the dummy values. Uses `shopify store execute`.
@@ -25,7 +25,7 @@ import {
   productMetafields,
 } from './data-model.mjs';
 
-const STORE = process.env.SHOPIFY_STORE || 'uemdmz-e8.myshopify.com';
+const STORE = process.env.SHOPIFY_STORE || 'natpure-tk1mna7j.myshopify.com';
 const NAMESPACE = 'spice';
 const DRY = process.argv.includes('--dry-run');
 const DEFS_ONLY = process.argv.includes('--definitions-only');

@@ -99,7 +99,7 @@ Safe to re-run: existing definitions are kept, entries are updated by handle.
 
 ```powershell
 # one-time: authorise CLI store commands (a browser window asks you to approve)
-shopify store auth -s uemdmz-e8.myshopify.com --scopes read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_files,write_files
+shopify store auth -s natpure-tk1mna7j.myshopify.com --scopes read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects,read_files,write_files
 
 node dummy-data/setup-data-model.mjs --dry-run   # preview
 node dummy-data/setup-data-model.mjs             # apply

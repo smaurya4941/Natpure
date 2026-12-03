@@ -18,7 +18,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const STORE = process.env.SHOPIFY_STORE || 'uemdmz-e8.myshopify.com';
+const STORE = process.env.SHOPIFY_STORE || 'natpure-tk1mna7j.myshopify.com';
 const DRY = process.argv.includes('--dry-run');
 const limitIndex = process.argv.indexOf('--limit');
 const LIMIT = limitIndex > -1 ? Number(process.argv[limitIndex + 1]) : Infinity;
